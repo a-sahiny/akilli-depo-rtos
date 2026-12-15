@@ -10,7 +10,7 @@ kartla ST-LINK sanal seri portu üzerinden şifreli ikili protokolle konuşur. K
 |---|---|
 | CubeIDE projesi | Depo kökü: `RTOS_Final_Project.ioc`, `.project`, `.cproject`, `App/`, `Core/`, `Drivers/`, `Middlewares/`, bağlayıcı betikleri |
 | HEX | `hex/akilli_depo_urun.hex` (ürün), `hex/akilli_depo_systemview.hex` (SystemView kaydı açık) |
-| HTML kaynakları | `pc/pc_kart_modu.html` (kartla), `pc/pc_uygulamasi.html` (simülasyon), köprü `pc/kart_kopru.py`; kaynakları `tools/html/`; algoritma sayfaları `docs/19_Algoritmalar/` |
+| HTML kaynakları | `pc/pc_kart_modu.html` (kartla), `pc/pc_uygulamasi.html` (simülasyon), köprü `pc/kart_kopru.py`; kaynakları `tools/html/`; algoritma sayfaları `docs/19_Algoritmalar/` (sözde kodları `docs/07_Algoritmalar/ALGORITMALAR.md`) |
 | Temiz kurulum README'si | Bu dosya (bölüm 1–5); prova sonucu bölüm 6 |
 | Mimari ve sahiplik diyagramı | `mimari/task_ve_rtos_nesneleri.html` (task'lar, RTOS nesneleri, kim yazar / kim okur, tıklanabilir graf), `mimari/animasyonlu_mimari.html`, `mimari/MIMARI.md`, `mimari/RTOS_NESNELERI.md` |
 | Protokol belgesi | `protokol/PROTOKOL.md` |
@@ -135,7 +135,7 @@ Proje boş bir klasöre klonlanıp yeni bir CubeIDE çalışma alanında derlend
 
 - **Derleme:** Debug ve Release 0 hata. Release'in HEX'i `hex/akilli_depo_urun.hex` ile bayt bayt aynı (SHA-256 `3553FDD7C30B2654…`).
 - **PC testleri:** 134 PASS, `ALL HOST TESTS PASS`.
-- **Sayfa denetimi:** üretilen sayfalar depodakilerle aynı.
+- **Sayfa denetimi:** `build.py --check` 17 / 17 AYNI (üretilen sayfalar depodakilerle aynı).
 
 Klonlama dışında hiçbir adım ağdan dosya indirmez.
 

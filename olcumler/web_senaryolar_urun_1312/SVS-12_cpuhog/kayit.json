@@ -1,0 +1,189 @@
+{
+ "kimlik": "SVS-12",
+ "senaryo": "cpuhog",
+ "bolumler": [],
+ "sonuc": "PASS",
+ "denetimler": [
+  [
+   true,
+   "O1 SystemView: kayıt alınmadı (--sv-yok, ürün firmware'i)"
+  ],
+  [
+   true,
+   "O2 sayfa hatası 0"
+  ],
+  [
+   true,
+   "O3 PC ihlal 0→0, PC değişmez 0→0; kart ihlal 0→0, değişmez 0→0"
+  ],
+  [
+   true,
+   "O4 sonda oturum 0x5E6F, mod 3 (READY 3)"
+  ],
+  [
+   true,
+   "reset yok (oturumlar ['0x5E6F'])"
+  ],
+  [
+   true,
+   "SystemView CPU ölçütü uygulanmaz (--sv-yok)"
+  ]
+ ],
+ "s0": {
+  "session": 24175,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 0,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 3,
+  "drops": 0,
+  "picks": 0
+ },
+ "s1": {
+  "session": 24175,
+  "mode": 3,
+  "safe": 1,
+  "syncs": 2,
+  "recoveries": 3,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 2,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 20,
+  "drops": 2,
+  "picks": 3
+ },
+ "olaylar": [
+  "Senaryo başladı: CPU yükü: ctrl turuna 8 ms meşgul döngü (5 s)",
+  "R3 Y2'de yükü aldı · iş 197 · K14 → T1",
+  "Yeni iş 198: K15 Y2 → T2",
+  "İş 198 R4'e verildi: Y2 → T2",
+  "Senaryonun adımları bitti: CPU yükü: ctrl turuna 8 ms meşgul döngü (5 s)",
+  "Yeni iş 199: K16 Y2 → T2 (acil)",
+  "İş 199 R1'e verildi: Y2 → T2",
+  "R4 Y2'de yükü aldı · iş 198 · K15 → T2",
+  "Yeni iş 200: K9 Y2 → T1 (acil)",
+  "İş 200 R2'ye verildi: Y2 → T1",
+  "R1 Y2'de yükü aldı · iş 199 · K16 → T2",
+  "Yeni iş 201: K10 Y2 → T1",
+  "R3 yükü T1'e bıraktı · iş 197 bitti",
+  "İş 201 R3'e verildi: Y2 → T1",
+  "R4 yükü T2'ye bıraktı · iş 198 bitti",
+  "Yeni iş 202: K3 Y1 → T1",
+  "İş 202 R4'e verildi: Y1 → T1"
+ ],
+ "ana_bolum_cpu": null,
+ "kart_sayaclari": {
+  "bas": null,
+  "son": null
+ },
+ "pc": {
+  "teknik_kayit": [
+   "7,3 s  PC: SYNC_REQ RECOVERY (2)"
+  ],
+  "baglanti_bas": {
+   "pcTx": {
+    "ctr": 1201,
+    "ok": 1201,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 303,
+    "ok": 303,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 3330,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 229,
+    "open": 176
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 1202,
+    "retries": 0,
+    "acks": 7,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  },
+  "baglanti_son": {
+   "pcTx": {
+    "ctr": 8680,
+    "ok": 8680,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 2262,
+    "ok": 2262,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 23710,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 306,
+    "open": 379
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 8681,
+    "retries": 0,
+    "acks": 148,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  }
+ }
+}

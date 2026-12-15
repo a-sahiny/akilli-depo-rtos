@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akıllı Depo · PC uygulaması</title>
+<style>
+@@STYLE@@
+#s-depo { display: block; }
+.app-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; justify-content: space-between; }
+.app-grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
+@media (min-width: 1100px) { .app-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.app-grid > * { min-width: 0; }
+#kart { width: 100%; aspect-ratio: 480 / 272; image-rendering: pixelated; background: #000; display: block; }
+.conn { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.conn .b { min-height: 44px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="app-top">
+      <h1>Akıllı Depo · PC uygulaması</h1>
+      <span class="sub">Depo simülasyonu + Kart Ekranı (kartın LCD'siyle piksel piksel aynı) + karta USB bağlantısı · <code>14_PC_Simulator</code>, <code>10_Ekran</code> 6</span>
+    </div>
+  </div>
+</header>
+<main>
+<section id="s-depo" class="on">
+  <p class="lead">Soldaki canlandırma PC'nin kendi depo dünyasıdır. Sağdaki "Kart Ekranı", her 50 ms'de bu dünyadan kurulan sahneyi kartın kullandığı çizim kodunun birebir JS karşılığıyla çizer; "Karta bağlan" ile aynı baytlar USB'den karta gider ve kartın LCD'si aynı pikselleri gösterir (LCD'de 180° döndürülmüş duruşta). Kart bağlıyken deprem seviyesi kartın IMU'sundan gelir: kartı sallayınca depo burada da tepki verir (A-21). Web Serial yalnız Chrome ve Edge'de çalışır; bağlıyken kartın portunu başka program (Python testleri) kullanamaz. Ayrıntı: <a href="../docs/17_Yazilim/E1_ekran/ekran_modulu.html" style="color:var(--text)">17 · E1 ekran modülü</a>. Kararları kartın verdiği mod (ürün firmware'i): <a href="pc_kart_modu.html" style="color:var(--text)">pc_kart_modu.html</a>.</p>
+  <div class="app-grid">
+    <div class="card">
+      <h3>PC dünyası (simülasyon)</h3>
+      <canvas id="lcd" style="width:100%;aspect-ratio:480/272"></canvas>
+      <div class="legend" id="lcd-legend"></div>
+    </div>
+    <div class="card" id="kart-card">
+      <h3>Kart Ekranı — LCD ile aynı</h3>
+      <canvas id="kart" width="480" height="272"></canvas>
+      <div class="conn"><button class="b" id="k-connect">Karta bağlan (Web Serial)</button><button class="b" id="k-stop" disabled>Bağlantıyı kes</button>
+        <span class="src" id="k-status">Bağlı değil. Kartın ST-LINK portunu seç (ör. COM6).</span></div>
+      <div class="conn"><button class="b" id="k-cal" disabled>IMU kalibrasyonu (CAL)</button><button class="b" id="k-full" disabled>A_FULL ölç</button>
+        <span class="src">CAL: kart masada dururken IMU sıfırlanır. A_FULL: istekten sonra LCD'de bant çıkınca kartı en güçlü sallayın.</span></div>
+      <div class="kv" id="k-imu"></div>
+      <div class="kv" id="k-stats"></div>
+    </div>
+  </div>
+  <div class="app-grid">
+    <div class="card">
+      <h3>Kontrol</h3>
+      <div class="ctl"><button class="b" id="d-run">❚❚ Duraklat</button><button class="b" id="d-reset">Sıfırla</button>
+        <label>Hız <select id="d-speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div>
+      <div class="ctl"><button class="b" id="d-job">+ İş</button><button class="b" id="d-urgent">+ Acil iş</button>
+        <label><input type="checkbox" id="d-auto" checked> otomatik iş</label></div>
+      <div class="ctl"><button class="b warn" id="d-quake">Deprem senaryosu (M 6,8)</button><button class="b" id="d-quake2">Orta deprem (M 4,5)</button></div>
+      <div class="ctl"><button class="b" id="d-dead">Kilitlenme deneyi (Z1–B2–Z2)</button>
+        <label><input type="checkbox" id="d-prevent" checked> önleme: dar bölge zinciri atomik</label></div>
+      <div class="ctl"><button class="b" id="d-r3">R3 sensörünü kes (FI-05)</button></div>
+      <div class="kv" id="d-stats"></div>
+    </div>
+    <div class="card"><h3>Olay izi (TRACE)</h3><div class="log" id="d-log"></div></div>
+  </div>
+</section>
+</main>
+<div class="tooltip" id="tip"></div>
+<script>

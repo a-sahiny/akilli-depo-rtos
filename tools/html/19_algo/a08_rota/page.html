@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · A-08 Rota planlayıcı (araç yolları)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@@STYLE@@
+.mapwrap{overflow-x:auto;border-radius:10px}
+.mapwrap canvas{min-width:340px;cursor:crosshair}
+.dist{display:grid;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px;font:12px/1.35 var(--mono)}
+@media (min-width:640px){.dist{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.dist div{background:var(--chip);border:1px solid var(--card-line);border-radius:7px;padding:4px 6px;min-width:0;overflow-wrap:anywhere;color:var(--mu)}
+.dist div b{display:block;color:var(--fg)}
+.dist div.fr{border-color:#8A93A6}
+.dist div.dn{border-color:var(--lime);background:rgba(157,191,126,.12)}
+.dist div.dn span{color:var(--lime)}
+.legend3{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font:12.5px/1.4 var(--sans);color:var(--mu)}
+.legend3 span{display:inline-flex;align-items:center;gap:6px}
+.legend3 i{display:inline-block;width:18px;height:4px;border-radius:2px;background:var(--c)}
+.legend3 i.sq{width:10px;height:10px;border-radius:2px}
+.legend3 i.dash{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 8px)}
+.edit{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+@media (min-width:760px){.edit{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.edit label{display:flex;flex-direction:column;gap:4px;font:600 12.5px var(--sans);color:var(--mu);min-width:0}
+.edit .sel{width:100%}
+.btn[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#0B0F1A}
+.exp{font:600 13.5px/1.5 var(--mono);color:var(--lime);margin-top:6px;overflow-wrap:anywhere}
+.calc td:first-child{white-space:nowrap}
+.calc td{font-size:14.5px}
+</style>
+</head>
+<body>
+
+<header class="band dark hero" style="--acc:var(--cyan)">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="eyebrow">Akıllı Depo · 19 Algoritmalar · A-08 · 05.12.2026</div>
+    <h1>Robot hangi yoldan<br><span>gider.</span></h1>
+    <p class="lead">Rota planlayıcı bir robot için, içinde bulunduğu ya da varacağı kavşaktan hedefe kadar en ucuz yolu bulur. Yol yönlü şeritlerden geçer; her adımın maliyeti şerit uzunluğu × kalabalık katsayısıdır. Kapalı bölge, engelli yol ve konumu bilinmeyen robotun kaynağı hiç kullanılmaz. Planlayıcı saf C'dir (donanıma ve RTOS'a dokunmaz), aynı girdiye her zaman aynı rotayı verir. Bu sayfadaki laboratuvar aynı kodun JS eşini çalıştırır; eş, 5010 sorguda C ile satır satır karşılaştırıldı.</p>
+    <div class="kpis">
+      <div class="kpi"><b><em>21</em> düğüm · <em>22</em> kenar</b><span>yönlü şeritler üzerinde Dijkstra</span></div>
+      <div class="kpi"><b><em class="cy">≈ 900</em> işlem</b><span>dizi taramalı O(V²), öncelik kuyruğu yok</span></div>
+      <div class="kpi"><b><em>@@KPI_CHECKS:planner_test@@</em> + <em>10</em></b><span>birim kontrolü + elle hesaplanmış senaryo geçti</span></div>
+      <div class="kpi"><b><em class="cy">@@NUM:pl_js:sorgunun@@</em> sorgu</b><span>JS ve C'de aynı rota, aynı maliyet</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Bölümler"><div class="wrap" id="navWrap"></div></nav>
+
+<section class="band" id="ne" data-name="Ne yapar" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">01</div>
+      <div><div class="eyebrow">Girdi → rota</div><h2>Planlayıcı ne alır, ne verir</h2></div>
+      <div class="goal"><strong>Kısaca:</strong> <code>planner_route(w, robot, from, to, ex, n_ex, out)</code> dünyanın o anki görünümünü okur, <code>out</code>'a düğüm dizisini ve maliyeti yazar; yol varsa 1, yoksa 0 döner. Başka hiçbir şeye yazmaz. Çağıran ctrl_task'tır (A-05), sonucu robota <code>ROUTE</code> mesajı olarak giden rotadır.</div>
+    </div>
+    <div class="note warn"><b>Durum:</b> C kodu <code>App/Src/planner.c</code> firmware kaynağında, saf C (donanıma dokunmaz), host'ta sınandı; bring-up derlemesinde henüz çağıran yok. A-15 deprem kararları bu planlayıcıyı kullanıyor; karta ürün yapısıyla (ctrl_task) birlikte girecek. Kartta süre ölçümü PF-10 olarak eklendi (bölüm 04).</div>
+    <div class="tbl"><table>
+      <thead><tr><th>Parametre</th><th>Anlamı</th><th>Neden</th></tr></thead>
+      <tbody>
+        <tr><td><code>w</code> (World)</td><td>Her kaynağın durumu (<code>rs</code>: boş, ayrılmış, dolu, belirsiz), sahibi (<code>ro</code>), deprem kapatması (<code>closed</code>), kenar başına engel (<code>edge_obs</code>), robotların taşıyıcı mı YR mi olduğu ve evi (park ya da üs)</td><td>Rota kalabalığa ve kapanmalara göre seçilir; dünya tek yazarlıdır (ctrl_task), planlayıcı yalnız okur</td></tr>
+        <tr><td><code>robot</code></td><td>Planlanan robot (1..6 taşıyıcı, 7..8 YR)</td><td>Kendi kaynakları ceza almaz; kapalı ya da belirsiz kaynak yalnız sahibine açık; park ve üs kuralları robota göre</td></tr>
+        <tr><td><code>from</code></td><td>Karar düğümü D: robot kutudaysa o kutu, şeritteyse şeridin vardığı kavşak, yuvadaysa yuva</td><td>Robotun içinde bulunduğu şerit değiştirilmez (geri dönüş yok, A-06); yeni rota D'den başlar</td></tr>
+        <tr><td><code>to</code></td><td>Hedef düğüm (istasyon, park yuvası, kavşak ya da YR üssü)</td><td>-</td></tr>
+        <tr><td><code>ex</code>, <code>n_ex</code></td><td>Kullanılmayacak kaynaklar (şerit ya da kutu), en çok birkaç tane</td><td>Dar geçitten geri çekilen robot o geçidi (A-15 BACKOFF), kilitlenme çözümü çekişilen kaynakları (A-10 DETOUR) dışlar</td></tr>
+        <tr><td><code>out</code> (Route)</td><td><code>n</code> düğüm, <code>node[24]</code> (node[0] = from), <code>cost</code></td><td>21 düğümlük haritada basit yol en çok 21 düğüm; YR görev rotası bir düğüm ekler; 24 güvenli üst sınır</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 style="margin-top:22px">Adım maliyeti</h3>
+    <pre class="code"><span class="l">c(u → v) = kenar uzunluğu × k                            (u → v yönündeki şerit x)</span><span class="l">k = 1</span><span class="l">  + 2  x başka robotta ve DOLU      (robot şeritte: arkasında beklenecek)</span><span class="l">  + 1  x başka robotta ve AYRILMIŞ  (bir robot az sonra geçecek)</span><span class="l">  + 1  v kutusu başka robotta        (kavşakta bekleyen ya da geçen robot)</span><span class="l">  + 1  v yükleme/teslim istasyonu ve hedef değil   (başkasının istasyonunu tıkama)</span><span class="l">park/üs bağlantısı: yalnız uzunluk (yuva tek robotluk, sahipliği A-09 park seçimi yönetir)</span></pre>
+    <div class="grid c2">
+      <div class="card">
+        <h3>Neden çarpım</h3>
+        <p>Kalabalık katsayısı uzunlukla çarpılır: uzun bir dolu şerit kısa bir dolu şeritten daha çok bekletir. Cezalar yasak değildir, yalnız tercihtir: başka yol yoksa ya da çok uzunsa robot kalabalık yoldan gider (senaryo "Ayrılmış şerit + dolu kutu": 390 maliyetle aynı yol, çünkü diğeri 735).</p>
+        <p>Dolu şerit (+2) ayrılmış şeritten (+1) ağırdır: dolu şeritte robot fiziksel olarak oradadır ve önünde ilerlemesi gerekir; ayrılmış şerit kısa süre içinde boşalır.</p>
+      </div>
+      <div class="card">
+        <h3>∞ (hiç kullanılmaz)</h3>
+        <ul>
+          <li><b>Engelli kenar</b> (<code>edge_obs ≠ 0</code>): iki araç şeridi de kapalı, YR için bile. Görevli YR'nin engelli şeride son adımı rotaya planlayıcı dışında eklenir (A-15).</li>
+          <li><b>Kapalı kaynak</b> (L2'de Z1, B2, Z2): sahibi olmayan robota. Bölgenin içindeki robot kendi zincirinden çıkabilir.</li>
+          <li><b>Belirsiz kaynak</b> (konumu bilinmeyen robotun, A-12): sahibi dışında herkese.</li>
+          <li><b>Park/üs bağlantısı</b>: yuva başlangıç ya da hedef değilse; üs başka YR'ninse; park yuvası ve robot YR ise.</li>
+          <li><b>Dışlama listesindeki</b> şerit ya da kutu.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:22px">Ne zaman çağrılır</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Olay</th><th>Çağıran</th><th>Nereden → nereye</th><th>Robota giden</th></tr></thead>
+      <tbody>
+        <tr><td>İş atanacak</td><td>A-09 <code>dispatch_step</code></td><td>Her boş taşıyıcı D → yükleme; ayrıca yükleme → teslim (yolu kapalı iş atanmaz)</td><td><code>ROUTE PICKUP</code></td></tr>
+        <tr><td>Yük alındı (LOADED)</td><td>A-07 olay uygulama</td><td>Yükleme → teslim</td><td><code>ROUTE DELIVER</code></td></tr>
+        <tr><td>Teslim bitti</td><td>A-09 park seçimi</td><td>Teslim → en yakın boş park yuvası</td><td><code>ROUTE PARK</code></td></tr>
+        <tr><td>Engel görüldü</td><td>A-15 <code>qc_obstacle_seen</code></td><td>Rotası engelli kenardan geçen ve kenara girmemiş robot: D → hedef</td><td><code>ROUTE DETOUR</code></td></tr>
+        <tr><td>Deprem L2</td><td>A-15 <code>qc_level</code></td><td>Rotası dar bölgeden geçen ve bölgede olmayan robot: D → hedef</td><td><code>ROUTE DETOUR</code></td></tr>
+        <tr><td>Kapanma kalktı (L2 → L1, bitiş, engel kalktı)</td><td>A-15 <code>reoptimize</code></td><td>Rotası olan her robot: D → hedef; rota değiştiyse</td><td><code>ROUTE DETOUR</code> (kısa yola dönüş)</td></tr>
+        <tr><td>Dar geçitte engel önünde</td><td>A-15 <code>qc_blocked_ahead</code></td><td>Geri çekildiği uç → hedef, o geçit dışlanır</td><td><code>BACKOFF</code> + <code>ROUTE</code></td></tr>
+        <tr><td>YR görevi</td><td>A-15 <code>best_option</code>, <code>restock_or_base</code></td><td>YR → engelin yaklaşma ucu / rafın kavşağı / kendi üssü</td><td><code>ROUTE CLEAR / INSPECT / RESTOCK / RETURN_BASE</code></td></tr>
+        <tr><td>Kilitlenme</td><td>A-10</td><td>D → hedef, başkasına ait need kaynakları dışlanır</td><td><code>ROUTE DETOUR</code></td></tr>
+        <tr><td>Durma çizgisinde uzun bekleme</td><td>A-06 <code>grant_try</code></td><td>Sahipli kaynağı 2 s, CLOSED/BLOCKED kaynağı 0,3 s bekleyen robot: D → hedef</td><td>rota değiştiyse <code>ROUTE</code></td></tr>
+        <tr><td>Yol yok</td><td>A-09 (ctrl_periodic)</td><td>Her 1 s yeniden; engel kalkınca hemen</td><td>bölüm 04</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box-what"><b>Ne oluyor?</b>Planlayıcı yalnız hesap yapar: dünyayı okur, yerel dizilerde (yığında yaklaşık 150 bayt) Dijkstra çalıştırır, sonucu çağıranın verdiği <code>Route</code>'a yazar. Bekleme, kilit, mesaj ya da bellek ayırma yoktur; bu yüzden ctrl_task'ın içinden doğrudan çağrılır ve host'ta aynı kaynakla sınanır.<br><span class="where">Ürün: kartta ctrl_task · P3 · çağrı başına hedef ≈ 10 µs (PF-10 ile ölçülecek)</span></div>
+  </div>
+</section>
+
+<section class="band dark" id="lab" data-name="Laboratuvar" style="--acc:var(--lime)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">02</div>
+      <div><div class="eyebrow">Canlı, kodla eşli</div><h2>Rota laboratuvarı</h2></div>
+      <div class="goal"><strong>Nasıl kullanılır:</strong> bir senaryo seçin. <b>Adım</b> Dijkstra'nın bir sonraki işini yapar: bir düğümü kesinleştirir ya da bir komşu adımın maliyetini hesaplar; sağda o işi yapan C satırı yanar ve değişkenler yazılır. <b>Oynat</b> adımları sırayla akıtır, <b>Sonuca git</b> rotayı hemen gösterir; rota bulununca robot rotayı izler. Kendi dünyanızı kurmak için robotu, başlangıcı, hedefi seçin; haritada bir şeride tıklayın (boş → dolu → ayrılmış → belirsiz → engel → boş) ya da bir kutuya tıklayın (boş → dolu → belirsiz → boş).</div>
+    </div>
+    <div class="chips" id="scChips" role="group" aria-label="Senaryo"></div>
+    <p class="scnote" id="scNote"></p>
+    <p class="exp" id="scExp"></p>
+    <div class="ctl">
+      <button class="btn pri" id="bPlay" type="button">Oynat</button>
+      <button class="btn" id="bStep" type="button">Adım</button>
+      <button class="btn" id="bEnd" type="button">Sonuca git</button>
+      <button class="btn" id="bReset" type="button">Sıfırla</button>
+      <span class="sep"></span>
+      <label class="mu" for="speed">Hız</label>
+      <select class="sel" id="speed"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    </div>
+    <div class="edit">
+      <label>Planlanan robot<select class="sel" id="selRobot"><option value="1">R1 (taşıyıcı)</option><option value="7">YR1 (yardımcı)</option></select></label>
+      <label>Başlangıç (from)<select class="sel" id="selFrom"></select></label>
+      <label>Hedef (to)<select class="sel" id="selTo"></select></label>
+      <label>Deprem L2<button class="btn" id="bZone" type="button" aria-pressed="false">Z1–B2–Z2 kapalı</button></label>
+    </div>
+    <div class="lab split">
+      <div class="panel">
+        <div class="mapwrap"><canvas class="plot" id="cvMap" aria-label="Depo haritası: şeritler, kutular, Dijkstra mesafeleri ve bulunan rota"></canvas></div>
+        <div class="legend3">
+          <span><i style="--c:#E07A80"></i>dolu şerit (başka robot)</span>
+          <span><i class="dash" style="--c:#E2B65C"></i>ayrılmış şerit</span>
+          <span><i class="dash" style="--c:#8A93A6"></i>belirsiz</span>
+          <span><i class="sq" style="--c:#E2B65C"></i>engel</span>
+          <span><i style="--c:#6FB8CC"></i>kısa yol ağacı / rota</span>
+          <span><i class="sq" style="--c:#2F4A3A"></i>kesinleşen düğüm</span>
+          <span><i class="sq" style="--c:#E2B65C;background:transparent;border:2px solid #E2B65C"></i>seçilen düğüm u</span>
+        </div>
+        <div class="readout">
+          <div class="ro"><b id="roRes">-</b><span>maliyet (uzunluk)</span></div>
+          <div class="ro"><b id="roSteps">0</b><span>adım</span></div>
+        </div>
+        <h3 style="margin-top:14px">dist ve önceki düğüm</h3>
+        <div class="dist" id="distTbl" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <h3>Kod: App/Src/planner.c</h3>
+        <div class="codev" id="cvCode"></div>
+        <div id="cvVars"></div>
+      </div>
+    </div>
+    <div class="note warn"><b>Şeritler:</b> koridorlarda sağdan gidilir; her koridorda iki araç şeridi (yön başına bir) ve ortada güvenlik şeridi (kesikli) vardır. Dar geçitlerde (Z1 A2–B2, Z2 B2–C2) tek şerit iki yönde kullanılır: biri doluysa iki yön de cezalı. Laboratuvardaki her sayı <code>depot.js</code>'ten gelir; <code>depot.js</code> ile <code>planner.c</code> 5010 sorguda aynı sonucu verdi (HT-PL-08).</div>
+  </div>
+</section>
+
+<section class="band tint" id="hesap" data-name="Elle hesap" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">03</div>
+      <div><div class="eyebrow">Senaryolar = testler</div><h2>Her senaryonun elle hesabı</h2></div>
+      <div class="goal"><strong>Kural:</strong> beklenen rota ve maliyet koddan önce elle hesaplandı; test (SC-PL-01..10) hem JS'in hem C'nin bu değeri verdiğini denetler. Kenar uzunlukları: yatay koridor 65, dikey koridor ve dar geçit 82, park bağlantısı 25 (P5, P6: 52), üs bağlantısı 27 px. Y1 = A0, Y2 = C0 yükleme; T1 = A4, T2 = C4 teslim istasyonu.</div>
+    </div>
+    <div class="tbl calc"><table>
+      <thead><tr><th>Senaryo</th><th>Aday yollar ve maliyetleri</th><th>Sonuç</th></tr></thead>
+      <tbody>
+        <tr><td>01 Boş depo<br><span class="mu">R1 A0 → C4</span></td><td>Dar geçit: 65 + 65 + 82 + 82 + 65 + 65 = <b>424</b>. Batı: 82 + 82×2 (Y2) + 65×4 = 506. Doğu: 65×3 + 65×2 (T1) + 82 + 82 = 489</td><td>A0 A1 A2 B2 C2 C3 C4 · 424</td></tr>
+        <tr><td>02 Dolu şerit<br><span class="mu">R2 A1→A2'de</span></td><td>Dar geçit: 65 + 65×3 + 82 + 82 + 65 + 65 = 554. Doğu: 65 + 195 + 65 + 130 + 82 + 82 = 619. Batı: <b>506</b></td><td>A0 B0 C0 C1 C2 C3 C4 · 506</td></tr>
+        <tr><td>03 Karşı yön<br><span class="mu">R2 A2→A1'de</span></td><td>R2'nin şeridi (A2→A1) R1'in şeridinden (A1→A2) ayrı kaynak: ceza yok, 01 ile aynı</td><td>424</td></tr>
+        <tr><td>04 Ayrılmış + dolu kutu<br><span class="mu">R1 A0 → A4</span></td><td>65 + 65×2 (A2 kutusu R3'te) + 65×2 (A2→A3 R4'te ayrılmış) + 65 (A4 hedef: istasyon cezası yok) = <b>390</b>. Tek alternatif güneyden: 82 + 164 + 65 + 65 + 65 + 130 + 82 + 82 = 735</td><td>A0 A1 A2 A3 A4 · 390 (uzunluk 260)</td></tr>
+        <tr><td>05 İstasyon cezası<br><span class="mu">R1 P1 → P3</span></td><td>A1–C1 arası iki yol da 294 px. Dar geçit: 25 + 65 + 82 + 82 + 65 + 25 = <b>344</b>. Batı: 25 + 65×2 (Y1) + 82 + 82×2 (Y2) + 65 + 25 = 491</td><td>P1 A1 A2 B2 C2 C1 P3 · 344</td></tr>
+        <tr><td>06 L2<br><span class="mu">Z1, B2, Z2 kapalı</span></td><td>Dar geçit ∞ (R1 sahibi değil). Doğu <b>489</b>, batı 506</td><td>A0 A1 A2 A3 A4 B4 C4 · 489</td></tr>
+        <tr><td>07 Engel<br><span class="mu">R2 C0 → A4, A2–A3 engelli</span></td><td>Boş depoda dar geçitten 424 olurdu. A3'e artık yalnız A4'ten varılır, A4'e de B4'ten: 65×3 + 65×2 (T2) + 82 + 82 = <b>489</b></td><td>C0 C1 C2 C3 C4 B4 A4 · 489</td></tr>
+        <tr><td>08 YR üssü<br><span class="mu">YR1 BK1 → A3</span></td><td>27 (kendi üssü) + 82×2 (Y1) + 65×3 = <b>386</b>. Güneyden: 27 + 164 (Y2) + 65 + 65 + 82 + 82 + 65 = 550</td><td>BK1 B0 A0 A1 A2 A3 · 386</td></tr>
+        <tr><td>09 Yol yok<br><span class="mu">A0–A1 ve A1–A2 engelli</span></td><td>A1'in koridorları kapalı; P1 bağlantısı yalnız P1'e geri döner. Arama P1 ve A1'i kesinleştirir, başka düğüme ulaşamaz: dist[C4] = ∞</td><td>0 (yol yok)</td></tr>
+        <tr><td>10 Eşit maliyet<br><span class="mu">L2, R1 A2 → C2</span></td><td>Batı: 65 + 130 (Y1) + 82 + 164 (Y2) + 65 + 65 = 571. Doğu: 65 + 130 (T1) + 82 + 164 (T2) + 65 + 65 = 571. dist[C1] = dist[C3] = 506; C1 (indeks 9) önce kesinleşir ve C2'yi 571 yapar; C3'ten gelen 571 "küçük" olmadığı için değişmez</td><td>A2 A1 A0 B0 C0 C1 C2 · 571 (batı)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="why"><b>Eşitlik kuralı neden önemli:</b> kart ve PC aynı dünyada aynı rotayı bulmalı; aksi halde PC'nin bağımsız çakışma denetçisi (A-07) ve bu sayfanın kayıt testleri kararları karşılaştıramaz. Kural koddadır: en küçük mesafe aranırken yalnız kesin küçük (<code>&lt;</code>) değer adayı değiştirir, düğümler indeks sırasıyla taranır; komşular kenar tablosu sırasıyla gevşetilir.</div>
+  </div>
+</section>
+
+<section class="band neon" id="karar" data-name="Kararlar" style="--acc:var(--lime);--acc-ink:var(--lime-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">04</div>
+      <div><div class="eyebrow">Tasarım kararları ve yol yoksa</div><h2>Neden böyle, sınırlar, yol yokken ne olur</h2></div>
+      <div class="goal"><strong>Açık nokta yok:</strong> aşağıdaki her madde ya kodda ya da sorumlu sayfada uygulanır; ölçülmemiş süreler "hedef" diye yazılır ve ölçümün kimliği verilir.</div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>Neden Dijkstra, neden dizi</h3>
+        <ul>
+          <li>Bütün adım maliyetleri pozitif: Dijkstra en ucuz yolu kesin bulur. A* 21 düğümde kazanç getirmez ve sezgisel fonksiyon kalabalık cezasıyla tutarsız olabilir.</li>
+          <li>Öncelik kuyruğu yerine dizi taraması: 21 seçim × 21 karşılaştırma = 441, kenar taraması 21 × 22 = 462; yaklaşık 900 basit işlem. Kod kısa, en kötü durum sabit, bellek ayırma yok.</li>
+          <li>Hedef kesinleşince durur (<code>u == to</code>): ortalamada düğümlerin yarısı taranır.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Sınırlar</h3>
+        <ul>
+          <li><b>Süre:</b> hedef çağrı başına ≈ 10 µs (216 MHz, tahmin). En kötü olay (L2'de 8 robotun yeniden planı) ≈ 80 µs; ctrl turu bütçesi deprem sonrası ≤ 1 ms (A-05). Ölçüm: <b>PF-10</b> (DWT ile 1000 çağrı, en büyük ≤ 50 µs).</li>
+          <li><b>Yığın:</b> <code>dist</code> 84 B + <code>prev</code>, <code>done</code>, <code>rev</code> 63 B ≈ 150 B; <code>Route</code> 32 B çağıranda.</li>
+          <li><b>Taşma yok:</b> en pahalı adım 82 × 5 = 410, en uzun yol 20 adım: maliyet ≤ 8200 ≪ 2³². <code>COST_INF</code> toplamaya girmeden ayıklanır.</li>
+          <li><b>Rota boyu:</b> basit yol ≤ 21 düğüm; 5000 rastgele sorguda en uzun rota test günlüğünde; sınır 24.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>Şeritteki robot, YR görevi</h3>
+        <p>Robot şeritteyken rota şeridin vardığı kavşaktan (D) başlar; içinde bulunduğu şerit değişmez, geri dönülmez. Tek istisna dar geçitte engel önünde geri çekilmedir (A-15 BACKOFF): robot aynı şeritte yön değiştirir, rota geldiği uçtan o geçit dışlanarak planlanır.</p>
+        <p><b>Dar geçitte U dönüşü yok (06.12.2026, H-68):</b> robotun içinde bulunduğu dar geçit (Z1 ya da Z2; iki yönde tek kaynak) onun rotasına ∞'dur (<code>passable</code>). Önceden B2'ye varan robota aynı geçitten geri dönen rota çıkabiliyordu; GRANT robotun içinde olduğu kaynağı yeniden ayıramadığı için robot B2'ye girip geçidi bırakınca dönüş girişi kural dışı sayıldı (PC deprem fiziği testi SIL-08'de bulundu).</p>
+        <p>Engelli şerit planlayıcıya göre ∞'dur; görevli YR'nin rotası planlayıcıyla yaklaşma ucuna kadar çıkarılır, engelli şeride son adım planlayıcı dışında eklenir. Böylece hiçbir başka robot engelli şeride yönlendirilmez.</p>
+      </div>
+      <div class="card">
+        <h3>Kapanma kalkınca kısa yola dönüş</h3>
+        <p>Bölge açılınca (L2 → L1 ya da bitiş) ve engel kalkınca, rotası olan her robot bir sonraki karar düğümünden yeniden planlanır; yalnız rotası değişen robota <code>ROUTE</code> gider. Bu kural önceki taslakta yalnız belgede vardı (<code>docs/11</code>: "planlar optimale döner, bir sonraki kavşakta"), kodda yoktu; A-08 yazılırken bulundu ve <code>quake_ctrl.c</code>'ye <code>reoptimize()</code> olarak eklendi (A-15 testleri HT-QC-03, HT-QC-08).</p>
+      </div>
+    </div>
+    <h3 style="margin-top:22px">Yol yoksa (planlayıcı 0 döndü)</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Durum</th><th>Davranış</th><th>Neden</th></tr></thead>
+      <tbody>
+        <tr><td>Her durumda</td><td>Her 1 s yeniden planla; engel kalkınca beklemeden dene</td><td>Kapanma geçicidir; sürekli kapalı yolda ilerleme sözü verilmez (şartname slayt 10)</td></tr>
+        <tr><td>2 s yolsuz, yüksüz, işe gidiyor</td><td>İş kuyruğa döner (PENDING, yaşı korunur), robot park yuvasına gider</td><td>Yolsuz robot şeridi ve kavşağı tutup başkalarının yolunu kapatmasın; iş kaybolmaz</td></tr>
+        <tr><td>2 s yolsuz, yüklü</td><td>Yük robotta kalır (iş LOADED), robot parka gider; parkta her 1 s teslim yolunu dener, yol açılınca park bırakılır ve teslime gider</td><td>Yük başka robota aktarılamaz</td></tr>
+        <tr><td>2 s yolsuz ve şeritte</td><td>Güvenlik şeridine çekilir (servis koridoru hariç)</td><td>Araç şeridini boşaltır</td></tr>
+        <tr><td>Parka da yol yok</td><td>1 s'de bir yeniden dener; kavşakta "park etti" sayılmaz</td><td>Yanlış durum bilgisi verilmez</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn"><b>Nerede kodlanıyor:</b> bu kurallar iş durumunu (PENDING, LOADED) ve park sahipliğini kullandığı için A-09 (iş dağıtıcı) modülünde kodlanır ve A-09 sayfasında sınanır. Planlayıcının bu kurallara katkısı yalnız "yol yok = 0" sonucudur (SC-PL-09, HT-PL-02..05).</div>
+  </div>
+</section>
+
+<section class="band" id="testler" data-name="Testler" style="--acc:var(--mint);--acc-ink:var(--mint-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">05</div>
+      <div><div class="eyebrow">Önce koşullar, sonra kod</div><h2>Test koşulları ve sonuçlar</h2></div>
+      <div class="goal"><strong>Üç katman:</strong> (1) elle hesaplanmış 10 senaryo hem JS'te hem C'de, (2) kuralları tek tek sınayan C birim testleri, (3) 5000 gerçekçi rastgele dünya: JS ile C aynı rotayı ve maliyeti bulmalı, maliyet bağımsız bir Bellman-Ford hesabının en küçüğüne eşit olmalı, rota geçerli olmalı. Komut: <code>mingw32-make -C tests/host</code>.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>ID</th><th>Neyi doğrular</th><th>Girdi</th><th>Beklenen / ölçüt</th><th>Yöntem</th><th>Sonuç</th></tr></thead>
+      <tbody>
+        <tr><td class="id">SC-PL-01..10</td><td>Senaryolar (bölüm 03)</td><td>laboratuvardaki 10 dünya</td><td>Elle hesaplanmış rota ve maliyet; Bellman-Ford ile aynı</td><td>Node (depot.js) + C</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PL-01</td><td>Temel kurallar (A-15 testinde)</td><td>boş depo; L2; dolu şerit; park/üs</td><td>424, 489, 506; YR parka, taşıyıcı üsse giremez</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PL-02</td><td>Park ve üs bağlantıları</td><td>taşıyıcı → BK1; YR1 → BK2, P2, BK1; R1 P1 → P2</td><td>yol yok ×3; YR1 A3 → BK1 369; P1 → P2 180</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PL-03</td><td>Kapalı ve belirsiz kaynağın sahibi</td><td>bölgedeki R3; belirsiz şerit ve kutu</td><td>R3 çıkar (212); başkası dolaşır (605, 882); sahibi geçer (195)</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PL-04</td><td>Engel ve dar geçit</td><td>A1–A2 engelli; Z1 dolu; koridorda ters yön</td><td>iki yön de kapalı (523), YR de geçemez (670); Z1 ters yön ×3 (246); koridor ters yön cezasız (65)</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PL-05</td><td>Dışlama listesi</td><td>Z1 şeridi; B2 kutusu; P2 yuvası</td><td>489; Z1 dışlanınca ters yön de kapalı (441); dışlanan yuvaya yol yok</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PL-06</td><td>Sınırlar</td><td>başlangıç = hedef; düğüm ≥ 21; route_len</td><td>tek düğüm, maliyet 0; 0 ve boş çıkış; 424 ve 0</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PL-07</td><td>Eşitlik kuralı</td><td>L2, A2 → C2</td><td>batı (571)</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PL-08a</td><td>En ucuz ve geçerli</td><td>5000 rastgele dünya: robot başına konum + ≤ 5 kaynak, %5 belirsiz robot, %30 L2, kenar başına %8 engel, %20 dışlama; yalnız gerçekte istenen uçlar</td><td>maliyet = Bellman-Ford; uçlar doğru, kenarlar bağlı, adımlar sonlu, maliyet = adımların toplamı, yuvadan geçiş yok, ≤ 24 düğüm; yolsuzda Bellman-Ford da ∞</td><td>Node</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PL-08b</td><td>Sayfa = kod</td><td>10 senaryo + 5000 sorgu</td><td>depot.js ile planner.c satır satır aynı (düğümler ve maliyet)</td><td>JS → dosya → C</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-QC-03, 08</td><td>Kısa yola dönüş (A-15 testinde)</td><td>L2'de dolaşan R1, bölge açılır; C2–C3 engeli kalkar</td><td>yalnız dolaşan robota ROUTE; rota yine bölgeden / C3'ten</td><td>C birim + 1740 kararlık JS = C</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">PF-10</td><td>Kartta süre</td><td>DWT, 1000 çağrı</td><td>en büyük ≤ 50 µs</td><td>kart</td><td><span class="b b-no">ÜRÜNDE</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn"><b>Karşılaştırmanın hatayı yakaladığı sınandı:</b> JS'te eşitlik kuralı geçici olarak <code>&lt;=</code> yapıldığında SC-PL-10 ve HT-PL-08b hata verdi (bölüm 06'daki günlükte değil, geliştirme sırasında; sonra geri alındı). <b>Sınanmayan:</b> kartta süre (PF-10, ürün yapısıyla); rezervasyon (A-06) ve kilitlenme (A-10) ile birlikte davranış (o sayfalarda).</div>
+    <div class="lbl">Test çıktısı (make, bu sayfa üretilirken)</div>
+    <pre class="code">@@LOG:planner_test@@@@LOG:pl_sc@@@@LOG:pl_js@@</pre>
+  </div>
+</section>
+
+<section class="band tint" id="kod" data-name="Kod" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">06</div>
+      <div><div class="eyebrow">Tam kaynak</div><h2>Kod</h2></div>
+      <div class="goal"><strong>Sayfa kodla birlikte üretilir:</strong> laboratuvarın vurguladığı her satır <code>planner.c</code>'de aranır; kod değişip sayfa yeniden üretilmezse <code>make -C tests/host</code> geçmez.</div>
+    </div>
+    <details><summary><b>planner.h</b>, <b>planner.c</b> · App/Src, App/Inc</summary>@@SRC:App/Inc/planner.h@@@@SRC:App/Src/planner.c@@</details>
+    <details><summary><b>depot_map.h</b>, <b>depot_map.c</b>, <b>world.h</b> · harita ve dünya görünümü</summary>@@SRC:App/Inc/depot_map.h@@@@SRC:App/Src/depot_map.c@@@@SRC:App/Inc/world.h@@</details>
+    <details><summary><b>depot.js</b> · harita ve planlayıcının JS eşi (A-15 ile ortak)</summary>@@SRC:tools/html/19_algo/common/depot.js@@</details>
+    <details><summary><b>scen.js</b> · senaryolar (sayfa ve test ortak)</summary>@@SRC:tools/html/19_algo/a08_rota/scen.js@@</details>
+    <details><summary><b>planner_test.c</b> · host testi</summary>@@SRC:tests/host/planner_test.c@@</details>
+    <details><summary><b>test_pl_js.js</b> · senaryo, rastgele dünya ve JS = C testi</summary>@@SRC:tests/host/test_pl_js.js@@</details>
+  </div>
+</section>
+
+<footer class="band dark" style="--acc:var(--cyan)">
+  <div class="wrap">
+    <p><a href="../algoritmalar_dizini.html">19 · Algoritmalar dizini</a> · <a href="../00_mimari/mimari_akis.html">Mimari</a> · <a href="../A15_deprem/A15_deprem_tepkisi.html">A-15 Deprem tepkisi</a> · <a href="../A21_sismik/A21_sismik_dedektor.html">A-21 Sismik dedektör</a> · Tasarım kaynağı: <code>docs/07_Algoritmalar</code> A-08, harita <code>docs/04_Mimari</code> 2.</p>
+    <p class="mu">Bu dosya üretilmiştir: kaynak <code>tools/html/19_algo/a08_rota/</code>. Elle düzenlemeyin.</p>
+  </div>
+</footer>
+
+<script>
+const CODE = @@CODE_JSON@@;
+@@JS:common/player.js@@
+@@JS:common/depot.js@@
+@@JS:a08_rota/scen.js@@
+@@JS:a08_rota/page.js@@
+</script>
+</body>
+</html>

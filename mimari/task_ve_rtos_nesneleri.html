@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>23 · Task'lar ve RTOS nesneleri: kim ne yapar, neyi kullanır, nesneler nasıl bağlanır</title>
+<style>
+:root{color-scheme:light;--ink:#202d32;--muted:#46595e;--paper:#f8f7f2;--light:#e4eeea;--accent:#225e52;--line:#c4ceca}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 "Segoe UI",Arial,sans-serif}
+body[data-theme="sarsinti"]{--light:#f2e5d8;--accent:#804223;--paper:#fbf7f2}
+body[data-theme="haber"]{--light:#e2ebf2;--accent:#315a79;--paper:#f5f8fa}
+body[data-theme="gozlem"]{--light:#eae4f0;--accent:#604879;--paper:#faf8fb}
+main,.bar{max-width:1060px;margin:auto;padding:0 clamp(16px,4vw,48px)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:58px;border-bottom:1px solid var(--line);font-size:.92rem}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;line-height:1.13;text-wrap:balance}h1{font-size:clamp(2.15rem,5vw,4.45rem);max-width:21ch;letter-spacing:-.037em}h2{font-size:clamp(1.45rem,3vw,2.1rem);margin-bottom:.55rem}
+header{padding:clamp(24px,4vw,52px) 0 22px}header p,.reading p{max-width:80ch}header p{font-size:1.08rem;margin-top:12px}
+.tag{color:var(--accent);font:600 .83rem/1.5 "Segoe UI",sans-serif;letter-spacing:.04em;margin-bottom:7px}
+.demo,.lab{background:var(--light);border:1px solid var(--line);padding:clamp(14px,3vw,28px);border-radius:12px;margin:8px 0 18px;box-shadow:0 3px 12px #2221}
+.controls,.links,.chapters,.options{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:12px}
+button,select,input{font:inherit}
+button,select{background:var(--paper);color:var(--ink);border:1px solid #648078;border-radius:6px;padding:6px 12px}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}button[aria-pressed="true"],.primary{background:var(--accent);color:white}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #a85c21;outline-offset:3px}
+.frame{padding:8px 0}.frame h3{font-size:1.1rem;margin:1px 0 7px}
+.cells,.catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cell{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:4px;padding:11px 13px}
+.cell small{display:block;color:var(--muted)}.cell strong{display:block;font-size:1.12rem;overflow-wrap:anywhere}
+.frame p{margin-top:11px;max-width:80ch}.frame.in{animation:arrive .32s ease-out}
+@keyframes arrive{from{transform:translateY(6px);opacity:.3}to{transform:translateY(0);opacity:1}}
+.progress{display:flex;gap:4px;margin:7px 0 9px}.progress span{height:4px;flex:1;background:#bcc8c5}.progress .on{background:var(--accent)}
+.sahne{position:relative;isolation:isolate;height:96px;margin:10px 0;background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.sahne b,.sahne i,.sahne span{position:absolute;display:grid;place-items:center;font-style:normal}
+.sahne .yol{height:6px;top:49px;left:8%;right:8%;background:#b8c3bf}
+.sahne .arac{top:35px;left:12%;min-width:36px;height:30px;border-radius:8px;background:#226555;color:white;transition:left .6s ease,top .6s ease,transform .6s ease}
+.sahne .ikinci{background:#6a5487}.sahne .yer{font-size:.78rem;font-weight:600;top:68px;transform:translateX(-50%);white-space:nowrap}
+.sahne .bir{left:18%}.sahne .iki{left:50%}.sahne .uc{left:81%}
+.kurtarma .ikinci{left:5%;top:17px}.kurtarma .arac:first-of-type{left:45%}
+[data-adim="2"] .kurtarma .arac{left:46%}[data-adim="2"] .kurtarma .ikinci{top:11px}
+[data-adim="3"] .kurtarma .arac{left:78%}[data-adim="3"] .kurtarma .ikinci{left:58%}
+.egim .kart{top:34px;left:28%;width:92px;height:19px;color:white;border-radius:4px;background:#226555;transition:transform .55s ease;text-align:center;font:600 12px/1.2 'Segoe UI',sans-serif}
+.egim .yer{left:69%;top:20px;line-height:1.3;white-space:normal;text-align:center;color:#334940}.egim .yan{display:none;top:62px;left:31%;color:#944c22}
+[data-adim="2"] .egim .kart,[data-adim="3"] .egim .kart{transform:rotate(36.87deg)}
+[data-adim="3"] .egim .yan{display:block}
+.izin .arac{left:9%}.izin .ikinci{left:72%}.izin .kavsak{left:44%;top:28px;width:12%;height:43px;border:2px dashed #8c6b42;background:#eee6d9}
+[data-adim="2"] .izin .ikinci,[data-adim="3"] .izin .ikinci{left:103%}
+[data-adim="3"] .izin .kavsak{background:#d4eadd;border-color:#21634f}
+.dongu .arac{left:19%}.dongu .ikinci{left:70%}.dongu .ok{left:42%;top:13px;color:#724c24;font-size:1.6rem}
+.dongu .geri{top:44px;opacity:0}[data-adim="2"] .dongu .geri,[data-adim="3"] .dongu .geri{opacity:1}
+.dongu .yardim{display:none;left:41%;top:70px;color:#724c24;font-size:.8rem;font-weight:700}[data-adim="3"] .dongu .yardim{display:block}
+.reading{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:22px 0}.reading h2{font-size:1.45rem}
+footer{margin:24px 0 40px;padding-top:12px;border-top:1px solid var(--line);font-size:.92rem}
+code{font-family:Consolas,monospace;overflow-wrap:anywhere}.src{display:inline-block;margin:3px 12px 0 0}
+.catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.catalog a{display:block;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.catalog a:hover{text-decoration:underline}.catalog small{display:block;color:var(--accent);font-weight:600}
+.group{padding:15px 0}.routes{border-left:4px solid var(--accent);background:var(--light);padding:13px 18px;margin:0 0 22px}
+.chapters a{border:1px solid var(--line);border-radius:6px;padding:5px 10px;text-decoration:none}
+.axis-map,.wave{display:block;width:100%;max-width:660px;height:auto;margin:12px auto;background:var(--paper);border-radius:5px}
+.lab output{display:block;font-weight:600;min-height:1.6em}.options label{display:flex;gap:7px;align-items:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:650px){.reading,.catalog{grid-template-columns:1fr}.reading{gap:15px}.bar{font-size:.82rem}.cell{padding:7px}.cells{gap:5px}.cell small{font-size:.75rem}.cell strong{font-size:.95rem}header{padding-top:21px}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+@media print{.bar,.controls,.progress,.chapters,footer nav{display:none}.frame[hidden]{display:block}.frame,.reading{break-inside:avoid}.demo{box-shadow:none}.lab{break-inside:avoid}}
+
+.bloklar{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin:.75rem 0;text-align:center}.bloklar span{border:2px solid var(--accent);border-radius:.45rem;padding:.35rem .1rem;font-size:.85rem}.bloklar .dolu{color:#fff;background:var(--accent)}.bloklar .bos{border-style:dashed;color:var(--accent)}
+
+.tikler{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:.8rem 0}.tikler span{height:1.4rem;border:1px solid var(--accent);border-radius:.3rem;transition:background-color .18s}.tikler .geldi{background:var(--accent)}@media(prefers-reduced-motion:reduce){.tikler span{transition:none}}
+/* 23 ekleri (task ve RTOS nesneleri, kart senaryoları): codex/ortak/rehber.css "gozlem" teması üzerine; 23 rehberiyle aynı görünüm. */
+main,.bar{max-width:1240px}
+:root{--card:#f3eff6;--soft:#efe9f4;--teal:#2f6f68;--ochre:#8a6a3a;--slate:#6f7c80;--hot:#9a4f1c;--hotbg:#f1e6d3}
+header h1{font-size:clamp(2rem,4.4vw,3.4rem);max-width:none}
+.routes h2.small{font-size:1.2rem;margin-bottom:.3rem}
+.routes ul{margin:.3rem 0 .6rem;padding-left:1.2rem}
+.chapters a{background:var(--paper);font-size:.9rem}
+.part{padding:26px 0 8px;border-top:1px solid var(--line);margin-top:22px}
+.part h2{font-size:clamp(1.5rem,2.8vw,2.05rem);margin-bottom:.4rem}
+.part h3{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:1.32rem;margin:1.5rem 0 .45rem}
+.part h4{font-size:1.06rem;margin:.9rem 0 .35rem}
+.part p,.part ul,.part ol{margin:.5rem 0;max-width:96ch}
+.part li{margin:.2rem 0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:.7rem 0 1rem;font-size:.88rem;background:var(--paper)}
+th,td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+th{background:var(--light);font-weight:600}
+tbody tr:nth-child(even){background:#f6f3f8}
+table.mat td{font-size:.82rem;min-width:7.5em}
+table.mat td.bos{background:#fbfafc;color:#b5aebd;text-align:center}
+table.mat th[scope=row]{white-space:nowrap}
+code{font-size:.92em;color:#3b3046}
+.k{display:inline-block;font:600 .72rem/1.4 "Segoe UI",Arial,sans-serif;padding:0 6px;border-radius:999px;background:var(--soft);color:var(--accent);border:1px solid #d9cfe3;white-space:nowrap}
+.k.belge{background:#e3eeec;color:var(--teal);border-color:#c5dcd8}
+.k.br{background:#f4ece0;color:var(--ochre);border-color:#e3d3b8}
+.note{color:var(--muted);font-size:.9rem}
+.cells{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cell strong{font-size:1.05rem}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 18px;margin:14px 0}
+.card.obj{border-left-color:var(--teal)}
+.card.hw{border-left-color:var(--ochre)}
+.card h4{margin-top:.2rem;font-size:1.12rem}
+.card h4 .note{font-weight:400}
+.card dl{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:.25rem .9rem;margin:.4rem 0}
+.card dt{font-weight:600;color:var(--accent)}
+.card dd{margin:0}
+.card ol,.card ul{margin:.3rem 0;padding-left:1.3rem}
+@media(max-width:650px){.card dl{grid-template-columns:1fr}.cells{grid-template-columns:1fr 1fr}}
+/* graf */
+.lab.graf{padding:14px 16px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--muted);margin:0 0 8px}
+.lg::before{content:"";display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:2px solid var(--slate);background:var(--paper)}
+.lg.task::before{border-color:var(--accent)}.lg.obj::before{border-color:var(--teal)}.lg.hw::before{border-color:var(--ochre)}
+.lg.mtx::before{border-color:var(--teal);border-style:dashed}.lg.aux::before{border-style:dotted}
+.lg.l::before{height:0;width:22px;border-radius:0;border-width:2px 0 0;vertical-align:3px;background:none}
+.lg.l.uyan::before{border-color:#5d6a67}.lg.l.bak::before{border-style:dotted;border-color:#5d6a67}
+.lg.l.bil::before{border-color:var(--ochre)}.lg.l.kilit::before{border-style:dashed;border-color:#7a5f96}.lg.l.den::before{border-style:dashed;border-color:#9aa7a4}
+.grafwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+svg.g{display:block;width:100%;height:auto;min-width:900px}
+svg.g .node rect{fill:#fdfcfd;stroke:var(--slate);stroke-width:1.6;transition:fill .2s,stroke-width .2s}
+svg.g .node{cursor:pointer;transition:opacity .2s}
+svg.g .node.task rect{stroke:var(--accent);stroke-width:2.2;fill:#f7f3fa}
+svg.g .node.obj rect{stroke:var(--teal)}
+svg.g .node.mtx rect{stroke:var(--teal);stroke-dasharray:6 3}
+svg.g .node.hw rect{stroke:var(--ochre);fill:#fbf8f2}
+svg.g .node.aux rect{stroke:#9aa7a4;stroke-dasharray:2 3}
+svg.g .node text{fill:var(--ink);font:600 13px Consolas,monospace}
+svg.g .node text.s{fill:var(--muted);font:400 10.5px "Segoe UI",Arial,sans-serif}
+svg.g .node.dim{opacity:.33}
+svg.g .node.on rect{fill:var(--hotbg);stroke-width:2.8}
+svg.g .node:focus-visible rect{stroke:#a85c21;stroke-width:3}
+svg.g .edge{fill:none;stroke:#8d9a97;stroke-width:1.6;transition:stroke .2s,opacity .2s}
+svg.g .edge.bak{stroke-dasharray:2 4}
+svg.g .edge.bil{stroke:var(--ochre)}
+svg.g .edge.kilit{stroke:#7a5f96;stroke-dasharray:7 4;opacity:.55}
+svg.g .edge.den{stroke:#a6b1ae;stroke-dasharray:8 4 2 4;opacity:.55}
+svg.g .edge.hw{stroke:#8d9a97}
+svg.g .edge.on{stroke:var(--hot);stroke-width:2.8;opacity:1}
+svg.g .edge.dim{opacity:.12}
+svg.g .ar{fill:#8d9a97}
+svg.g .ar.on{fill:var(--hot)}
+svg.g .elabel{display:none;pointer-events:none}
+svg.g .elabel.show{display:inline}
+svg.g .elabel rect{fill:#fffdf8;stroke:#e1cdb0}
+svg.g .elabel text{fill:#5a3410;font:600 10.5px Consolas,monospace}
+.grafalt{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);margin-top:10px}
+@media(min-width:980px){.grafalt{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.panel{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:10px 12px;min-height:6em}
+.panel h4{margin:0 0 .3rem}
+.panel .io{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.88rem}
+.panel ul{margin:.2rem 0;padding-left:1.1rem}
+.secim{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.secim button{font-size:.86rem}
+.steptext{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--hot);border-radius:6px;padding:10px 12px;min-height:6em;margin:0}
+.count{color:var(--muted);font-size:.9rem;margin:.3rem 0}
+.zincirler h4{margin-top:1rem}
+.zincirler ol{max-width:100ch}
+@media print{.grafwrap,.lab.graf .controls,.secim,.panel{display:none}.card{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="gozlem">
+<nav class="bar"><a href="kart_yazilimi_rehberi.html">← Kart yazılımı rehberi</a><a href="kart_senaryolari_akis.html">Kart senaryolarının firmware akışı →</a></nav>
+<main>
+<header>
+<div class="tag">23 · Kart yazılımı · ek</div>
+<h1>Task'lar ve RTOS nesneleri</h1>
+<p>Bu sayfa kart yazılımı rehberini tamamlar ve dört soruya doğrudan cevap verir: <b>(1)</b> hangi task ne iş yapar, <b>(2)</b> hangi
+task hangi RTOS nesnesini kullanır, <b>(3)</b> her nesne nasıl çalışır, verisi hangi yoldan gelir ve neyi etkiler, <b>(4)</b> nesneler
+birbirine nasıl bağlıdır. Kapsam ürün profilidir (<code>APP_PROFILE</code> 0, <code>APP_SYSVIEW</code> 0). Her bilgi kaynak koddan
+okundu (kod durumu 14.12.2026); satır numaraları sayfa üretilirken koddan bulunur, kod değişince sayfa yeniden üretilir.</p>
+</header>
+<section class="routes">
+<h2 class="small">Nasıl okunur</h2>
+<ul>
+<li><code>Src/product.c:123</code> gibi başvurular <code>App/</code> klasörüne göredir; <code>Core/</code> ile başlayanlar CubeMX dosyalarıdır.</li>
+<li><b>P6 … P1</b> FreeRTOS task önceliğidir: büyük sayı önce çalışır ve hazır olduğu anda daha düşük öncelikli task'ı keser. NVIC kesme önceliğinde tersidir: küçük sayı daha acildir.</li>
+<li>Yığın word (<b>w</b>) cinsindendir: 1 w = 4 B.</li>
+<li><span class="k belge">[belge]</span> kartta ölçülmüş ve <code>docs/</code> altına yazılmış değerdir; işaretsiz her şey koddan okundu.</li>
+<li><span class="k br">yalnız bring-up</span> ürün firmware'inde de derlenen ama yalnız bring-up profilinin çağırdığı yoldur.</li>
+<li>Kuyruk öğe boyları host derleyicisinde <code>sizeof</code> ile ölçüldü; yapılarda işaretçi ve 64 bitlik alan olmadığı için ARM'da da aynıdır.</li>
+</ul>
+<nav class="chapters" aria-label="Bölümler"><a href="#s0">0. Tek bakışta</a><a href="#s1">1. Hangi task ne iş yapar</a><a href="#s2">2. Hangi task hangi nesneyi kullanır</a><a href="#s3">3. Nesneler nasıl çalışır</a><a href="#s4">4. Nesneler nasıl bağlanır</a><a href="#s5">5. Eski belgelerle farklar</a></nav>
+</section>
+
+<section id="s0" class="part"><h2>0. Tek bakışta</h2>
+<div class="cells">
+<div class="cell"><small>uygulama task'ı</small><strong>6</strong>supervisor P6 · imu P5 · parser P4 · ctrl P3 · tx P2 · display P1</div>
+<div class="cell"><small>çekirdek ve CubeMX task'ı</small><strong>3</strong>IDLE P0 · Tmr Svc P2 · defaultTask (açılışta kendini siler)</div>
+<div class="cell"><small>RTOS nesnesi (hepsi statik)</small><strong>15</strong>6 kuyruk · 4 posta kutusu · 1 akış tamponu · 2 mutex · 2 binary semaphore</div>
+<div class="cell"><small>bildirim alan task</small><strong>4</strong>ctrl, tx, imu, display (FreeRTOS 10.2.0: bit kümesi)</div>
+<div class="cell"><small>FromISR çağıran kesme yolu</small><strong>6</strong>USART1 RX · USART1 TX bitti · IMU DRDY · SPI2 DMA · DMA2D · SysTick kancası</div>
+<div class="cell"><small>task → task gönderimlerinde bekleme</small><strong>0</strong>hiçbir task başka task'a yazarken beklemez; dolu kuyruk sayılır</div>
+</div>
+<p><b>Mimari tek paragrafta.</b> PC'den gelen baytları USART1 kesmesi <code>rx_stream</code>'e koyar. <code>parser_task</code> çerçeveyi çözer,
+doğrular ve türüne göre <code>cmd_q</code>, <code>sensor_q</code> ya da <code>diag_q</code>'ya koyar. <code>ctrl_task</code> depo dünyasının tek
+yazarıdır: bu kuyruklardan, <code>imu_task</code>'ın deprem olaylarından (<code>quake_q</code>) ve 10 ms tikten karar verir, kararı
+<code>tx_ctrl_q</code>'ya koyar. <code>tx_task</code> USART1 TX'in tek sahibidir: kontrol mesajlarını hemen, telemetriyi 50 ms'de bir gönderir ve
+ekranı besler. <code>display_task</code> sahneyi iki posta kutusu üzerinden (<code>view_mb</code> → <code>scene_mb</code>) alır. <code>supervisor_task</code>
+beş task'ın sağlık kaydına bakıp IWDG'yi besler. Nesneler ve task'lar <code>product_start</code>'ta (<code>Src/product.c:1515</code>),
+scheduler başlamadan oluşturulur; çalışırken hiçbir nesne oluşturulmaz ya da silinmez.</p>
+</section>
+
+<section id="s1" class="part"><h2>1. Hangi task ne iş yapar?</h2>
+<p>Öncelik ve yığın sabitleri <code>Inc/app_config.h</code>'tadır (<code>Inc/app_config.h:93</code> ve çevresi). Task'lar
+<code>xTaskCreateStatic</code> ile oluşturulur: <code>product.c</code> dördünü (<code>Src/product.c:1569</code> … <code>Src/product.c:1572</code>),
+<code>imu_start</code> imu'yu (<code>Src/imu.c:678</code>), <code>display_start</code> display'i (<code>Display/display.c:474</code>) oluşturur.</p>
+
+<h3 id="t-ozet">1.1 Özet tablo</h3>
+<div class="tw"><table>
+<thead><tr><th>Task</th><th>Öncelik</th><th>Yığın</th><th>Ne zaman uyanır</th><th>İşi (tek cümle)</th><th>Tek sahibi olduğu</th><th>Sağlık sınıfı</th><th>En az boş yığın <span class="k belge">[belge]</span></th></tr></thead>
+<tbody>
+<tr><td><a href="#t-supervisor"><code>supervisor_task</code></a></td><td>6</td><td>512 w (2 KB)</td><td>100 ms'de bir (<code>vTaskDelayUntil</code>)</td><td>Beş task'ın sağlık kaydına bakar; IWDG'yi besler, toparlanma ister ya da FAULT'u kilitler</td><td>IWDG beslemesi; <code>sup_fault</code>, <code>starve_safe</code>, <code>degraded</code> bayrakları</td><td>denetlenmez: kendisi takılırsa IWDG kartı resetler</td><td>396 / 512 w</td></tr>
+<tr><td><a href="#t-imu"><code>imu_task</code></a></td><td>5</td><td>768 w (3 KB)</td><td>DRDY bildirimi (10 ms'de bir; en çok 20 ms bekler)</td><td>IMU'dan 10 örneklik blok okur, deprem seviyesini hesaplar; olayı ctrl'ye ve PC'ye, özeti posta kutusuna verir</td><td>SPI2, IMU DMA tamponları, sismik durum</td><td>BOZULABİLİR: durursa <code>imu_lost</code>, sistem çalışır</td><td>606 / 768 w</td></tr>
+<tr><td><a href="#t-parser"><code>parser_task</code></a></td><td>4</td><td>768 w (3 KB)</td><td><code>rx_stream</code>'e bayt gelince (en çok 20 ms bekler)</td><td>Baytlardan çerçeve çözer, doğrular, türüne göre kuyruğa koyar</td><td>çerçeve alıcısı (<code>FrameRx</code>), alan şifre ucu (<code>ls_rx</code>), robot başına SENSOR yuvası</td><td>KRİTİK</td><td>503 / 768 w</td></tr>
+<tr><td><a href="#t-ctrl"><code>ctrl_task</code></a></td><td>3</td><td>2048 w (8 KB)</td><td><code>BIT_INPUT</code>, <code>BIT_QUAKE</code> ya da 10 ms <code>BIT_TICK</code> (süresiz bekler)</td><td>Depo dünyasının tek yazarı: komut, SENSOR, DIAG, deprem ve tikten karar verir</td><td><code>Ctrl</code> yapısı (dünya, inanç, iş dağıtıcı, kilitlenme, deprem, bağlantı politikası)</td><td>KRİTİK</td><td>1683 / 2048 w</td></tr>
+<tr><td><a href="#t-tx"><code>tx_task</code></a></td><td>2</td><td>1024 w (4 KB)</td><td><code>BIT_TX_QUEUE</code> ya da sonraki 50 ms telemetri anı</td><td>USART1 TX'in tek sahibi: önce kontrol mesajlarını, 50 ms'de bir telemetriyi gönderir; ekranı besler</td><td>USART1 TX, TX DMA tamponu, gönderen şifre ucu (<code>ls_tx</code>)</td><td>KRİTİK (ilerleme sınırı 5 s)</td><td>557 / 1024 w</td></tr>
+<tr><td><a href="#t-display"><code>display_task</code></a></td><td>1</td><td>640 w (2,5 KB)</td><td>33 ms'de bir (<code>vTaskDelayUntil</code>)</td><td>Son sahneyi LCD'ye çizer (DMA2D, iki kare tamponu)</td><td>LTDC, DMA2D, SDRAM kare tamponları</td><td>İSTEĞE BAĞLI: durursa <code>display_lost</code></td><td>492 / 640 w</td></tr>
+</tbody></table></div>
+<p class="note">En az boş yığın: 11.12.2026 kart turu boyunca <code>uxTaskGetStackHighWaterMark</code> ile ölçülen değer (HEALTH B; <code>docs/05_RTOS_Nesneleri</code> 5.1).
+Sağlık sınıfları <code>classes[]</code> dizisinde (<code>Src/product.c:1339</code>).</p>
+
+<h4>Çekirdeğin ve CubeMX'in task'ları</h4>
+<div class="tw"><table>
+<thead><tr><th>Task</th><th>Öncelik</th><th>Yığın</th><th>Ne yapar</th></tr></thead>
+<tbody>
+<tr><td><code>IDLE</code></td><td>0</td><td>256 w</td><td>Hazır task yokken çalışır. CPU payı supervisor'ın açlık kararına girer (1 s'de bir, <code>idle_permille</code> <code>Src/product.c:1344</code>).</td></tr>
+<tr><td><code>Tmr Svc</code></td><td>2</td><td>512 w</td><td>FreeRTOS'un yazılım zamanlayıcısı task'ı (<code>configUSE_TIMERS</code> 1, <code>Core/Inc/FreeRTOSConfig.h:89</code>). Uygulama zamanlayıcı oluşturmaz; task kendi komut kuyruğunda (10 öğe) hep bloklu durur.</td></tr>
+<tr><td><code>defaultTask</code></td><td>1 (<code>osPriorityIdle</code>)</td><td>128 w</td><td>CubeMX oluşturur (<code>Core/Src/main.c:182</code>); ilk çalıştığında kendini siler (<code>Src/app.c:55</code>). Belleği statik olduğu için geri verilecek heap yoktur.</td></tr>
+</tbody></table></div>
+
+<h3 id="t-isr">1.2 Kesmeler: task değil ama her zinciri onlar başlatır</h3>
+<p>FromISR çağıran her kesme NVIC'te 5 ve üstündedir (<code>configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY</code> 5, <code>Core/Inc/FreeRTOSConfig.h:133</code>).
+Sıra her birinde aynıdır: kaynağı doğrula → <code>woken = pdFALSE</code> → FromISR çağrısı → <code>portYIELD_FROM_ISR(woken)</code>. Uyanan task o an çalışandan
+öncelikliyse kesme çıkışında doğrudan ona geçilir.</p>
+<div class="tw"><table>
+<thead><tr><th>Kesme (NVIC önceliği)</th><th>Ne yapar</th><th>RTOS çağrısı</th><th>Kimi uyandırır</th><th>Kod</th></tr></thead>
+<tbody>
+<tr><td>USART1 IDLE, RX DMA yarım / tam (USART1 ve DMA2_Stream2, 5)</td><td>DMA'nın yazdığı yere kadar yeni baytları (en çok iki parça) önbelleği geçersiz kılıp akışa yazar, sonra bu boşaltmanın damgasını koyar</td><td><code>xStreamBufferSendFromISR(rx_stream)</code>, <code>xQueueSendFromISR(rx_ts_q)</code></td><td>parser</td><td><code>Src/uart_link.c:59</code></td></tr>
+<tr><td>USART1 hata (5)</td><td>ORE / FE / NE: sayaç, <code>loss_epoch</code>++, alım durduysa yeniden kurar; kuramazsa bayrak bırakır (parser kurar)</td><td>yok</td><td>-</td><td><code>Src/uart_link.c:97</code></td></tr>
+<tr><td>USART1 TX DMA bitti (DMA2_Stream7, 5)</td><td>Gönderim bitti</td><td><code>xTaskNotifyFromISR(tx, BIT_TX_DONE)</code></td><td>tx</td><td><code>Src/app_isr.c:65</code></td></tr>
+<tr><td>EXTI6, IMU DRDY (EXTI9_5, 5)</td><td>1 kHz örnekleri sayar; 10 örnekte bir</td><td><code>xTaskNotifyFromISR(imu, IMU_BIT_DRDY)</code></td><td>imu</td><td><code>Src/imu.c:775</code></td></tr>
+<tr><td>SPI2 DMA (DMA1_Stream3 / 4, 5)</td><td>Blok okuması bitti ya da hata</td><td><code>xTaskNotifyFromISR(imu, IMU_BIT_SPI_DONE | IMU_BIT_SPI_ERR)</code></td><td>imu</td><td><code>Src/imu.c:795</code></td></tr>
+<tr><td>DMA2D (5)</td><td>Çizim işlemi bitti ya da hata</td><td><code>xTaskNotifyFromISR(display, BIT_DMA2D_DONE | BIT_DMA2D_ERR)</code></td><td>display</td><td><code>Display/display.c:174</code></td></tr>
+<tr><td>SysTick (15), tick kancası</td><td>Her 1 ms; 10 tikte bir sayacı artırır</td><td><code>xTaskNotifyFromISR(ctrl, BIT_TICK)</code></td><td>ctrl</td><td><code>Src/product.c:859</code></td></tr>
+</tbody></table></div>
+<p class="note">USART6 (öncelik 6) yalnız SystemView derlemesinde kayıt taşır, RTOS nesnesine dokunmaz. Kesme hiçbir zaman ayrıştırma, karar ya da bekleme yapmaz; işi task'a verir.</p>
+
+<h3>1.3 Her task'ın döngüsü</h3>
+
+<div class="card" id="t-supervisor"><h4>supervisor_task <span class="note">P6 · 512 w · <code>Src/product.c:1375</code></span></h4>
+<dl>
+<dt>Amaç</dt><dd>Diğer task'ların gerçekten çalıştığını bağımsız olarak denetlemek ve IWDG'yi yalnız sağlıklıysa beslemek.</dd>
+<dt>Döngü</dt><dd><ol>
+<li><code>vTaskDelayUntil</code> ile 100 ms bekler (<code>Src/product.c:1391</code>); periyot kaymaz.</li>
+<li><code>health_snapshot</code>: beş sağlık kaydını kritik bölgede bütün olarak kopyalar (<code>Src/health.c:70</code>). Karar kopya üzerinden verilir.</li>
+<li>1 s'de bir açlık denetimi (A17): IDLE'ın CPU payı ve ctrl'nin kaçan 10 ms periyotları → <code>starve_step</code>. Sonuç: <code>starve_safe</code> (ctrl okur: SAFE, yeni iş yok), "ctrl ilerlemiyor" sayımı ya da 10 s sürerse FAULT.</li>
+<li>Her task için <code>health_step</code>: heartbeat yaşı ≤ 600 ms, ilerleme yaşı ≤ 600 ms (tx için 5000 ms) (<code>Inc/health_policy.h:11</code>). Sonra <code>health_combine</code>.</li>
+<li>Toparlanma gerekiyorsa <code>health_request(id)</code>: o task'ın istek sayacı artar (<code>Src/health.c:62</code>); task kendi döngüsünde görür ve onaylar.</li>
+<li>imu ya da display toparlanamazsa bozulma biti (<code>degraded</code>) kilitlenir, besleme sürer.</li>
+<li>Karar FEED ise <code>watchdog_feed()</code>. 30 s kesintisiz beslemede açılış "sağlıklı" işaretlenir (bakım kipi sayacı sıfırlanır).</li>
+<li>Kritik task (parser, ctrl, tx) toparlanamazsa FAULT: <code>sup_fault = 1</code>, neden yedek SRAM'e, <b>STOP ALL doğrudan <code>tx_ctrl_q</code>'ya</b> (ctrl'yi beklemez), besleme biter → IWDG en geç 1362 ms'de resetler.</li>
+</ol></dd>
+<dt>Kullandığı nesneler</dt><dd><code>tx_ctrl_q</code> (yazar), tx bildirimi (<code>BIT_TX_QUEUE</code> verir), <code>trace_mtx</code> (iz yazar). RTOS nesnesi olmayan: sağlık kayıtları, toparlanma kanalları, IWDG.</dd>
+<dt>Neden P6</dt><dd>Besleme kararı, izlediği task'lar takılsa ya da CPU'yu tüketse bile zamanında verilmeli <span class="k">[yorum]</span> "besleme kararları gecikmesin".</dd>
+</dl></div>
+
+<div class="card" id="t-imu"><h4>imu_task <span class="note">P5 · 768 w · <code>Src/imu.c:573</code></span></h4>
+<dl>
+<dt>Amaç</dt><dd>Kartın kendi IMU'sundan deprem seviyesini üretmek.</dd>
+<dt>Döngü</dt><dd><ol>
+<li><code>collect(0)</code>: bekleyen bildirim bitlerini yerel <code>pend</code>'e toplar (<code>Src/imu.c:140</code>). FreeRTOS 10.2.0'da <code>ulTaskNotifyValueClear</code> yoktur; aynı uyanışta gelen bit kaybolmasın diye.</li>
+<li>Toparlanma isteği varsa SPI ve IMU baştan kurulur. IMU yoksa 2 s'de bir yeniden dener; sistem IMU'suz çalışır.</li>
+<li><code>wait_any(IMU_BIT_DRDY, 20 ms)</code> (<code>Src/imu.c:152</code>): tek bekleme bütçesi taşınır, başka bit gelse de süre uzamaz. 20 ms'de DRDY yoksa sayılır; üç hatada IMU yeniden kurulur.</li>
+<li><code>read_block</code>: FIFO'daki bloğu SPI2 DMA ile okur, bitişi <code>IMU_BIT_SPI_DONE</code> ile (5 ms) bekler.</li>
+<li><code>process_block</code>: önce önceki turda ctrl'ye verilemeyen olay varsa yeniden dener; yönelim süzgeci yer çekimini ayırır, her örnek sismik dedektöre girer.</li>
+<li>Olay çıkarsa <code>send_quake</code> (<code>Src/imu.c:394</code>): seviye olayı <code>quake_q</code> + <code>BIT_QUAKE</code> ile ctrl'ye, QUAKE çerçevesi <code>tx_ctrl_q</code> ile PC'ye.</li>
+<li>5 blokta bir (50 ms) <code>publish</code>: özeti <code>seismic_mb</code>'ye üzerine yazar (<code>Src/imu.c:526</code>).</li>
+<li><code>health_pulse(IMU, blok işlendiyse 1)</code>.</li>
+</ol></dd>
+<dt>Kullandığı nesneler</dt><dd><code>quake_q</code>, <code>tx_ctrl_q</code>, <code>seismic_mb</code> (yazar); ctrl ve tx bildirimi (verir); kendi bildirimi (bekler). <code>pause_ack</code> <span class="k br">yalnız bring-up</span>.</dd>
+<dt>Neden P5</dt><dd>IMU FIFO'su okunmazsa örnek kaybolur; işleme kısadır <span class="k">[yorum]</span> "blok 10 ms'de bir, işleme ≤ 100 us; link'ten (P4) önce, supervisor'dan sonra".</dd>
+</dl></div>
+
+<div class="card" id="t-parser"><h4>parser_task <span class="note">P4 · 768 w · <code>Src/product.c:500</code></span></h4>
+<dl>
+<dt>Amaç</dt><dd>PC'den gelen bayt akışını doğrulanmış mesajlara çevirmek ve doğru kuyruğa koymak. Doğrulanmamış hiçbir şey ctrl'ye ulaşmaz.</dd>
+<dt>Döngü</dt><dd><ol>
+<li>Toparlanma isteği varsa yarım çerçeve atılır (<code>frame_rx_init</code>), şifre maske adayları yeniden kurulur.</li>
+<li><code>xStreamBufferReceive(rx_stream, en çok 64 B, 20 ms)</code> (<code>Src/product.c:524</code>).</li>
+<li><code>rx_ts_q</code>'daki bütün damgaları 0 beklemeyle alır (<code>Src/product.c:533</code>) ve tükettiği bayt sayısıyla eşler.</li>
+<li>Bekleyen SENSOR yuvası varsa önce onları <code>sensor_q</code>'ya dener.</li>
+<li><code>frame_push</code>: çerçeve sınırı, uzunluk, CRC16. Her tamam çerçevede <code>parser_on_frame</code> (<code>Src/product.c:383</code>):
+şifre doğrulama ve çözme (HELLO ise yeni anahtar <code>ls_mb</code>'ye), <code>protocol_route</code>, sonra kuyruk: SENSOR → <code>sensor_q</code>, DIAG → <code>diag_q</code>,
+komut ve HELLO → <code>cmd_q</code>, hatalı çerçeve → NACK (<code>tx_ctrl_q</code>) ve iz kaydı. Kuyruğa giren her öğeden sonra <code>xTaskNotify(ctrl, BIT_INPUT)</code>.</li>
+<li><code>frame_tick</code>: 20 ms sessizlikte yarım çerçeve iptal.</li>
+<li>Kesme RX DMA'yı yeniden kuramadıysa parser kurar.</li>
+<li><code>health_pulse(PARSER, bayt tükettiyse ya da akış boşsa 1)</code>.</li>
+</ol></dd>
+<dt>Kullandığı nesneler</dt><dd><code>rx_stream</code>, <code>rx_ts_q</code> (alır); <code>cmd_q</code>, <code>sensor_q</code>, <code>diag_q</code>, <code>tx_ctrl_q</code>, <code>ls_mb</code> (yazar); <code>trace_mtx</code>, <code>lat_mtx</code>; ctrl ve tx bildirimi (verir).</dd>
+<dt>Neden P4</dt><dd>1 Mbaud'da 2048 B'lık akış parser aç kalırsa dolar; parser hızlı boşaltır, karar işini kuyrukla ctrl'ye bırakır <span class="k">[yorum]</span> "RX akışı taşmasın; tur başına en çok 64 B".</dd>
+</dl></div>
+
+<div class="card" id="t-ctrl"><h4>ctrl_task <span class="note">P3 · 2048 w · <code>Src/product.c:880</code></span></h4>
+<dl>
+<dt>Amaç</dt><dd>Bütün kararlar: kim hangi şeride girebilir (GRANT), hangi rota (ROUTE), kim durur (STOP), hız sınırı (SPEED), senkron isteği, komut cevapları (ACK / NACK), oturum cevabı (HELLO_RSP). Dünya yapısına yalnız bu task dokunur.</dd>
+<dt>Döngü</dt><dd><ol>
+<li><code>xTaskNotifyWait(BIT_INPUT | BIT_QUAKE | BIT_TICK, portMAX_DELAY)</code> (<code>Src/product.c:891</code>). Bu tura kaç tik düştüğünü tick kancasının sayacından hesaplar.</li>
+<li>Toparlanma isteği varsa <code>cmd_q</code>, <code>sensor_q</code>, <code>diag_q</code>'yu <code>xQueueReset</code> ile boşaltır (<code>Src/product.c:901</code>) ve <code>ctrl_recover</code>: SAFE + yeniden senkron isteği.</li>
+<li><code>ctrl_inputs</code> (<code>Src/product.c:817</code>), önem sırasıyla: <code>cmd_q</code>'nun tamamı, <code>quake_q</code>'nun tamamı, en çok 32 SENSOR, en son en çok 8 DIAG. Hepsi 0 beklemeyle.</li>
+<li>Tik geldiyse: açlık kararı (supervisor'dan), <code>ctrl_tick</code>: bağlantı politikası (TX 300 ms tıkanırsa ya da PC 500 ms susarsa SAFE), STOP yeniden gönderimi, READY'de <code>grant_pass</code> (GRANT), 100 ms'de bir iş dağıtımı, kilitlenme, deprem ilerlemesi.</li>
+<li><code>sup_fault</code> görülürse FAULT + STOP ALL.</li>
+<li>50 ms'de bir <code>publish_view</code>: sahne ve sayaç kopyası <code>view_mb</code>'ye (<code>Src/product.c:812</code>); içinde <code>seismic_mb</code>'ye bakar.</li>
+<li><code>health_pulse(CTRL, 1)</code>.</li>
+</ol></dd>
+<dt>Çıktı</dt><dd>Her mesaj <code>ctrl_emit</code> (<code>Src/product.c:563</code>) ile <code>tx_ctrl_q</code>'ya 0 beklemeyle, sonra <code>BIT_TX_QUEUE</code>. Kuyruk doluysa mesaj gitmez, <code>tx_full</code> sayılır; GRANT yalnız kuyruğa girerse rezervasyon yazılır, girmezse sonraki tikte yeniden denenir.</dd>
+<dt>Kullandığı nesneler</dt><dd><code>cmd_q</code>, <code>sensor_q</code>, <code>diag_q</code>, <code>quake_q</code> (alır, toparlanmada sıfırlar); <code>tx_ctrl_q</code>, <code>view_mb</code> (yazar); <code>seismic_mb</code> (bakar); <code>trace_mtx</code>, <code>lat_mtx</code>; kendi bildirimi (bekler), tx bildirimi (verir).</dd>
+<dt>Neden P3</dt><dd>Karar telemetriden önce gelir <span class="k">[yorum]</span> "karar: STOP ≤ 50 ms, çerçeve→karar ≤ 100 ms"; parser'ın altındadır çünkü baytları önce parser boşaltmalı.</dd>
+</dl></div>
+
+<div class="card" id="t-tx"><h4>tx_task <span class="note">P2 · 1024 w · <code>Src/product.c:1284</code></span></h4>
+<dl>
+<dt>Amaç</dt><dd>PC'ye giden her çerçeveyi tek yerden göndermek; kontrol mesajını telemetrinin arkasında bekletmemek.</dd>
+<dt>Döngü</dt><dd><ol>
+<li><code>xTaskNotifyWait(BIT_TX_QUEUE, sonraki telemetriye kalan süre)</code>: kontrol mesajı gelirse hemen, gelmezse 50 ms'de bir uyanır.</li>
+<li>Toparlanma isteği varsa yarım aktarım iptal edilir.</li>
+<li><code>drain_ctrl</code> (<code>Src/product.c:1012</code>): <code>tx_ctrl_q</code>'nun tamamı, her biri <code>tx_frame</code>.</li>
+<li><code>tx_frame</code> (<code>Src/product.c:960</code>): HELLO_RSP ise <code>ls_mb</code>'den yeni anahtarı alır; çerçeveyi şifreler; önceki <code>BIT_TX_DONE</code> kalıntısını tüketir; DMA'yı başlatır;
+<code>BIT_TX_DONE</code>'u toplam 5 ms bekler (<code>vTaskSetTimeOutState</code> / <code>xTaskCheckForTimeOut</code>). Süre dolarsa DMA iptal, <code>tx_timeouts</code>++. Bitince <code>tx_last_done_ms</code> yazılır (ctrl'nin bağlantı politikası okur).</li>
+<li>50 ms dolduysa <code>telemetry</code> (<code>Src/product.c:1140</code>): SEIS (<code>seismic_mb</code>), SCENE_R ve SCENE_S (<code>view_mb</code>); sahne yeniyse <code>display_feed</code> üç kez → <code>scene_mb</code>; 1 Hz TASKS; 5 Hz HEALTH (A ve B dönüşümlü); en çok 2 TRACE (<code>trace_mtx</code>); 1 LAT (<code>lat_mtx</code>). Her telemetri çerçevesinden önce yeniden <code>drain_ctrl</code>.</li>
+<li><code>health_pulse(TX, bir çerçeve tamamlandıysa 1)</code>.</li>
+</ol></dd>
+<dt>Kullandığı nesneler</dt><dd><code>tx_ctrl_q</code>, <code>ls_mb</code> (alır); <code>view_mb</code>, <code>seismic_mb</code> (bakar); <code>scene_mb</code> (yazar); <code>trace_mtx</code>, <code>lat_mtx</code>; kendi bildirimi (bekler). Gözlem için: kuyruk dolulukları, <code>uxTaskGetSystemState</code>, yığın boşlukları.</dd>
+<dt>Neden P2</dt><dd>Kararlardan sonra, ekrandan önce. Aktarımı CPU değil DMA yapar; tx DMA'yı başlatıp bloklanır.</dd>
+</dl></div>
+
+<div class="card" id="t-display"><h4>display_task <span class="note">P1 · 640 w · <code>Display/display.c:341</code></span></h4>
+<dl>
+<dt>Amaç</dt><dd>Depo sahnesini ve kartın deprem panelini LCD'de göstermek; güvenlik kararlarının hiçbirine katılmaz.</dd>
+<dt>Döngü</dt><dd><ol>
+<li><code>vTaskDelayUntil</code> 33 ms (yaklaşık 30 kare/s).</li>
+<li><code>xQueuePeek(scene_mb)</code> (<code>Display/display.c:402</code>); sahne yoksa varsayılan sahne. Deprem paneli için <code>seismic_mb</code>'ye bakar.</li>
+<li>İşlem listesi kurulur; büyük FILL / COPY DMA2D ile (<code>BIT_DMA2D_DONE</code>'u en çok 20 ms bekler, <code>Display/display.c:191</code>), maskeler ve küçük işlemler CPU ile arka tampona.</li>
+<li><code>ltdc_show</code> (<code>Display/display.c:319</code>): katman adresi dikey boşlukta değişir; bitiş 1 ms'lik <code>vTaskDelay</code> adımlarıyla en çok 25 ms yoklanır.</li>
+<li><code>health_pulse(DISPLAY, kare sunulduysa 1)</code>.</li>
+</ol></dd>
+<dt>Kullandığı nesneler</dt><dd><code>scene_mb</code>, <code>seismic_mb</code> (bakar); kendi bildirimi (bekler). <code>pause_ack</code> ve <code>BIT_RESUME</code> <span class="k br">yalnız bring-up</span>.</dd>
+<dt>Neden P1</dt><dd>Ekran hiçbir zaman kontrolü geciktirmemeli <span class="k">[yorum]</span> "en düşük; ekran hiçbir zaman kontrolü geciktirmez".</dd>
+</dl></div>
+</section>
+
+<section id="s2" class="part"><h2>2. Hangi task hangi RTOS nesnesini kullanır?</h2>
+<p>Satırlar nesneler, sütunlar kullananlar. Hücrede rol ve bekleme süresi yazılıdır. <b>yazar</b>: öğe koyar; <b>alır</b>: öğeyi çıkarır;
+<b>bakar</b>: posta kutusundaki son değeri okur, silmez; <b>doluluk</b>: yalnız <code>uxQueueMessagesWaiting</code> ile gözlem (hiçbir karar buna dayanmaz).</p>
+<div class="tw"><table class="mat">
+<thead><tr><th>Nesne</th><th>Kesme / kanca</th><th>supervisor P6</th><th>imu P5</th><th>parser P4</th><th>ctrl P3</th><th>tx P2</th><th>display P1</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#n-rx_stream">rx_stream</a></th><td>yazar (USART1 RX)</td><td class="bos">-</td><td class="bos">-</td><td>alır ≤ 64 B, 20 ms</td><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td></tr>
+<tr><th scope="row"><a href="#n-rx_ts_q">rx_ts_q</a></th><td>yazar (USART1 RX)</td><td class="bos">-</td><td class="bos">-</td><td>alır, hepsi, 0</td><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td></tr>
+<tr><th scope="row"><a href="#n-cmd_q">cmd_q</a></th><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td><td>yazar 0 · doluluk</td><td>alır, hepsi, 0 · toparlanmada sıfırlar · doluluk</td><td>doluluk</td><td class="bos">-</td></tr>
+<tr><th scope="row"><a href="#n-sensor_q">sensor_q</a></th><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td><td>yazar 0 (+ robot yuvası) · doluluk</td><td>alır ≤ 32 / tur · sıfırlar · doluluk</td><td>doluluk</td><td class="bos">-</td></tr>
+<tr><th scope="row"><a href="#n-diag_q">diag_q</a></th><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td><td>yazar 0</td><td>alır ≤ 8 / tur · sıfırlar</td><td>doluluk</td><td class="bos">-</td></tr>
+<tr><th scope="row"><a href="#n-quake_q">quake_q</a></th><td class="bos">-</td><td class="bos">-</td><td>yazar 0</td><td class="bos">-</td><td>alır, hepsi, 0</td><td class="bos">-</td><td class="bos">-</td></tr>
+<tr><th scope="row"><a href="#n-tx_ctrl_q">tx_ctrl_q</a></th><td class="bos">-</td><td>yazar 0 (STOP ALL)</td><td>yazar 0 (QUAKE)</td><td>yazar 0 (NACK, KEY_SET ACK)</td><td>yazar 0 (bütün kararlar) · doluluk</td><td>alır, hepsi, 0 · doluluk</td><td class="bos">-</td></tr>
+<tr><th scope="row"><a href="#n-view_mb">view_mb</a></th><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td><td>üzerine yazar, 50 ms</td><td>bakar, 50 ms</td><td class="bos">-</td></tr>
+<tr><th scope="row"><a href="#n-seismic_mb">seismic_mb</a></th><td class="bos">-</td><td class="bos">-</td><td>üzerine yazar, 50 ms</td><td class="bos">-</td><td>bakar (sahne)</td><td>bakar (SEIS, HEALTH A)</td><td>bakar (deprem paneli)</td></tr>
+<tr><th scope="row"><a href="#n-scene_mb">scene_mb</a></th><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td><td>üzerine yazar (<code>display_feed</code>)</td><td>bakar, 33 ms</td></tr>
+<tr><th scope="row"><a href="#n-ls_mb">ls_mb</a></th><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td><td>üzerine yazar (HELLO)</td><td class="bos">-</td><td>alır, 0 (HELLO_RSP gönderirken)</td><td class="bos">-</td></tr>
+<tr><th scope="row"><a href="#n-trace_mtx">trace_mtx</a></th><td class="bos">-</td><td>alır / verir, ≤ 2 ms (iz yazar)</td><td class="bos">-</td><td>alır / verir, ≤ 2 ms (iz yazar)</td><td>alır / verir, ≤ 2 ms (iz yazar)</td><td>alır / verir, ≤ 2 ms (iz okur)</td><td class="bos">-</td></tr>
+<tr><th scope="row"><a href="#n-lat_mtx">lat_mtx</a></th><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td><td>alır / verir, ≤ 2 ms (rx örneği)</td><td>alır / verir, ≤ 2 ms (karar örneği)</td><td>alır / verir, ≤ 2 ms (LAT, HEALTH B)</td><td class="bos">-</td></tr>
+<tr><th scope="row"><a href="#n-pause">pause_ack (imu)</a></th><td class="bos">-</td><td class="bos">-</td><td>verir <span class="k br">yalnız bring-up</span></td><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td></tr>
+<tr><th scope="row"><a href="#n-pause">pause_ack (display)</a></th><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td><td>verir <span class="k br">yalnız bring-up</span></td></tr>
+<tr><th scope="row"><a href="#n-bildirim">ctrl bildirimi</a></th><td><code>BIT_TICK</code> (SysTick)</td><td class="bos">-</td><td><code>BIT_QUAKE</code> verir</td><td><code>BIT_INPUT</code> verir</td><td>bekler, süresiz</td><td class="bos">-</td><td class="bos">-</td></tr>
+<tr><th scope="row"><a href="#n-bildirim">tx bildirimi</a></th><td><code>BIT_TX_DONE</code> (TX DMA)</td><td><code>BIT_TX_QUEUE</code> verir</td><td><code>BIT_TX_QUEUE</code> verir</td><td><code>BIT_TX_QUEUE</code> verir</td><td><code>BIT_TX_QUEUE</code> verir</td><td>bekler: ≤ 50 ms; <code>TX_DONE</code> ≤ 5 ms</td><td class="bos">-</td></tr>
+<tr><th scope="row"><a href="#n-bildirim">imu bildirimi</a></th><td><code>DRDY</code>, <code>SPI_DONE</code>, <code>SPI_ERR</code></td><td class="bos">-</td><td>bekler: DRDY 20 ms, SPI 5 ms</td><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td></tr>
+<tr><th scope="row"><a href="#n-bildirim">display bildirimi</a></th><td><code>DMA2D_DONE</code>, <code>DMA2D_ERR</code></td><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td><td class="bos">-</td><td>bekler, 20 ms</td></tr>
+</tbody></table></div>
+
+<h3>2.1 Task'a göre aynı bilgi</h3>
+<div class="tw"><table>
+<thead><tr><th>Task</th><th>Yazdığı / verdiği</th><th>Aldığı / baktığı / beklediği</th><th>Kilitlediği</th><th>RTOS nesnesi olmayan bağlantıları</th></tr></thead>
+<tbody>
+<tr><td>supervisor</td><td><code>tx_ctrl_q</code>, <code>BIT_TX_QUEUE</code></td><td>(periyodik; hiçbir nesnede beklemez)</td><td><code>trace_mtx</code></td><td>sağlık kayıtlarını okur, toparlanma ister; <code>sup_fault</code>, <code>starve_safe</code> → ctrl; IWDG</td></tr>
+<tr><td>imu</td><td><code>quake_q</code> + <code>BIT_QUAKE</code>, <code>tx_ctrl_q</code> + <code>BIT_TX_QUEUE</code>, <code>seismic_mb</code></td><td>kendi bildirimi (DRDY, SPI)</td><td>-</td><td><code>health_pulse</code></td></tr>
+<tr><td>parser</td><td><code>cmd_q</code>, <code>sensor_q</code>, <code>diag_q</code> + <code>BIT_INPUT</code>; <code>tx_ctrl_q</code> + <code>BIT_TX_QUEUE</code>; <code>ls_mb</code></td><td><code>rx_stream</code> (bekler), <code>rx_ts_q</code></td><td><code>trace_mtx</code>, <code>lat_mtx</code></td><td><code>health_pulse</code>; kesmenin kayıp dönemi (<code>loss_epoch</code>)</td></tr>
+<tr><td>ctrl</td><td><code>tx_ctrl_q</code> + <code>BIT_TX_QUEUE</code>, <code>view_mb</code></td><td>kendi bildirimi (bekler); <code>cmd_q</code>, <code>quake_q</code>, <code>sensor_q</code>, <code>diag_q</code>; <code>seismic_mb</code></td><td><code>trace_mtx</code>, <code>lat_mtx</code></td><td><code>health_pulse</code>; supervisor bayrakları; tx'in son gönderim anı ve kuyruk sayaçları; INJECT durumunu yazar</td></tr>
+<tr><td>tx</td><td><code>scene_mb</code> (<code>display_feed</code>)</td><td>kendi bildirimi (bekler); <code>tx_ctrl_q</code>, <code>ls_mb</code>; <code>view_mb</code>, <code>seismic_mb</code></td><td><code>trace_mtx</code>, <code>lat_mtx</code></td><td><code>health_pulse</code>; son gönderim anını yazar (ctrl okur)</td></tr>
+<tr><td>display</td><td>-</td><td>kendi bildirimi (DMA2D); <code>scene_mb</code>, <code>seismic_mb</code></td><td>-</td><td><code>health_pulse</code></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="s3" class="part"><h2>3. RTOS nesneleri nasıl çalışır, verisi hangi yoldan gelir, neyi etkiler?</h2>
+
+<h3 id="n-turler">3.1 Bu projedeki nesne türleri (FreeRTOS 10.2.0)</h3>
+<div class="tw"><table>
+<thead><tr><th>Tür</th><th>Nasıl çalışır</th><th>Bu projede nasıl kullanılır</th></tr></thead>
+<tbody>
+<tr><td>Queue</td><td>Sabit boylu öğeler, ilk giren ilk çıkar. Öğe kuyruğa <b>değerle kopyalanır</b>; gönderen kendi değişkenini hemen yeniden kullanabilir. <code>xQueueSend(…, 0)</code> yer yoksa beklemeden başarısız döner; <code>xQueueReceive(…, t)</code> öğe yoksa t kadar bloklar.</td><td>Bütün task → task gönderimleri 0 beklemeli: yazar hiç beklemez, ret sayılır. Alan taraf kendi turunda 0 beklemeyle boşaltır; onu kuyruk değil bildirim uyandırır.</td></tr>
+<tr><td>Posta kutusu</td><td>FreeRTOS 10.2'de ayrı nesne değildir: uzunluğu 1 kuyruk + <code>xQueueOverwrite</code> (yazar eskisinin yerine yazar, hiç beklemez) + <code>xQueuePeek</code> (okur bakar, silmez; birden çok okur aynı son değeri görür).</td><td>"Yalnız en yeni değer önemli" verileri: sahne, sismik özet. <code>ls_mb</code>'de okur <code>xQueueReceive</code> ile alır, çünkü anahtar bir kez devredilir.</td></tr>
+<tr><td>StreamBuffer</td><td>Bayt akışı; tek yazar, tek okur. Tetik seviyesi 1: tek bayt bile okuru uyandırır. Statik sürümde verilen boy N + 1'dir (FreeRTOS +1 baytı kendisi eklemez).</td><td>Yalnız UART RX.</td></tr>
+<tr><td>Mutex</td><td>Sahibi olan kilit. Düşük öncelikli sahip kilidi tutarken yüksek öncelikli task beklerse sahip geçici olarak onun önceliğine çıkar (öncelik mirası). Kesmeden kullanılamaz.</td><td>Çok yazarlı iki halka (iz, gecikme). Bekleme 2 ms ile sınırlı (<code>LOCK_WAIT_MS</code>); alınamazsa kayıt düşer ve sayılır (<code>Src/product.c:208</code>).</td></tr>
+<tr><td>Binary semaphore</td><td>"Oldu" sinyali; sahibi yoktur.</td><td>İki duraklatma onayı; üründe alan yoktur.</td></tr>
+<tr><td>Task bildirimi</td><td>Her task'ın kendi 32 bitlik değeri; ayrı nesne ve ek bellek yoktur. <code>eSetBits</code> bitleri OR'lar. <code>xTaskNotifyWait</code> <b>herhangi bir</b> bildirimle döner ve çıkarken istenen bitleri temizler. 10.2.0'da indeksli bildirim yoktur.</td><td>Bir bit "bir şey oldu, bak" demektir, sayı değildir. Bu yüzden kod dönen değerde kendi bitine bakar ve uyanınca ilgili kuyrukları tamamen boşaltır.</td></tr>
+<tr><td>Tick kancası</td><td>SysTick kesmesinin içinde her tick çağrılan fonksiyon; kesme kuralları geçerli (kısa, yalnız FromISR).</td><td>ctrl'nin 10 ms tiki.</td></tr>
+<tr><td>Kritik bölge</td><td><code>taskENTER_CRITICAL</code>: BASEPRI 5'e çekilir; NVIC önceliği 5..15 kesmeler ve task geçişi durur. Nesne değildir.</td><td>Birkaç kelimelik çok alanlı kayıtların tutarlı kopyası (sağlık kaydı, istatistikler). İçinde bekleme, döngüyle G/Ç ya da bellek ayırma yoktur.</td></tr>
+</tbody></table></div>
+
+<h3>3.2 Nesneler tek tek</h3>
+<p>Her kartta aynı başlıklar: <b>nasıl çalışır</b>, <b>yol</b> (veri nereden gelip nereye gider), <b>etkisi</b> (neyi değiştirir), <b>dolunca</b> ya da boşken ne olur,
+<b>gözlem</b> (hangi sayaç gösterir).</p>
+
+<div class="card obj" id="n-rx_stream"><h4>rx_stream <span class="note">StreamBuffer · 2048 B (depo 2049 B) · tetik 1 B · <code>Src/product.c:1553</code></span></h4>
+<dl>
+<dt>Nasıl çalışır</dt><dd>USART1 RX dairesel DMA'sı 1024 B'lık tampona yazar. Yarım, tam ya da IDLE kesmesinde <code>uart_rx_drain</code> DMA sayacını canlı okur, son okunan yerden oraya kadar yeni baytları önbelleği geçersiz kılıp akışa yazar (<code>Src/uart_link.c:75</code>). parser en çok 64 B alır.</dd>
+<dt>Yol</dt><dd>PC → USART1 → DMA tamponu → USART1 RX ISR → <code>rx_stream</code> → parser_task.</dd>
+<dt>Etkisi</dt><dd>PC'den gelen her şey (HELLO, komutlar, SENSOR, DIAG) buradan geçer. Akış durursa ctrl'ye girdi gelmez, ctrl 500 ms'de PC'yi sessiz sayar ve SAFE'e geçer.</dd>
+<dt>Dolunca</dt><dd>Sığmayan bayt atılır: <code>rx_drops</code> += eksik, <code>loss_epoch</code>++. parser kayıp dönemi değişince yarım çerçeveyi atar; kaybın iki yanı birleştirilmez. Komut kaybolursa PC aynı SEQ ile yeniden gönderir.</dd>
+<dt>Boşken</dt><dd>parser 20 ms sonra yine uyanır: yarım çerçeve zaman aşımı ve heartbeat bu sayede sürer.</dd>
+<dt>Gözlem</dt><dd><code>rx_stream_max</code> (HEALTH B), <code>rx_bytes</code>, <code>rx_drops</code> (HEALTH A). Boy gerekçesi <span class="k">[yorum]</span> "parser en çok 10 ms aç kalır: 1000 B + %100 pay".</dd>
+</dl></div>
+
+<div class="card obj" id="n-rx_ts_q"><h4>rx_ts_q <span class="note">Queue · 32 × 8 B (<code>RxStamp</code>: toplam bayt sırası, µs anı) · <code>Src/product.c:1554</code></span></h4>
+<dl>
+<dt>Nasıl çalışır</dt><dd>Aynı kesme, akışa yazdıktan hemen sonra "bu boşaltmanın son baytı akışta kaçıncı bayt ve hangi µs'de geldi" kaydını koyar (<code>Src/uart_link.c:87</code>). parser her turda hepsini alır ve kendi tükettiği bayt sayısıyla eşleyip çerçevenin geliş anını bulur.</dd>
+<dt>Yol</dt><dd>USART1 RX ISR → <code>rx_ts_q</code> → parser → komutun <code>t_rx_us</code> alanı → <code>cmd_q</code> → ctrl → gecikme halkası (<code>lat_mtx</code>) → tx (LAT, HEALTH B).</dd>
+<dt>Etkisi</dt><dd>Yalnız ölçüm: çerçeve → karar, STOP yolu ve rx → ayrıştırma gecikmeleri. Hiçbir karar buna dayanmaz; parser'ı da bu kuyruk uyandırmaz (akış uyandırır).</dd>
+<dt>Dolunca</dt><dd>Damga atılır, <code>rx_ts_drops</code>++; o çerçevenin gecikme örneği geçersiz sayılır (0 yazılmaz).</dd>
+<dt>Gözlem</dt><dd><code>rx_ts_max</code> (HEALTH B). Boy <span class="k">[yorum]</span> "10 ms'de en çok ~25 IDLE boşaltması".</dd>
+</dl></div>
+
+<div class="card obj" id="n-cmd_q"><h4>cmd_q <span class="note">Queue · 16 × 132 B (<code>Cmd</code>: tür, uzunluk, SEQ, parmak izi, <code>t_rx_us</code>, 117 B yük) · <code>Src/product.c:1555</code></span></h4>
+<dl>
+<dt>Nasıl çalışır</dt><dd>parser doğrulanmış komutu ya da HELLO'yu değerle kopyalar (0 bekleme), sonra <code>BIT_INPUT</code> verir. ctrl her turda kuyruğun tamamını boşaltır: HELLO → <code>ctrl_on_hello</code>, diğerleri → <code>ctrl_on_cmd</code> (tekrar algılama, uygulama, cevap).</dd>
+<dt>Yol</dt><dd>PC → … → parser (<code>protocol_route</code>: <code>PR_CMD</code> / <code>PR_HELLO</code>) → <code>cmd_q</code> → ctrl → ACK / NACK ve kararlar <code>tx_ctrl_q</code>'ya.</dd>
+<dt>Etkisi</dt><dd>Güvenilir komutların hepsi: WORLD_SYNC, EVENT, RELEASE, JOB, STOP_REQ, RESUME_REQ, CONFIG, INJECT, MAINT_CLEAR, MOVE, GOTO ve HELLO. Aynı SEQ ikinci kez gelirse ctrl yan etki üretmez (ACK DUPLICATE).</dd>
+<dt>Dolunca</dt><dd><code>cmd_q_full</code>++; komutsa PC'ye NACK BUSY gider (<code>tx_ctrl_q</code>), PC aynı SEQ ile yeniden dener.</dd>
+<dt>Toparlanma</dt><dd>ctrl toparlanırken <code>xQueueReset</code> ile boşaltır <span class="k">[yorum]</span> "yarım kalan komutlar: PC cevapsız kalanı aynı SEQ ile yeniden gönderir".</dd>
+<dt>Gözlem</dt><dd><code>cmd_q_max</code>, <code>cmd_full</code>, anlık doluluk (HEALTH A / B). Boy <span class="k">[yorum]</span> "7 RELEASE + 7 EVENT patlaması".</dd>
+</dl></div>
+
+<div class="card obj" id="n-sensor_q"><h4>sensor_q <span class="note">Queue · 64 × 22 B (<code>SensorMsg</code>: robot, sıra, konum kaynağı, ilerleme, durum, kuşaklar, x / y cm, yön, hız) · <code>Src/product.c:1556</code></span></h4>
+<dl>
+<dt>Nasıl çalışır</dt><dd>parser 0 beklemeyle koyar (<code>Src/product.c:339</code>). Kuyruk doluysa robotun en yeni örneği parser'daki robot başına tek yuvaya yazılır; yuvalar her parser turunda robot sırasıyla kuyruğa denenir (A19: konum kaybolmaz, sıra korunur). ctrl turda komutlardan ve deprem olaylarından sonra en çok 32 SENSOR alır.</dd>
+<dt>Yol</dt><dd>PC → parser → <code>sensor_q</code> (+ <code>BIT_INPUT</code>) → <code>ctrl_on_sensor</code> → robot inancı ve konumu → sonraki 10 ms tikte <code>grant_pass</code> (GRANT), 100 ms'de iş dağıtıcı ve kilitlenme denetimi.</dd>
+<dt>Etkisi</dt><dd>Robotun kartta bilinen yeri; GRANT / ROUTE kararları; SENSOR'ü kesilen robotun UNKNOWN'a düşmesi; PC'nin canlı sayılması (son alım anı bağlantı politikasına girer).</dd>
+<dt>Dolunca</dt><dd>Yuvadaki eski örnek yenisiyle değişirse <code>sensor_q_drop</code>++ (eskisi zaten geçersizdir).</dd>
+<dt>Gözlem</dt><dd><code>sensor_q_max</code>, <code>sensor_drop</code> (HEALTH). Boy <span class="k">[yorum]</span> "8 robot × 100 Hz (A3) = 10 ms'de 8; ctrl 10 ms'de boşaltır: 8 tam tur pay".</dd>
+</dl></div>
+
+<div class="card obj" id="n-diag_q"><h4>diag_q <span class="note">Queue · 16 × 4 B (<code>DiagMsg</code>: robot, arıza bitleri, en yüksek hız) · <code>Src/product.c:1557</code></span></h4>
+<dl>
+<dt>Nasıl çalışır</dt><dd>parser 0 beklemeyle koyar; ctrl turda SENSOR'lerden sonra en çok 8 tane alır.</dd>
+<dt>Yol</dt><dd>PC → parser → <code>diag_q</code> (+ <code>BIT_INPUT</code>) → <code>ctrl_on_diag</code> → arıza tepkisi (robotu durdurma, kurtarma) ve robotun hız sınırı.</dd>
+<dt>Dolunca</dt><dd>Atılır, <code>diag_q_drop</code>++ <span class="k">[yorum]</span> "arıza durumu 100 ms'de yeniden gelir".</dd>
+<dt>Gözlem</dt><dd><code>diag_q_drop</code>, anlık doluluk (HEALTH B). Toparlanmada sıfırlanır.</dd>
+</dl></div>
+
+<div class="card obj" id="n-quake_q"><h4>quake_q <span class="note">Queue · 4 × 3 B (<code>QuakeMsg</code>: olay, seviye, M × 10) · <code>Src/product.c:1558</code></span></h4>
+<dl>
+<dt>Nasıl çalışır</dt><dd>imu yalnız seviye yükseldi, seviye düştü ve deprem bitti olaylarını koyar (<code>Src/product.c:292</code>), sonra <code>BIT_QUAKE</code> verir. ctrl her turda tamamını alır. INJECT QUAKE profili sürerken gerçek IMU olayları yok sayılır.</dd>
+<dt>Yol</dt><dd>IMU → EXTI6 ISR → imu (sismik dedektör) → <code>quake_q</code> → <code>ctrl_on_quake</code> → deprem tepkisi: hız sınırı (SPEED), dar geçitlerin kapanması, STOP, kurtarıcı görevleri.</dd>
+<dt>Dolunca</dt><dd>imu olayı bekletir ve sonraki blokta yeniden dener (<code>Src/imu.c:379</code>); yeni olay gelirse eskisinin yerine geçer <span class="k">[yorum]</span> "olaylar mutlak seviye taşır, son durum yeterli". <code>ctrl_retries</code>++.</dd>
+<dt>Gözlem</dt><dd><code>ctrl_retries</code> (IMU istatistiği).</dd>
+</dl></div>
+
+<div class="card obj" id="n-tx_ctrl_q"><h4>tx_ctrl_q <span class="note">Queue · 32 × 119 B (<code>OutMsg</code>: tür, uzunluk, 117 B yük) · <code>Src/product.c:1559</code></span></h4>
+<dl>
+<dt>Nasıl çalışır</dt><dd>Dört yazar değerle, beklemeden koyar ve ardından tx'e <code>BIT_TX_QUEUE</code> verir (<code>Src/product.c:262</code>, <code>Src/product.c:275</code>): ctrl (bütün kararlar ve cevaplar), parser (NACK, KEY_SET ACK), imu (QUAKE çerçevesi), supervisor (FAULT ya da açlıkta STOP ALL). Her yazarın kabul ve ret sayacı kendisinindir (<code>enq[]</code>, <code>rej[]</code>); tx aldıklarını <code>deq</code>'te sayar. tx her uyanışta ve her telemetri çerçevesinden önce kuyruğun tamamını gönderir.</dd>
+<dt>Yol</dt><dd>yazarlar → <code>tx_ctrl_q</code> → tx_frame → USART1 TX DMA → PC.</dd>
+<dt>Etkisi</dt><dd>Kontrol düzlemi: robotlara giden her karar buradan geçer ve telemetrinin arkasında beklemez. Ayrıca bir geri besleme halkasıdır: kuyrukta bekleyen varken (<code>enq</code> toplamı ≠ <code>deq</code>) tx 300 ms boyunca hiçbir aktarımı bitiremezse ctrl SAFE'e geçer (<code>Inc/link_policy.h:8</code>).</dd>
+<dt>Dolunca</dt><dd>Yazarın <code>rej</code> sayacı artar; ctrl'de <code>tx_full</code>++ ve mesaj gönderilmemiş sayılır (GRANT yazılmaz, sonraki tikte yeniden).</dd>
+<dt>Gözlem</dt><dd><code>tx_ctrl_max</code>, <code>tx_full</code>, anlık doluluk. Boy <span class="k">[yorum]</span> "deprem sonrası 7 × (ROUTE + GRANT + SPEED) + 7 ACK ≈ 28".</dd>
+</dl></div>
+
+<div class="card obj" id="n-view_mb"><h4>view_mb <span class="note">posta kutusu · 1 × 336 B (<code>ViewMsg</code>: SCENE_R, SCENE_S, panel yükleri + ctrl sayaçları) · <code>Src/product.c:1560</code></span></h4>
+<dl>
+<dt>Nasıl çalışır</dt><dd>ctrl 50 ms'de bir <code>publish_view</code> (<code>Src/product.c:755</code>) ile üzerine yazar; tx her telemetri turunda bakar (<code>Src/product.c:1152</code>).</dd>
+<dt>Yol</dt><dd>ctrl'nin dünyası → <code>view_mb</code> → tx → SCENE_R / SCENE_S çerçeveleri (PC) ve HEALTH alanları; sahne yeniyse <code>display_feed</code> → <code>scene_mb</code> → ekran.</dd>
+<dt>Etkisi</dt><dd>PC'deki ve LCD'deki depo görüntüsü, HEALTH'teki ctrl sayaçları. Dünya yapısına yalnız ctrl dokunur; tx ve ekran bu kopyayı görür, kilit gerekmez.</dd>
+<dt>Dolunca</dt><dd>Dolmaz: her yazım eskisinin yerine geçer. ctrl takılırsa kopya eskir (ekran donar), başka bir şey etkilenmez.</dd>
+</dl></div>
+
+<div class="card obj" id="n-seismic_mb"><h4>seismic_mb <span class="note">posta kutusu · 1 × 160 B (<code>SeisSummary</code>: seviye, M, PGA, STA / LTA, A_FULL, CAL, <code>imu_ok</code>, sismograf halkası) · <code>Src/imu.c:672</code></span></h4>
+<dl>
+<dt>Nasıl çalışır</dt><dd>imu 5 blokta bir (50 ms) ve IMU durumu değişince (yok, yeniden kuruldu) üzerine yazar. Okurlar <code>imu_seis_peek</code> ile bakar (<code>Src/imu.c:682</code>).</dd>
+<dt>Yol</dt><dd>IMU → imu → <code>seismic_mb</code> → ctrl (sahnedeki deprem alanı), tx (SEIS çerçevesi 20 Hz, HEALTH A'da IMU durumu), display (deprem paneli).</dd>
+<dt>Etkisi</dt><dd>Göstergeler ve PC'nin sismik grafiği. Karar değiştirmez: ctrl'nin deprem kararı <code>quake_q</code>'dan gelir.</dd>
+<dt>Not</dt><dd>FreeRTOS kuyruk kayıt defteri 8 yerlik ve product.c'nin sekiz kaydıyla doluyor; bu posta kutusu (ve <code>scene_mb</code>) adlandırılamıyor, SystemView'da adsız görünür.</dd>
+</dl></div>
+
+<div class="card obj" id="n-scene_mb"><h4>scene_mb <span class="note">posta kutusu · 1 × 396 B (<code>Scene</code>) · <code>Display/display.c:469</code></span></h4>
+<dl>
+<dt>Nasıl çalışır</dt><dd>tx sahne sırası değişince <code>display_feed</code>'i üç kez çağırır (R, S, PANEL) (<code>Display/display.c:478</code>). Çözüm hazırlık alanına yazılır; üçü aynı sırayı taşıyorsa üzerine yazılır (<code>Display/display.c:507</code>). display her karede bakar.</dd>
+<dt>Yol</dt><dd>ctrl → <code>view_mb</code> → tx → <code>display_feed</code> → <code>scene_mb</code> → display → DMA2D / LTDC.</dd>
+<dt>Etkisi</dt><dd>Yalnız LCD. Ekran yavaşlarsa ara sahneler atlanır; tx ve ctrl beklemez.</dd>
+<dt>Gözlem</dt><dd><code>scenes</code>, <code>decode_err</code>, <code>pair_miss</code> (ekran istatistiği).</dd>
+</dl></div>
+
+<div class="card obj" id="n-ls_mb"><h4>ls_mb <span class="note">posta kutusu · 1 × 48 B (<code>LsHandoff</code>: PC ve kart nonce'ları, oturum anahtarı, uzun dönem anahtar) · <code>Src/product.c:1550</code></span></h4>
+<dl>
+<dt>Nasıl çalışır</dt><dd>parser HELLO'yu doğrulayınca alan uç yeni anahtara geçer ve el sıkışma kaydını üzerine yazar (<code>Src/product.c:402</code>). tx HELLO_RSP gönderirken kaydı alır (<code>Src/product.c:966</code>) ve gönderen uç yeni anahtara geçer.</dd>
+<dt>Yol</dt><dd>HELLO → parser → <code>ls_mb</code>. Aynı HELLO ayrıca <code>cmd_q</code> → ctrl → HELLO_RSP emri → <code>tx_ctrl_q</code> → tx'e gider; tx o anda <code>ls_mb</code>'yi alır. İki yol tx'te birleşir.</dd>
+<dt>Etkisi</dt><dd>Şifreli bağlantının iki ucu aynı noktada anahtar değiştirir; anahtar iki task arasında paylaşılan değişken olarak durmaz. Art arda iki HELLO'da sonuncusu geçerlidir.</dd>
+</dl></div>
+
+<div class="card obj" id="n-trace_mtx"><h4>trace_mtx <span class="note">mutex · iz halkası <code>ctrl.tr</code> (512 × 16 B) · <code>Src/product.c:1522</code></span></h4>
+<dl>
+<dt>Nasıl çalışır</dt><dd>Yazarlar <code>trace_put</code>'ta (<code>Src/trace.c:13</code>), okur <code>trace_take</code>'te en çok 2 ms bekleyerek kilidi alır; kilit içinde yalnız kopya yapılır. Alınamazsa kayıt yazılmaz ya da alma bu tur yapılmaz, <code>trace_lock_to</code>++. Scheduler başlamadan kilit alınmaz.</dd>
+<dt>Yazar → okur</dt><dd>ctrl (kararlar), parser (NACK, toparlanma), supervisor (toparlanma isteği, bozulma, FAULT) → tx (TRACE çerçevesi, tur başına en çok 2).</dd>
+<dt>Etkisi</dt><dd>Yalnız teşhis: PC'deki iz. Halka dolarsa en eski kayıt ezilir (<code>trace_lost</code>).</dd>
+<dt>Neden mutex</dt><dd>Üç task yazar, biri okur; kopya kısa ama kesmeleri kapatmaya gerek yok. Öncelik mirası: tx (P2) kilidi tutarken supervisor (P6) beklerse tx geçici olarak P6'ya çıkar.</dd>
+<dt>Gözlem</dt><dd><code>trace_lock_to</code> (HEALTH B), <code>trace_lost</code> (HEALTH A).</dd>
+</dl></div>
+
+<div class="card obj" id="n-lat_mtx"><h4>lat_mtx <span class="note">mutex · gecikme halkaları <code>lat</code>, <code>lat_rx</code> (64 örnek) ve en büyük değerler · <code>Src/product.c:1523</code></span></h4>
+<dl>
+<dt>Nasıl çalışır</dt><dd><code>lat_add</code> (<code>Src/product.c:243</code>) kilidi en çok 2 ms bekler; alınamazsa örnek düşer, <code>lat_lock_to</code>++. Rx örnekleri ayrı halkaya yazılır, karar örneklerini ezmez.</dd>
+<dt>Yazar → okur</dt><dd>parser (rx → ayrıştırma), ctrl (çerçeve → karar, STOP yolu) → tx (LAT çerçevesi, önce karar halkası; HEALTH B'de en büyük değerler ve kayıplar).</dd>
+<dt>Etkisi</dt><dd>Yalnız ölçüm.</dd>
+</dl></div>
+
+<div class="card obj" id="n-pause"><h4>pause_ack (imu) ve pause_ack (display) <span class="note">binary semaphore · <code>Src/imu.c:673</code> · <code>Display/display.c:470</code></span></h4>
+<dl>
+<dt>Nasıl çalışır</dt><dd>Bring-up worker'ı SPI2'yi ya da LTDC'yi geçici devralmak isteyince önce eski onayı 0 beklemeyle siler, duraklatma ister, onayı sınırlı süre bekler (imu 300 ms, display 500 ms) (<code>Src/imu.c:722</code>, <code>Display/display.c:518</code>).</dd>
+<dt>Üründe</dt><dd>Nesneler oluşturulur (modüller iki profilde aynı) ama <code>imu_pause</code> / <code>display_pause</code>'u ürün firmware'inde çağıran yoktur; bu yol hiç tetiklenmez <span class="k br">yalnız bring-up</span>.</dd>
+</dl></div>
+
+<div class="card obj" id="n-bildirim"><h4>Task bildirimleri <span class="note">nesne değil, task'ın kendi değeri · FreeRTOS 10.2.0: bit kümesi</span></h4>
+<div class="tw"><table>
+<thead><tr><th>Alan</th><th>Bit</th><th>Veren</th><th>Bekleme</th><th>Uyanınca ne olur</th></tr></thead>
+<tbody>
+<tr><td rowspan="3">ctrl</td><td><code>BIT_INPUT</code> 0x01</td><td>parser, <code>cmd_q</code> / <code>sensor_q</code> / <code>diag_q</code>'ya koyduktan sonra</td><td rowspan="3">süresiz (<code>portMAX_DELAY</code>): tik kesmeden her 10 ms gelir; ctrl takılırsa supervisor görür</td><td rowspan="3">Bitlere tek tek bakmaz: her turda bütün giriş kuyruklarını dener; tik sayısını kancanın sayacından hesaplar, bir turda birden çok tik birikmişse <code>ctrl_overrun</code></td></tr>
+<tr><td><code>BIT_QUAKE</code> 0x02</td><td>imu, <code>quake_q</code>'ya koyduktan sonra</td></tr>
+<tr><td><code>BIT_TICK</code> 0x04</td><td>tick kancası, 10 tikte bir</td></tr>
+<tr><td rowspan="2">tx</td><td><code>BIT_TX_QUEUE</code> 0x01</td><td>ctrl, parser, imu, supervisor; <code>tx_ctrl_q</code>'ya koyduktan sonra</td><td>sonraki telemetriye kalan süre (≤ 50 ms)</td><td><code>tx_ctrl_q</code>'nun tamamı</td></tr>
+<tr><td><code>BIT_TX_DONE</code> 0x02</td><td>USART1 TX DMA kesmesi</td><td><code>tx_frame</code> içinde toplam 5 ms</td><td>Aktarım bitti. Yeni aktarımdan önce eski bit 0 beklemeyle tüketilir</td></tr>
+<tr><td rowspan="2">imu</td><td><code>DRDY</code> 0x01, <code>SPI_DONE</code> 0x02, <code>SPI_ERR</code> 0x04</td><td>EXTI6 ve SPI2 DMA kesmeleri</td><td>DRDY 20 ms, SPI 5 ms (tek bütçe)</td><td>Bütün bitler alınır ve yerel <code>pend</code>'de birikir</td></tr>
+<tr><td><code>CAL</code> 0x08, <code>FULL</code> 0x10, <code>PAUSE</code> 0x20, <code>RESUME</code> 0x40</td><td colspan="3"><span class="k br">yalnız bring-up</span> (link / worker task'ı)</td></tr>
+<tr><td rowspan="2">display</td><td><code>DMA2D_DONE</code> 0x01, <code>DMA2D_ERR</code> 0x02</td><td>DMA2D kesmesi</td><td>20 ms</td><td>İşlem bitti; süre dolarsa DMA2D durdurulur, kare atlanır</td></tr>
+<tr><td><code>RESUME</code> 0x04</td><td colspan="3"><span class="k br">yalnız bring-up</span></td></tr>
+</tbody></table></div>
+<p><b>Kural: önce veri, sonra bildirim.</b> Veri kuyruğa girmeden bit verilmez; task uyandığında veri hazırdır. Bit sayı değildir: iki SENSOR tek bit
+bırakabilir, bu yüzden alan task kuyruğu tamamen boşaltır. parser'a uygulama bildirimi gönderilmez: tek değerli 10.2.0'da StreamBuffer de task'ın bildirim değerini kullanır, çakışma olmasın diye.</p>
+</div>
+
+<div class="card hw" id="n-tick"><h4>Tick kancası <span class="note"><code>vApplicationTickHook</code> → <code>product_tick_isr</code> · <code>Src/app_isr.c:102</code></span></h4>
+<dl>
+<dt>Nasıl çalışır</dt><dd>SysTick kesmesinde her 1 ms çağrılır; 10 tikte bir <code>ctrl_ticks_given</code>'ı artırır, sonra ctrl'ye <code>BIT_TICK</code> verir (<code>Src/product.c:874</code>).</dd>
+<dt>Etkisi</dt><dd>ctrl'nin bütün zamanlı işleri: GRANT turu, bağlantı politikası, STOP yeniden gönderimi, 100 ms'lik iş dağıtımı, kilitlenme ve deprem adımları.</dd>
+<dt>Neden</dt><dd>ctrl hem olayla hem 10 ms periyotla uyanmalı. "Kalan süreyi oku, sonra bekle" düzeninde okuma ile bloklama arasında tick sınırı geçerse bir tick geç uyanma yarışı vardı (TICK-01); tik kesmede üretilince bu yarış yoktur.</dd>
+</dl></div>
+
+<h3 id="n-nesnesiz">3.3 RTOS nesnesi olmayan ama bağlantıda rol oynayan mekanizmalar</h3>
+<div class="tw"><table>
+<thead><tr><th>Mekanizma</th><th>Yazar → okur</th><th>Koruma</th><th>Ne taşır, neyi etkiler</th></tr></thead>
+<tbody>
+<tr><td>Sağlık kayıtları (<code>health_pulse</code>, <code>Src/health.c:31</code>)</td><td>parser, ctrl, tx, imu, display → supervisor</td><td>kritik bölge (çok alanlı kayıt)</td><td>heartbeat (döngü dönüyor) ve ilerleme (iş çıktı) anları → besleme / toparlanma / FAULT kararı</td></tr>
+<tr><td>Toparlanma kanalı (istek / onay sayaç çifti)</td><td>supervisor istek sayar, task onaylar</td><td>her sayacın tek yazarı</td><td>Toparlanma isteği. Task döngü başında görür, kendi toparlanmasını yapar, onaylar</td></tr>
+<tr><td><code>sup_fault</code>, <code>starve_safe</code></td><td>supervisor → ctrl</td><td><code>volatile</code>, tek yazar</td><td>FAULT kilidi; açlık SAFE'i (yeni iş yok)</td></tr>
+<tr><td><code>ctrl_ticks_given</code></td><td>tick kancası → ctrl</td><td>hizalı 32 bit tek okuma</td><td>verilen tik sayısı (birikme <code>ctrl_overrun</code>)</td></tr>
+<tr><td><code>tx_last_done_ms</code>, <code>enq[]</code> / <code>rej[]</code> / <code>deq</code></td><td>tx ve kuyruk yazarları → ctrl</td><td>sayaç başına tek yazar</td><td>"tx tıkandı mı" kararı (300 ms → SAFE)</td></tr>
+<tr><td>INJECT durumu (<code>inject.c</code>)</td><td>ctrl (INJECT komutu) → parser, ctrl, tx, imu, display</td><td>32 bit tek yazma</td><td>test enjeksiyonu (takılma, tıkanma, CPU yükü)</td></tr>
+<tr><td>Task süre ölçümü (<code>task_mark.c</code>)</td><td>her task → tx (TASKS), supervisor (kaçan periyot)</td><td>kritik bölge</td><td>tur süresi, periyot sapması, kaçan periyot</td></tr>
+<tr><td>UART RX sayaçları</td><td>USART1 kesmesi → parser, tx</td><td>kritik bölgede okuma</td><td><code>rx_bytes</code>, <code>rx_drops</code>, <code>loss_epoch</code></td></tr>
+<tr><td>IMU ve ekran istatistikleri</td><td>imu / display → tx</td><td>kritik bölge</td><td>HEALTH B alanları</td></tr>
+<tr><td>mbedTLS statik havuzu</td><td>parser ve tx</td><td>kritik bölge (<code>ls_lock</code>)</td><td>anahtar kurarken blok ayırma</td></tr>
+<tr><td>Reset kaydı (yedek SRAM)</td><td>supervisor, hata yolu → açılış</td><td>kritik bölge</td><td>IWDG / FAULT nedeni, ardışık reset sayısı (bakım kipi)</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="s4" class="part"><h2>4. RTOS nesneleri birbirine nasıl bağlı?</h2>
+<p>Aşağıdaki şema ürün profilindeki bütün task'ları, nesneleri ve RTOS'a dokunan kesmeleri gösterir. Bir kutuya tıklayın: ona gelen ve ondan
+giden bağlantılar yanar, etiketleri görünür, alttaki kutuda ayrıntısı yazar. Ya da bir zincir seçip adım adım ilerleyin.</p>
+<div class="lab graf" id="graf">
+<div class="legend"><span class="lg task">task</span><span class="lg obj">kuyruk / akış / posta kutusu</span><span class="lg mtx">mutex</span><span class="lg hw">kesme / donanım</span><span class="lg aux">RTOS nesnesi değil</span>
+<span class="lg l uyan">veri; alanı uyandırır</span><span class="lg l bak">alan kendi turunda alır / bakar</span><span class="lg l bil">kesmeden bildirim</span><span class="lg l kilit">mutex kullanımı</span><span class="lg l den">denetim (nesnesiz)</span></div>
+<div class="secim" aria-label="Zincirler"></div>
+<div class="grafwrap"><svg class="g" id="gA" viewBox="0 0 1180 625" role="img" aria-label="Task'lar, RTOS nesneleri ve kesmeler arasındaki bağlantılar"></svg></div>
+<div class="progress"></div>
+<div class="controls"><button type="button" class="onceki">Önceki adım</button><button type="button" class="oynat">Oynat</button><button type="button" class="sonraki">Sonraki adım</button></div>
+<div class="grafalt"><p class="steptext">Bir zincir seçin ya da şemada bir kutuya tıklayın.</p><div class="panel" id="panelA"><p class="note">Seçili kutu yok.</p></div></div>
+<p class="count"></p>
+</div>
+
+<h3>4.1 Bağlantı kalıpları</h3>
+<div class="tw"><table>
+<thead><tr><th>Kalıp</th><th>Nerede</th><th>Nasıl bağlanır</th><th>Neden böyle</th></tr></thead>
+<tbody>
+<tr><td><b>Veri + bildirim çifti</b></td><td><code>cmd_q</code> / <code>sensor_q</code> / <code>diag_q</code> + <code>BIT_INPUT</code>; <code>quake_q</code> + <code>BIT_QUAKE</code>; <code>tx_ctrl_q</code> + <code>BIT_TX_QUEUE</code></td><td>Yazar önce öğeyi kuyruğa koyar, başarılıysa alanın bildirim bitini kurar. Alan tek <code>xTaskNotifyWait</code> ile birden çok kaynağı bekler, uyanınca kuyrukları tamamen boşaltır.</td><td>Kuyruk veriyi taşır, bildirim uyandırır. ctrl'nin üç kaynağı (girdi, deprem, tik) için event group ya da queue set gerekmez.</td></tr>
+<tr><td><b>Aynı kesme, iki nesne</b></td><td><code>rx_stream</code> + <code>rx_ts_q</code></td><td>USART1 kesmesi önce baytları akışa, sonra o boşaltmanın bayt sırasını ve anını kuyruğa koyar. parser bayt sayısıyla ikisini eşler.</td><td>Akış bayt sınırı taşımaz; geliş anı ayrı kayıtla taşınır. Ölçüm, veri yolunu yavaşlatmaz.</td></tr>
+<tr><td><b>Posta kutusu zinciri</b></td><td><code>view_mb</code> → tx → <code>scene_mb</code> → display</td><td>ctrl 50 ms'de bir, tx 50 ms'de bir, display 33 ms'de bir kendi hızında çalışır; her biri son değere bakar.</td><td>Ekran yavaşlasa da ctrl ve tx hiç beklemez; yalnız ara kareler atlanır.</td></tr>
+<tr><td><b>Bir yazar, çok okur</b></td><td><code>seismic_mb</code>: imu → ctrl, tx, display</td><td>Okurlar <code>xQueuePeek</code> ile bakar, öğe silinmez.</td><td>Üç okur aynı son özeti görür; imu okurların hızına bağlı değildir.</td></tr>
+<tr><td><b>Çok yazar, tek okur</b></td><td><code>tx_ctrl_q</code> (4 yazar), iz halkası (3 yazar, <code>trace_mtx</code>), gecikme halkaları (2 yazar, <code>lat_mtx</code>)</td><td>Kuyrukta her yazar kendi kabul / ret sayacını tutar; halkalarda sınırlı bekleyen mutex.</td><td>USART1 TX'in tek sahibi tx kalır; kimse UART'a doğrudan yazmaz.</td></tr>
+<tr><td><b>İki yol, tek buluşma</b></td><td><code>ls_mb</code> + (<code>cmd_q</code> → ctrl → <code>tx_ctrl_q</code>)</td><td>HELLO'nun anahtarı <code>ls_mb</code>'den, "HELLO_RSP gönder" emri ctrl üzerinden gelir; tx ikisini HELLO_RSP'yi gönderirken birleştirir.</td><td>Anahtar paylaşılan değişken olmaz; iki uç aynı çerçevede yeni anahtara geçer.</td></tr>
+<tr><td><b>Geri besleme</b></td><td>tx → ctrl</td><td>tx son aktarım bitiş anını yazar; ctrl kuyruk sayaçlarıyla birlikte okur. Bekleyen varken 300 ms aktarım bitmezse SAFE.</td><td>Gönderilemeyen GRANT / STOP güvenli değildir: robotlar önce durur, sonra senkron kurulur.</td></tr>
+<tr><td><b>Denetim, nesnesiz</b></td><td>sağlık kayıtları → supervisor → toparlanma kanalı / <code>tx_ctrl_q</code> / IWDG</td><td>Task'lar kayıt yazar, supervisor 100 ms'de bir kopyalar. FAULT'ta STOP ALL'u ctrl'den geçmeden doğrudan <code>tx_ctrl_q</code>'ya koyar.</td><td>ctrl takılmışsa bile STOP çıkar; denetçi denetlenen task'a bağımlı değildir.</td></tr>
+<tr><td><b>Toparlanmada boşaltma</b></td><td>ctrl: <code>xQueueReset(cmd_q, sensor_q, diag_q)</code></td><td>Yarım kalan girdiler atılır, ctrl SAFE'e geçip yeniden senkron ister.</td><td>Eski durumla karar verilmez; PC cevapsız komutları aynı SEQ ile yeniden gönderir, tekrar algılama çift uygulamayı önler.</td></tr>
+<tr><td><b>Zaman kaynakları</b></td><td>SysTick kancası (ctrl), <code>vTaskDelayUntil</code> (supervisor, display), bekleme süresi (tx), DRDY (imu), akış zaman aşımı (parser)</td><td>Her task'ın periyodu kendi bekleme çağrısından ya da bir kesmeden gelir; yazılım zamanlayıcısı kullanılmaz.</td><td>Periyot, task'ın içindeki işin süresine göre kaymaz.</td></tr>
+</tbody></table></div>
+
+<h3>4.2 Öncelik zincir boyunca ne demek?</h3>
+<div class="tw"><table>
+<thead><tr><th>Bağlantı</th><th>Üreten → tüketen</th><th>Tüketen ne zaman çalışır</th></tr></thead>
+<tbody>
+<tr><td>Kesme → task</td><td>ISR → parser, imu, tx, ctrl, display</td><td>Kesme çıkışında <code>portYIELD_FROM_ISR</code>: tüketen o an çalışandan öncelikliyse hemen.</td></tr>
+<tr><td><code>cmd_q</code> / <code>sensor_q</code> / <code>diag_q</code></td><td>parser P4 → ctrl P3</td><td>ctrl hazır olur ama parser'dan düşüktür: parser akışı boşaltıp bloklanınca çalışır.</td></tr>
+<tr><td><code>quake_q</code></td><td>imu P5 → ctrl P3</td><td>imu bloğu bitirip DRDY beklemeye girince.</td></tr>
+<tr><td><code>tx_ctrl_q</code></td><td>ctrl P3, parser P4, imu P5, supervisor P6 → tx P2</td><td>Yazarların hepsi tx'ten öncelikli: tx, yazar bloklanınca çalışır. STOP_REQ için sıra: kesme → parser → ctrl → tx.</td></tr>
+<tr><td><code>view_mb</code>, <code>scene_mb</code></td><td>ctrl P3 → tx P2 → display P1</td><td>Tüketen beklemez, kendi periyodunda bakar.</td></tr>
+<tr><td><code>trace_mtx</code>, <code>lat_mtx</code></td><td>tx P2 kilidi tutarken P3..P6 bir yazar beklerse</td><td>Öncelik mirası: tx geçici olarak bekleyenin önceliğine çıkar, kopyayı bitirip bırakır (birkaç µs).</td></tr>
+</tbody></table></div>
+
+<h3>4.3 Bir bağlantı koparsa ne olur?</h3>
+<p>Aşağıdaki sonuçlar koddaki sınırlardan çıkar: sağlık sınırları 600 ms (tx için 5 s), toparlanma penceresi 500 ms, task başına en çok 2 toparlanma (<code>Inc/health_policy.h:15</code>), bağlantı politikası 300 / 500 ms.
+Bu yollar kartta INJECT ile sınanır (kart modu senaryoları; <a href="kart_senaryolari_akis.html">firmware akışları ayrı sayfada</a>).</p>
+<div class="tw"><table>
+<thead><tr><th>Duran</th><th>Hangi nesne dolar / eskir</th><th>Kim fark eder</th><th>Sonuç</th></tr></thead>
+<tbody>
+<tr><td>parser</td><td><code>rx_stream</code> dolar (<code>rx_drops</code>); <code>cmd_q</code> / <code>sensor_q</code> boş kalır</td><td>ctrl (PC 500 ms sessiz) ve supervisor (600 ms)</td><td>SAFE; supervisor toparlanma ister (yarım çerçeve atılır); olmazsa FAULT ve IWDG reseti</td></tr>
+<tr><td>ctrl</td><td><code>cmd_q</code> dolar (NACK BUSY); <code>view_mb</code> eskir; <code>tx_ctrl_q</code>'ya karar gitmez</td><td>supervisor (heartbeat ya da ilerleme)</td><td>Toparlanma: kuyruklar boşaltılır, SAFE, yeniden senkron. Olmazsa FAULT; STOP ALL'u supervisor gönderir</td></tr>
+<tr><td>tx</td><td><code>tx_ctrl_q</code> dolar (<code>rej</code>, <code>tx_full</code>); <code>scene_mb</code> beslenmez</td><td>ctrl (300 ms) ve supervisor (5 s)</td><td>Önce SAFE (reset değil); 5 s'de toparlanma (aktarım iptal)</td></tr>
+<tr><td>imu</td><td><code>quake_q</code>, <code>seismic_mb</code> güncellenmez</td><td>supervisor</td><td>Toparlanma (IMU baştan); olmazsa <code>imu_lost</code>, sistem deprem tepkisi olmadan çalışır</td></tr>
+<tr><td>display</td><td>yalnız ekran donar</td><td>supervisor</td><td>Toparlanma; olmazsa <code>display_lost</code>. Hiçbir zincir etkilenmez (posta kutuları tek yönlü)</td></tr>
+<tr><td>supervisor</td><td>-</td><td>IWDG</td><td>Besleme durur, kart en geç 1362 ms'de resetlenir</td></tr>
+</tbody></table></div>
+
+<h3>4.4 Uçtan uca zincirler (yazdırılabilir liste)</h3>
+<p class="note">Şemadaki zincirlerin aynısı; adım metinleri tek kaynaktan gelir.</p>
+<div class="zincirler" id="zincirler"></div>
+</section>
+
+<section id="s5" class="part"><h2>5. Eski belgelerle farklar</h2>
+<p>Bu sayfa yazılırken koda göre eskimiş bulunan yerler (düzeltilmedi; bu sayfa koda göredir):</p>
+<ul>
+<li><code>kart_yazilimi_rehberi.html</code> 4.1: <code>sensor_q</code> "24 × 14 B" yazıyor; kodda 64 × 22 B. <code>diag_q</code> tabloda yok.</li>
+<li><code>kart_yazilimi_rehberi.html</code> 4.7 ve 4.10: gecikme halkası ve iz halkası "kritik bölge", "mutex üründe yok" diyor; 10.12.2026'dan beri ikisi de mutex'le (<code>trace_mtx</code>, <code>lat_mtx</code>) korunuyor.</li>
+<li><code>docs/05_RTOS_Nesneleri</code> 2.2 ve 4: indeksli bildirim çağrıları (<code>…Indexed…</code>, <code>vTaskNotifyGive…</code>) anlatılıyor; FreeRTOS 10.2.0'da yok, kod bit kümesi kullanıyor. Ekranın LTDC reload bildirimi de yok (VSYNC yoklanıyor).</li>
+<li><code>docs/05_RTOS_Nesneleri</code> 3: "<code>portMAX_DELAY</code> üründe kullanılmaz" diyor; ctrl süresiz bekliyor (tik kesmeden geliyor, denetimi supervisor yapıyor).</li>
+<li><code>docs/05_RTOS_Nesneleri</code> 1: yazılım zamanlayıcısı satırında <code>configUSE_TIMERS 0</code> yazıyor; CubeMX ayarı 1 (Tmr Svc task'ı var, zamanlayıcı oluşturulmuyor). Aynı tabloda binary semaphore "yalnız PRIO_LAB" deniyor; üründe iki <code>pause_ack</code> oluşturuluyor (kullanılmıyor).</li>
+<li><code>App/Src/trace.c</code> dosya başı yorumu iz yazarlarına imu ve display'i de sayıyor; ürün kodunda <code>trace_put</code>'u yalnız ctrl, parser ve supervisor çağırıyor.</li>
+</ul>
+</section>
+
+<footer>
+<p>Kaynaklar: <code>App/Src/product.c</code>, <code>imu.c</code>, <code>uart_link.c</code>, <code>app_isr.c</code>, <code>health.c</code>, <code>trace.c</code>, <code>App/Display/display.c</code>, <code>App/Inc/app_config.h</code>, <code>Core/Inc/FreeRTOSConfig.h</code>. Sayfa <code>tools/html/23_task_nesne</code> kaynağından <code>python -I tools/html/build.py 23-TN</code> ile üretilir.</p>
+</footer>
+</main>
+<script>
+/* 23 ekleri: ürün profilinin task / RTOS nesnesi grafı. Düğüm ve bağlantı verisi koddan elle çıkarıldı (product.c, imu.c,
+   display.c, uart_link.c, app_isr.c, health.c). İki sayfa kullanır: task_ve_rtos_nesneleri.html (zincirler) ve
+   kart_senaryolari_akis.html (senaryolar). Çizim, düğüm seçimi ve adım oynatıcı burada; sayfaya özgü adımlar sayfadadır. */
+const GRAF = (() => {
+  // tur: hw (kesme / donanım), task, obj (kuyruk, akış, posta kutusu), mtx (mutex), aux (RTOS nesnesi değil)
+  const N = [
+    { id: 'isr_rx', ad: 'USART1 RX ISR', alt: 'DMA HT · TC · IDLE', tur: 'hw', x: 85, y: 70, kart: 't-isr',
+      oz: 'PC\'den gelen baytları DMA tamponundan rx_stream\'e, geliş damgasını rx_ts_q\'ya koyar (uart_rx_drain).' },
+    { id: 'isr_tick', ad: 'SysTick ISR', alt: 'tick kancası · 1 ms', tur: 'hw', x: 85, y: 215, kart: 'n-tick',
+      oz: 'Her 1 ms çalışır; 10 tikte bir ctrl_task\'a BIT_TICK verir (product_tick_isr).' },
+    { id: 'isr_drdy', ad: 'EXTI6 ISR', alt: 'IMU DRDY · 1 kHz', tur: 'hw', x: 85, y: 330, kart: 't-isr',
+      oz: 'IMU her örnekte DRDY pinini sürer; kesme 10 örnekte bir imu_task\'a IMU_BIT_DRDY verir.' },
+    { id: 'isr_spi', ad: 'SPI2 DMA ISR', alt: 'blok okundu', tur: 'hw', x: 85, y: 395, kart: 't-isr',
+      oz: 'SPI2 DMA aktarımı bitince (ya da hata) imu_task\'a IMU_BIT_SPI_DONE / IMU_BIT_SPI_ERR verir.' },
+    { id: 'hw_iwdg', ad: 'IWDG', alt: 'bağımsız watchdog', tur: 'hw', x: 85, y: 590, kart: 't-supervisor',
+      oz: 'Bağımsız watchdog: en geç 1362 ms\'de beslenmezse kartı resetler. Tek besleyen supervisor_task.' },
+    { id: 'hw_tx', ad: 'USART1 TX DMA', alt: 'PC\'ye çerçeve · TxCplt', tur: 'hw', x: 1100, y: 105, kart: 't-isr',
+      oz: 'tx_task\'ın başlattığı DMA aktarımı; bitince TxCplt kesmesi tx_task\'a BIT_TX_DONE verir.' },
+    { id: 'hw_dma2d', ad: 'DMA2D + LTDC', alt: 'çizim · VSYNC', tur: 'hw', x: 1100, y: 590, kart: 't-display',
+      oz: 'display_task büyük çizim işlemlerini DMA2D\'ye verir; DMA2D kesmesi bitişi BIT_DMA2D_DONE ile bildirir.' },
+
+    { id: 'rx_stream', ad: 'rx_stream', alt: 'StreamBuffer · 2048 B', tur: 'obj', x: 255, y: 40, kart: 'n-rx_stream',
+      oz: 'Bayt akışı: tek yazar USART1 RX ISR, tek okur parser_task. Tetik 1 bayt.' },
+    { id: 'rx_ts_q', ad: 'rx_ts_q', alt: 'Queue · 32 × 8 B', tur: 'obj', x: 255, y: 100, kart: 'n-rx_ts_q',
+      oz: 'Her DMA boşaltmasının bayt sırası ve µs anı; parser gecikme ölçümü için eşler.' },
+    { id: 'cmd_q', ad: 'cmd_q', alt: 'Queue · 16 × 132 B', tur: 'obj', x: 595, y: 60, kart: 'n-cmd_q',
+      oz: 'Doğrulanmış komutlar ve HELLO: parser → ctrl, değerle kopya, 0 bekleme.' },
+    { id: 'sensor_q', ad: 'sensor_q', alt: 'Queue · 64 × 22 B', tur: 'obj', x: 595, y: 115, kart: 'n-sensor_q',
+      oz: 'Robot SENSOR örnekleri: parser → ctrl; doluysa parser\'daki robot yuvası.' },
+    { id: 'diag_q', ad: 'diag_q', alt: 'Queue · 16 × 4 B', tur: 'obj', x: 595, y: 170, kart: 'n-diag_q',
+      oz: 'Robot arıza durumu (DIAG): parser → ctrl; doluysa atılır.' },
+    { id: 'quake_q', ad: 'quake_q', alt: 'Queue · 4 × 3 B', tur: 'obj', x: 595, y: 300, kart: 'n-quake_q',
+      oz: 'Deprem seviye olayları: imu → ctrl.' },
+    { id: 'seismic_mb', ad: 'seismic_mb', alt: 'posta kutusu · 160 B', tur: 'obj', x: 595, y: 420, kart: 'n-seismic_mb',
+      oz: 'Son sismik özet: imu üzerine yazar; ctrl, tx ve display bakar (silmez).' },
+    { id: 'ls_mb', ad: 'ls_mb', alt: 'posta kutusu · 48 B', tur: 'obj', x: 935, y: 30, kart: 'n-ls_mb',
+      oz: 'HELLO\'da kurulan oturum anahtarı: parser → tx, HELLO_RSP gönderilirken alınır.' },
+    { id: 'tx_ctrl_q', ad: 'tx_ctrl_q', alt: 'Queue · 32 × 119 B', tur: 'obj', x: 935, y: 160, kart: 'n-tx_ctrl_q',
+      oz: 'Kontrol mesajları: ctrl, parser, imu, supervisor → tx. Telemetriden önce gönderilir.' },
+    { id: 'view_mb', ad: 'view_mb', alt: 'posta kutusu · 336 B', tur: 'obj', x: 935, y: 300, kart: 'n-view_mb',
+      oz: 'ctrl\'nin 50 ms\'lik sahne ve sayaç kopyası; tx bakar.' },
+    { id: 'scene_mb', ad: 'scene_mb', alt: 'posta kutusu · 396 B', tur: 'obj', x: 1100, y: 420, kart: 'n-scene_mb',
+      oz: 'Çizilecek son sahne: tx (display_feed) üzerine yazar, display bakar.' },
+    { id: 'trace_mtx', ad: 'trace_mtx', alt: 'mutex · iz halkası', tur: 'mtx', x: 765, y: 500, kart: 'n-trace_mtx',
+      oz: 'İz halkasını korur: ctrl, parser, supervisor yazar; tx okur. Bekleme ≤ 2 ms.' },
+    { id: 'lat_mtx', ad: 'lat_mtx', alt: 'mutex · gecikme halkası', tur: 'mtx', x: 935, y: 500, kart: 'n-lat_mtx',
+      oz: 'Gecikme halkalarını korur: parser ve ctrl yazar; tx okur. Bekleme ≤ 2 ms.' },
+    { id: 'health', ad: 'sağlık kayıtları', alt: 'RTOS nesnesi değil', tur: 'aux', x: 595, y: 590, kart: 'n-nesnesiz',
+      oz: 'Her izlenen task\'ın heartbeat / ilerleme kaydı ve toparlanma istek-onay sayaçları; kritik bölgeyle korunur.' },
+
+    { id: 'parser', ad: 'parser_task', alt: 'P4 · 768 w', tur: 'task', x: 425, y: 70, kart: 't-parser',
+      oz: 'Baytlardan çerçeve çözer, doğrular, türüne göre kuyruğa koyar.' },
+    { id: 'imu', ad: 'imu_task', alt: 'P5 · 768 w', tur: 'task', x: 255, y: 362, kart: 't-imu',
+      oz: 'IMU bloğunu okur, deprem seviyesini hesaplar; olayı ctrl\'ye ve PC\'ye, özeti posta kutusuna verir.' },
+    { id: 'ctrl', ad: 'ctrl_task', alt: 'P3 · 2048 w', tur: 'task', x: 765, y: 160, h: 60, kart: 't-ctrl',
+      oz: 'Depo dünyasının tek yazarı: komut, SENSOR, deprem ve 10 ms tikten karar verir.' },
+    { id: 'tx', ad: 'tx_task', alt: 'P2 · 1024 w', tur: 'task', x: 1100, y: 240, h: 60, kart: 't-tx',
+      oz: 'USART1 TX\'in tek sahibi: önce kontrol mesajları, 50 ms\'de bir telemetri; ekranı besler.' },
+    { id: 'display', ad: 'display_task', alt: 'P1 · 640 w', tur: 'task', x: 1100, y: 505, kart: 't-display',
+      oz: 'Son sahneyi 33 ms\'de bir LCD\'ye çizer.' },
+    { id: 'supervisor', ad: 'supervisor_task', alt: 'P6 · 512 w', tur: 'task', x: 425, y: 590, kart: 't-supervisor',
+      oz: '100 ms\'de bir sağlık kayıtlarına bakar; IWDG\'yi besler, toparlanma ister ya da FAULT kilitler.' }
+  ];
+  // tur: uyan (veri + tüketiciyi uyandırır), bak (tüketici kendi turunda alır / bakar, bu yol uyandırmaz),
+  // bil (kesmeden bildirim), kilit (mutex), den (denetim, RTOS nesnesi değil), hw (task ↔ donanım)
+  const E = [
+    { id: 'e1', a: 'isr_rx', b: 'rx_stream', tur: 'uyan', et: 'xStreamBufferSendFromISR · tetik 1 B' },
+    { id: 'e2', a: 'isr_rx', b: 'rx_ts_q', tur: 'bak', et: 'xQueueSendFromISR' },
+    { id: 'e3', a: 'rx_stream', b: 'parser', tur: 'uyan', et: 'xStreamBufferReceive ≤ 64 B · 20 ms' },
+    { id: 'e4', a: 'rx_ts_q', b: 'parser', tur: 'bak', et: 'xQueueReceive 0 · hepsi' },
+    { id: 'e5', a: 'parser', b: 'cmd_q', tur: 'uyan', et: 'xQueueSend 0' },
+    { id: 'e6', a: 'parser', b: 'sensor_q', tur: 'uyan', et: 'xQueueSend 0 · doluysa yuva' },
+    { id: 'e7', a: 'parser', b: 'diag_q', tur: 'uyan', et: 'xQueueSend 0 · doluysa atılır' },
+    { id: 'e8', a: 'cmd_q', b: 'ctrl', tur: 'uyan', et: 'BIT_INPUT · hepsi alınır' },
+    { id: 'e9', a: 'sensor_q', b: 'ctrl', tur: 'uyan', et: 'BIT_INPUT · ≤ 32 / tur' },
+    { id: 'e10', a: 'diag_q', b: 'ctrl', tur: 'uyan', et: 'BIT_INPUT · ≤ 8 / tur' },
+    { id: 'e11', a: 'parser', b: 'ls_mb', tur: 'bak', et: 'xQueueOverwrite (HELLO)', d: 'M466,44 C520,-6 800,-8 866,24' },
+    { id: 'e12', a: 'ls_mb', b: 'tx', tur: 'bak', et: 'xQueueReceive 0 · HELLO_RSP\'de', d: 'M1004,34 C1060,40 1170,90 1172,160 C1173,190 1170,205 1160,212' },
+    { id: 'e13', a: 'parser', b: 'tx_ctrl_q', tur: 'uyan', et: 'NACK · KEY_SET ACK', d: 'M490,58 C560,22 800,16 846,40 C858,70 850,130 866,150' },
+    { id: 'e14', a: 'ctrl', b: 'tx_ctrl_q', tur: 'uyan', et: 'ctrl_emit · bütün kararlar' },
+    { id: 'e15', a: 'imu', b: 'tx_ctrl_q', tur: 'uyan', et: 'QUAKE çerçevesi', d: 'M330,350 C440,310 520,238 640,236 C780,234 905,240 925,182' },
+    { id: 'e16', a: 'supervisor', b: 'tx_ctrl_q', tur: 'uyan', et: 'STOP ALL (FAULT)', d: 'M500,580 C640,556 800,556 852,532 C866,420 852,260 866,170' },
+    { id: 'e17', a: 'tx_ctrl_q', b: 'tx', tur: 'uyan', et: 'BIT_TX_QUEUE · hepsi alınır' },
+    { id: 'e18', a: 'tx', b: 'hw_tx', tur: 'hw', et: 'uart_tx_start (DMA)', d: 'M1085,210 L1085,128' },
+    { id: 'e19', a: 'hw_tx', b: 'tx', tur: 'bil', et: 'BIT_TX_DONE · ≤ 5 ms', d: 'M1115,128 L1115,208' },
+    { id: 'e20', a: 'isr_tick', b: 'ctrl', tur: 'bil', et: 'BIT_TICK · 10 ms', d: 'M155,215 C380,250 600,232 690,176' },
+    { id: 'e21', a: 'isr_drdy', b: 'imu', tur: 'bil', et: 'IMU_BIT_DRDY · 10 örnekte bir' },
+    { id: 'e22', a: 'isr_spi', b: 'imu', tur: 'bil', et: 'IMU_BIT_SPI_DONE / SPI_ERR' },
+    { id: 'e23', a: 'imu', b: 'quake_q', tur: 'uyan', et: 'xQueueSend 0 · seviye olayı' },
+    { id: 'e24', a: 'quake_q', b: 'ctrl', tur: 'uyan', et: 'BIT_QUAKE · hepsi alınır' },
+    { id: 'e25', a: 'imu', b: 'seismic_mb', tur: 'bak', et: 'xQueueOverwrite · 50 ms' },
+    { id: 'e26', a: 'seismic_mb', b: 'ctrl', tur: 'bak', et: 'xQueuePeek · sahne' },
+    { id: 'e27', a: 'seismic_mb', b: 'tx', tur: 'bak', et: 'xQueuePeek · SEIS, HEALTH A', d: 'M664,412 C820,380 1010,330 1040,268' },
+    { id: 'e28', a: 'seismic_mb', b: 'display', tur: 'bak', et: 'xQueuePeek · deprem paneli', d: 'M664,428 C800,460 980,470 1024,500' },
+    { id: 'e29', a: 'ctrl', b: 'view_mb', tur: 'bak', et: 'xQueueOverwrite · 50 ms' },
+    { id: 'e30', a: 'view_mb', b: 'tx', tur: 'bak', et: 'xQueuePeek · 50 ms' },
+    { id: 'e31', a: 'tx', b: 'scene_mb', tur: 'bak', et: 'display_feed → xQueueOverwrite' },
+    { id: 'e32', a: 'scene_mb', b: 'display', tur: 'bak', et: 'xQueuePeek · 33 ms' },
+    { id: 'e33', a: 'display', b: 'hw_dma2d', tur: 'hw', et: 'DMA2D işlemi · LTDC adresi', d: 'M1085,531 L1085,568' },
+    { id: 'e34', a: 'hw_dma2d', b: 'display', tur: 'bil', et: 'BIT_DMA2D_DONE / ERR · ≤ 20 ms', d: 'M1115,568 L1115,531' },
+    { id: 'e35', a: 'parser', b: 'trace_mtx', tur: 'kilit', et: 'iz yazar (NACK, toparlanma)', d: 'M440,96 C470,300 640,470 696,494' },
+    { id: 'e36', a: 'ctrl', b: 'trace_mtx', tur: 'kilit', et: 'iz yazar (kararlar)' },
+    { id: 'e37', a: 'supervisor', b: 'trace_mtx', tur: 'kilit', et: 'iz yazar (toparlanma, FAULT)', d: 'M500,578 C600,560 660,520 696,508' },
+    { id: 'e38', a: 'trace_mtx', b: 'tx', tur: 'kilit', et: 'TRACE çerçevesi (tur başına ≤ 2)', d: 'M834,494 C880,470 860,420 1000,400 C1020,380 1035,330 1048,272' },
+    { id: 'e39', a: 'parser', b: 'lat_mtx', tur: 'kilit', et: 'rx → ayrıştırma örneği', d: 'M452,96 C520,330 820,470 866,492' },
+    { id: 'e40', a: 'ctrl', b: 'lat_mtx', tur: 'kilit', et: 'karar örneği (çerçeve → karar, STOP)', d: 'M800,190 C820,330 880,420 915,478' },
+    { id: 'e41', a: 'lat_mtx', b: 'tx', tur: 'kilit', et: 'LAT · HEALTH B', d: 'M1004,494 C1020,470 1005,420 1008,380 C1012,330 1040,300 1060,272' },
+    { id: 'e42', a: 'parser', b: 'health', tur: 'den', et: 'health_pulse', d: 'M430,96 C460,320 540,470 580,568' },
+    { id: 'e43', a: 'ctrl', b: 'health', tur: 'den', et: 'health_pulse', d: 'M760,190 C740,330 690,470 625,568' },
+    { id: 'e44', a: 'tx', b: 'health', tur: 'den', et: 'health_pulse', d: 'M1045,268 C1015,340 1015,548 975,570 C920,600 720,602 664,594' },
+    { id: 'e45', a: 'imu', b: 'health', tur: 'den', et: 'health_pulse' },
+    { id: 'e46', a: 'display', b: 'health', tur: 'den', et: 'health_pulse', d: 'M1026,520 C960,566 760,598 664,592' },
+    { id: 'e47', a: 'health', b: 'supervisor', tur: 'den', et: 'health_snapshot · 100 ms', d: 'M526,584 L500,584' },
+    { id: 'e48', a: 'supervisor', b: 'health', tur: 'den', et: 'health_request (toparlanma isteği)', d: 'M500,598 L526,598' },
+    { id: 'e49', a: 'supervisor', b: 'ctrl', tur: 'den', et: 'sup_fault · starve_safe (bayrak)', d: 'M490,564 C560,520 690,480 700,440 C712,330 742,262 752,192' },
+    { id: 'e50', a: 'supervisor', b: 'hw_iwdg', tur: 'hw', et: 'watchdog_feed' }
+  ];
+  return { N, E };
+})();
+
+/* Grafı svg'ye çizer. opt.panel: düğüm seçilince bilgi kutusu; opt.kartTaban: kart bağlantılarının önüne eklenecek dosya adı. */
+function grafCiz(svg, opt) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (tag, at, par) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in at) e.setAttribute(k, at[k]);
+    if (par) par.appendChild(e);
+    return e;
+  };
+  const byId = {};
+  GRAF.N.forEach(n => { byId[n.id] = n; n.w = n.w || (n.tur === 'task' ? 150 : 138); n.h = n.h || (n.tur === 'task' ? 50 : 42); });
+  const defs = mk('defs', {}, svg);
+  [['ar', 'ar'], ['arOn', 'ar on']].forEach(([id, cls]) => {
+    const m = mk('marker', { id: svg.id + id, viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' }, defs);
+    mk('path', { d: 'M0,0 L10,5 L0,10 z', class: cls }, m);
+  });
+  // kenar noktası: düğüm merkezinden hedefe doğru dikdörtgen sınırı
+  const edgePt = (n, tx, ty) => {
+    const dx = tx - n.x, dy = ty - n.y;
+    const sx = (n.w / 2) / Math.max(Math.abs(dx), 1e-6), sy = (n.h / 2) / Math.max(Math.abs(dy), 1e-6);
+    const s = Math.min(sx, sy);
+    return [n.x + dx * s, n.y + dy * s];
+  };
+  const gE = mk('g', { class: 'edges' }, svg);
+  const gN = mk('g', { class: 'nodes' }, svg);
+  const gL = mk('g', { class: 'elabels' }, svg);       // etiketler kutuların üstünde kalsın
+  const edges = {}, nodes = {};
+  GRAF.E.forEach(e => {
+    const a = byId[e.a], b = byId[e.b];
+    let d = e.d;
+    if (!d) {
+      const p = edgePt(a, b.x, b.y), q = edgePt(b, a.x, a.y);
+      const horiz = Math.abs(q[0] - p[0]) >= Math.abs(q[1] - p[1]);
+      const k = 0.45;
+      const c1 = horiz ? [p[0] + (q[0] - p[0]) * k, p[1]] : [p[0], p[1] + (q[1] - p[1]) * k];
+      const c2 = horiz ? [q[0] - (q[0] - p[0]) * k, q[1]] : [q[0], q[1] - (q[1] - p[1]) * k];
+      d = `M${p[0].toFixed(1)},${p[1].toFixed(1)} C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${q[0].toFixed(1)},${q[1].toFixed(1)}`;
+    }
+    const path = mk('path', { d, class: 'edge ' + e.tur, 'marker-end': `url(#${svg.id}ar)` }, gE);
+    mk('title', {}, path).textContent = `${a.ad} → ${b.ad}: ${e.et}`;
+    const lab = mk('g', { class: 'elabel' }, gL);
+    edges[e.id] = { e, path, lab };
+  });
+  GRAF.N.forEach(n => {
+    const g = mk('g', { class: 'node ' + n.tur, transform: `translate(${n.x - n.w / 2},${n.y - n.h / 2})`, tabindex: '0', role: 'button', 'aria-label': `${n.ad}: ${n.oz}` }, gN);
+    mk('rect', { width: n.w, height: n.h, rx: n.tur === 'task' ? 9 : 6 }, g);
+    mk('text', { x: n.w / 2, y: n.h / 2 - 3, 'text-anchor': 'middle' }, g).textContent = n.ad;
+    mk('text', { x: n.w / 2, y: n.h / 2 + 12, 'text-anchor': 'middle', class: 's' }, g).textContent = n.alt;
+    nodes[n.id] = g;
+    g.addEventListener('click', () => api.sec(n.id));
+    g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); api.sec(n.id); } });
+  });
+  // etiketler yol çizildikten sonra konumlanır (getPointAtLength)
+  const placeLabel = id => {
+    const { e, path, lab } = edges[id];
+    if (lab.childNodes.length) return;
+    const L = path.getTotalLength(), p = path.getPointAtLength(L / 2);
+    const t = mk('text', { x: p.x, y: p.y + 4, 'text-anchor': 'middle' }, lab);
+    t.textContent = e.et;
+    const bb = t.getBBox();
+    lab.insertBefore(mk('rect', { x: bb.x - 4, y: bb.y - 2, width: bb.width + 8, height: bb.height + 4, rx: 4 }), t);
+  };
+  const api = {
+    yak(nIds, eIds) {
+      const nOn = new Set(nIds || []), eOn = new Set(eIds || []);
+      const any = nOn.size + eOn.size > 0;
+      for (const id in nodes) {
+        nodes[id].classList.toggle('on', nOn.has(id));
+        nodes[id].classList.toggle('dim', any && !nOn.has(id));
+      }
+      for (const id in edges) {
+        const on = eOn.has(id);
+        edges[id].path.classList.toggle('on', on);
+        edges[id].path.classList.toggle('dim', any && !on);
+        edges[id].path.setAttribute('marker-end', `url(#${svg.id}${on ? 'arOn' : 'ar'})`);
+        if (on) placeLabel(id);
+        edges[id].lab.classList.toggle('show', on);
+      }
+    },
+    sec(id) {
+      const n = byId[id];
+      const ins = GRAF.E.filter(e => e.b === id), outs = GRAF.E.filter(e => e.a === id);
+      const nb = new Set([id]);
+      ins.forEach(e => nb.add(e.a));
+      outs.forEach(e => nb.add(e.b));
+      api.yak([...nb], ins.concat(outs).map(e => e.id));
+      if (!opt.panel) return;
+      const li = (arr, side) => arr.length ? arr.map(e => `<li><b>${byId[e[side]].ad}</b>: ${e.et}</li>`).join('') : '<li>yok</li>';
+      const href = (opt.kartTaban || '') + '#' + n.kart;
+      opt.panel.innerHTML = `<h4>${n.ad} <span class="note">${n.alt}</span></h4><p>${n.oz}</p>` +
+        `<div class="io"><div><b>Gelen</b><ul>${li(ins, 'a')}</ul></div><div><b>Giden</b><ul>${li(outs, 'b')}</ul></div></div>` +
+        `<p class="more"><a href="${href}">Ayrıntısı ↓</a> · <button type="button" class="temizle">Seçimi kaldır</button></p>`;
+      opt.panel.querySelector('.temizle').addEventListener('click', () => { api.yak(); opt.panel.innerHTML = opt.bos || ''; });
+    }
+  };
+  return api;
+}
+
+/* Adım oynatıcı: kok içinde seçim düğmeleri, ilerleme, metin ve önceki / oynat / sonraki. liste: yazdırılabilir sıralı listelerin
+   yazılacağı öğe (isteğe bağlı). Her öğe { id, ad, ozet, adimlar: [{ n: [...], e: [...], t: 'html' }] }. */
+function oynatici(kok, graf, ogeler, liste) {
+  const $ = s => kok.querySelector(s);
+  let cur = null, i = 0, timer = null;
+  const secim = $('.secim'), ilerleme = $('.progress'), metin = $('.steptext'), sayac = $('.count');
+  ogeler.forEach(o => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = o.ad;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => ac(o.id));
+    secim.appendChild(b);
+  });
+  const durdur = () => { if (timer) { clearInterval(timer); timer = null; $('.oynat').textContent = 'Oynat'; } };
+  const goster = () => {
+    const a = cur.adimlar[i];
+    graf.yak(a.n, a.e);
+    metin.innerHTML = `<b>${i + 1} / ${cur.adimlar.length}</b> · ${a.t}`;
+    ilerleme.innerHTML = cur.adimlar.map((_, k) => `<span class="${k <= i ? 'on' : ''}"></span>`).join('');
+    sayac.textContent = cur.ozet || '';
+    $('.onceki').disabled = i === 0;
+    $('.sonraki').disabled = i === cur.adimlar.length - 1;
+  };
+  const ac = id => {
+    durdur();
+    cur = ogeler.find(o => o.id === id);
+    i = 0;
+    [...secim.children].forEach((b, k) => b.setAttribute('aria-pressed', String(ogeler[k].id === id)));
+    goster();
+  };
+  $('.onceki').addEventListener('click', () => { durdur(); if (cur && i > 0) { i--; goster(); } });
+  $('.sonraki').addEventListener('click', () => { durdur(); if (cur && i < cur.adimlar.length - 1) { i++; goster(); } });
+  $('.oynat').addEventListener('click', () => {
+    if (!cur) return;
+    if (timer) { durdur(); return; }
+    $('.oynat').textContent = 'Duraklat';
+    timer = setInterval(() => { if (i < cur.adimlar.length - 1) { i++; goster(); } else { durdur(); } }, 2600);
+  });
+  if (liste) {
+    liste.innerHTML = ogeler.map(o => `<h4 id="z-${o.id}">${o.ad}</h4>` + (o.ozet ? `<p class="note">${o.ozet}</p>` : '') +
+      `<ol>${o.adimlar.map(a => `<li>${a.t}</li>`).join('')}</ol>`).join('');
+  }
+  return { ac };
+}
+
+/* Zincirler: her adımda yanan düğümler (n) ve bağlantılar (e). Metinler koddan; satır atıfları üstteki kartlarda. */
+const ZINCIR = [
+  { id: 'stop', ad: 'Komut: STOP_REQ → STOP', ozet: 'En kritik zincir: PC\'nin durdurma isteğinden kartın STOP çerçevesine.', adimlar: [
+    { n: ['isr_rx', 'rx_stream', 'rx_ts_q'], e: ['e1', 'e2'], t: 'STOP_REQ çerçevesinin baytları USART1 DMA tamponuna yazılır. Hat boşalınca IDLE kesmesi gelir: <code>uart_rx_drain</code> yeni baytları <code>rx_stream</code>\'e, boşaltmanın bayt sırasını ve µs anını <code>rx_ts_q</code>\'ya koyar. <code>portYIELD_FROM_ISR</code> çıkışta parser\'a (P4) geçer.' },
+    { n: ['rx_stream', 'rx_ts_q', 'parser'], e: ['e3', 'e4'], t: 'parser baytları akıştan, damgaları kuyruktan alır. <code>frame_push</code> çerçeveyi sınırlar ve CRC16\'yı doğrular; şifre ucu çerçeveyi açar; <code>protocol_route</code> tür, uzunluk ve oturumu denetleyip <code>PR_CMD</code> der.' },
+    { n: ['parser', 'cmd_q', 'ctrl'], e: ['e5', 'e8'], t: 'parser komutu (<code>Cmd</code>, geliş anıyla) <code>cmd_q</code>\'ya 0 beklemeyle kopyalar, sonra ctrl\'ye <code>BIT_INPUT</code> verir. ctrl (P3) hazırdır ama parser (P4) akış boşalıp bloklanınca çalışır.' },
+    { n: ['ctrl', 'tx_ctrl_q', 'lat_mtx'], e: ['e14', 'e40'], t: 'ctrl <code>cmd_q</code>\'yu boşaltır; <code>ctrl_on_cmd</code> tekrar algılamadan geçirir, STOP kararını verir. <code>ctrl_emit</code> STOP ve ACK\'i <code>tx_ctrl_q</code>\'ya koyar ve <code>BIT_TX_QUEUE</code> verir; ilk mesajda STOP yolu gecikmesi <code>lat_mtx</code> altında kaydedilir.' },
+    { n: ['tx_ctrl_q', 'tx', 'hw_tx'], e: ['e17', 'e18'], t: 'ctrl bloklanınca tx (P2) uyanır, <code>drain_ctrl</code> kuyruğun tamamını alır. <code>tx_frame</code> çerçeveyi şifreler, önbelleği temizleyip USART1 TX DMA\'sını başlatır ve bloklanır.' },
+    { n: ['hw_tx', 'tx'], e: ['e19'], t: 'DMA bitince TxCplt kesmesi tx\'e <code>BIT_TX_DONE</code> verir (en çok 5 ms beklenir). tx <code>tx_last_done_ms</code>\'yi yazar: ctrl\'nin bağlantı politikası "tx çalışıyor" bilgisini buradan alır.' }
+  ] },
+  { id: 'grant', ad: 'SENSOR → GRANT', ozet: 'Robotun konum bildirimi ile kartın şerit izni arasındaki yol; izin 10 ms tikte verilir.', adimlar: [
+    { n: ['isr_rx', 'rx_stream', 'parser'], e: ['e1', 'e3'], t: 'PC robotun SENSOR çerçevesini gönderir; kesme baytları akışa koyar, parser çerçeveyi doğrular (<code>PR_SENSOR</code>).' },
+    { n: ['parser', 'sensor_q', 'ctrl'], e: ['e6', 'e9'], t: 'parser <code>SensorMsg</code>\'ı <code>sensor_q</code>\'ya koyar (doluysa robotun yuvasına) ve <code>BIT_INPUT</code> verir. ctrl komutlardan ve deprem olaylarından sonra en çok 32 SENSOR alır; <code>ctrl_on_sensor</code> robotun inancını, konumunu ve son alım anını günceller.' },
+    { n: ['isr_tick', 'ctrl'], e: ['e20'], t: 'SysTick kancası 10 tikte bir <code>BIT_TICK</code> verir. ctrl <code>ctrl_tick</code>\'te READY ise <code>grant_pass</code> ile sıradaki şeridi isteyen robota izin hesaplar.' },
+    { n: ['ctrl', 'tx_ctrl_q'], e: ['e14'], t: 'GRANT <code>tx_ctrl_q</code>\'ya konur. Rezervasyon ancak mesaj kuyruğa girerse yazılır; kuyruk doluysa izin verilmemiş sayılır ve sonraki tikte yeniden denenir.' },
+    { n: ['tx_ctrl_q', 'tx', 'hw_tx'], e: ['e17', 'e18', 'e19'], t: 'tx GRANT\'i hemen gönderir. PC robotu yürütür; robotun sonraki SENSOR\'ü izin kuşağını (<code>grant_gen_seen</code>) taşır, gelmezse ctrl 200 ms\'de bir yeniden gönderir.' }
+  ] },
+  { id: 'deprem', ad: 'Deprem (kartın IMU\'su)', ozet: 'IMU örneğinden ctrl\'nin kararına, PC\'ye ve ekrana.', adimlar: [
+    { n: ['isr_drdy', 'imu'], e: ['e21'], t: 'IMU 1 kHz örnekler; EXTI6 kesmesi sayar ve 10 örnekte bir imu\'ya <code>IMU_BIT_DRDY</code> verir. imu (P5) DRDY\'yi en çok 20 ms bekliyordu.' },
+    { n: ['isr_spi', 'imu'], e: ['e22'], t: 'imu FIFO\'daki bloğu SPI2 DMA ile okur; bitişi SPI2 DMA kesmesinin <code>IMU_BIT_SPI_DONE</code>\'u ile öğrenir.' },
+    { n: ['imu', 'quake_q', 'ctrl'], e: ['e23', 'e24'], t: 'Yönelim süzgeci ve sismik dedektör seviye değişikliği bulursa olay <code>quake_q</code>\'ya konur ve ctrl\'ye <code>BIT_QUAKE</code> verilir. ctrl <code>ctrl_on_quake</code> ile hız sınırı, dar geçit kapatma ve durdurma kararlarını verir.' },
+    { n: ['imu', 'tx_ctrl_q', 'ctrl'], e: ['e15', 'e14'], t: 'Aynı olay QUAKE çerçevesi olarak <code>tx_ctrl_q</code>\'ya gider (PC\'ye bilgi). ctrl\'nin SPEED / STOP / ROUTE kararları da aynı kuyruğa girer.' },
+    { n: ['tx_ctrl_q', 'tx', 'hw_tx'], e: ['e17', 'e18'], t: 'tx kontrol mesajlarını telemetriden önce gönderir.' },
+    { n: ['imu', 'seismic_mb', 'ctrl', 'tx', 'display'], e: ['e25', 'e26', 'e27', 'e28'], t: '50 ms\'de bir sismik özet <code>seismic_mb</code>\'ye yazılır. tx SEIS çerçevesini, display deprem panelini, ctrl sahnedeki deprem alanını bu son özetten üretir; hiçbiri imu\'yu bekletmez.' }
+  ] },
+  { id: 'ekran', ad: 'Sahne: ctrl → PC ve LCD', ozet: 'Dünyanın görüntüsü iki posta kutusu üzerinden ekrana gider.', adimlar: [
+    { n: ['ctrl', 'view_mb'], e: ['e29'], t: 'ctrl 50 ms\'de bir <code>publish_view</code> ile SCENE_R, SCENE_S ve panel yüklerini ve sayaçlarını <code>view_mb</code>\'ye üzerine yazar.' },
+    { n: ['view_mb', 'tx', 'hw_tx'], e: ['e30', 'e18'], t: 'tx telemetri turunda <code>view_mb</code>\'ye bakar, SCENE_R ve SCENE_S\'i PC\'ye gönderir (her çerçeveden önce kontrol kuyruğunu boşaltarak).' },
+    { n: ['tx', 'scene_mb'], e: ['e31'], t: 'Sahne sırası değiştiyse tx <code>display_feed</code> ile üç parçayı çözer; üçü aynı sırayı taşıyınca sahne <code>scene_mb</code>\'ye üzerine yazılır.' },
+    { n: ['scene_mb', 'seismic_mb', 'display'], e: ['e32', 'e28'], t: 'display 33 ms\'de bir <code>scene_mb</code>\'ye ve deprem paneli için <code>seismic_mb</code>\'ye bakar, işlem listesini kurar.' },
+    { n: ['display', 'hw_dma2d'], e: ['e33', 'e34'], t: 'Büyük işlemler DMA2D\'ye verilir; bitiş DMA2D kesmesinin <code>BIT_DMA2D_DONE</code>\'u ile gelir. Kare bitince LTDC katman adresi dikey boşlukta değişir.' }
+  ] },
+  { id: 'hello', ad: 'Oturum açılışı: HELLO', ozet: 'Yeni oturum anahtarı ve HELLO_RSP emri ayrı yollardan gelip tx\'te birleşir.', adimlar: [
+    { n: ['isr_rx', 'rx_stream', 'parser'], e: ['e1', 'e3'], t: 'PC HELLO gönderir; parser çerçeveyi uzun dönem anahtarla doğrular (<code>LS_RX_HELLO</code>).' },
+    { n: ['parser', 'ls_mb'], e: ['e11'], t: 'parser yeni oturum anahtarını kurar ve el sıkışma kaydını <code>ls_mb</code>\'ye üzerine yazar.' },
+    { n: ['parser', 'cmd_q', 'ctrl'], e: ['e5', 'e8'], t: 'Aynı HELLO <code>PR_HELLO</code> olarak <code>cmd_q</code>\'ya konur; ctrl <code>ctrl_on_hello</code> ile HELLO_RSP üretir (açılıştaysa ardından senkron isteği).' },
+    { n: ['ctrl', 'tx_ctrl_q', 'tx'], e: ['e14', 'e17'], t: 'HELLO_RSP <code>tx_ctrl_q</code>\'dan tx\'e gelir.' },
+    { n: ['ls_mb', 'tx', 'hw_tx'], e: ['e12', 'e18'], t: 'tx HELLO_RSP\'yi gönderirken <code>ls_mb</code>\'yi alır ve gönderen uç yeni anahtara geçer; bundan sonraki bütün çerçeveler yeni anahtarla gider.' }
+  ] },
+  { id: 'saglik', ad: 'Sağlık, toparlanma, FAULT', ozet: 'Denetim yolu RTOS nesnesi kullanmaz; yalnız STOP ALL kuyruktan geçer.', adimlar: [
+    { n: ['parser', 'ctrl', 'tx', 'imu', 'display', 'health'], e: ['e42', 'e43', 'e44', 'e45', 'e46'], t: 'Her izlenen task döngüsünde <code>health_pulse</code> yazar: heartbeat (döngü dönüyor) ve iş çıktıysa ilerleme anı. Kayıt kısa kritik bölgede bütün olarak güncellenir.' },
+    { n: ['health', 'supervisor'], e: ['e47'], t: 'supervisor 100 ms\'de bir kayıtları kopyalar ve her task için yaşları sınırlarla karşılaştırır (600 ms; tx ilerlemesi 5 s).' },
+    { n: ['supervisor', 'hw_iwdg'], e: ['e50'], t: 'Hepsi sağlıklıysa IWDG beslenir.' },
+    { n: ['supervisor', 'health', 'ctrl'], e: ['e48', 'e43'], t: 'Bir task sınırı aşarsa supervisor onun toparlanma isteğini artırır; task döngü başında görür, kendi toparlanmasını yapar (ctrl: kuyrukları sıfırlar, SAFE, yeniden senkron) ve onaylar. Toparlanma penceresinde besleme yapılmaz.' },
+    { n: ['supervisor', 'tx_ctrl_q', 'ctrl', 'tx'], e: ['e16', 'e49', 'e17'], t: 'Kritik task toparlanamazsa FAULT: STOP ALL doğrudan <code>tx_ctrl_q</code>\'ya (ctrl\'den geçmez), <code>sup_fault</code> ctrl\'ye; besleme durur ve IWDG kartı en geç 1362 ms\'de resetler.' }
+  ] },
+  { id: 'iz', ad: 'İz ve gecikme ölçümü', ozet: 'Yalnız teşhis; kararlara girmez.', adimlar: [
+    { n: ['parser', 'ctrl', 'supervisor', 'trace_mtx'], e: ['e35', 'e36', 'e37'], t: 'ctrl, parser ve supervisor iz kaydı yazarken <code>trace_mtx</code>\'i en çok 2 ms bekler; alamazsa kayıt düşer ve sayılır.' },
+    { n: ['parser', 'ctrl', 'lat_mtx'], e: ['e39', 'e40'], t: 'parser rx → ayrıştırma, ctrl çerçeve → karar ve STOP yolu gecikmelerini <code>lat_mtx</code> altında halkalara yazar.' },
+    { n: ['trace_mtx', 'lat_mtx', 'tx', 'hw_tx'], e: ['e38', 'e41', 'e18'], t: 'tx telemetri turunda en çok 2 TRACE ve 1 LAT çerçevesi gönderir; HEALTH B en büyük gecikmeleri ve kayıpları taşır.' }
+  ] }
+];
+const grafA = grafCiz(document.getElementById('gA'), { panel: document.getElementById('panelA'), bos: '<p class="note">Seçili kutu yok.</p>' });
+oynatici(document.getElementById('graf'), grafA, ZINCIR, document.getElementById('zincirler'));
+</script>
+</body>
+</html>

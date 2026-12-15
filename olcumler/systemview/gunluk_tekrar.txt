@@ -1,0 +1,5 @@
+﻿Kart sayaçları: okunmuyor (--kart-sayac verilmedi)
+Menü doğrulandı: 18 senaryo
+PASS SVS-04 deprem70: O1 SystemView: 1 dosya, ISR 0, bilinmeyen 0, OVERFLOW 45 paket; O2 sayfa hatası 0; O3 PC ihlal 0→0, PC değişmez 0→0; kart ihlal 0→0, değişmez 0→0; O4 sonda oturum 0x8309, mod 3 (READY 3); reset yok (oturumlar ['0x8309']); deprem başladı True, sonda sürüyor False; düşen 7, kaldırılan 9
+FAIL SVS-18 kilitdeprem: O1 SystemView: 1 dosya, ISR 0, bilinmeyen 0, OVERFLOW 34 paket; O2 sayfa hatası 0; O3 PC ihlal 0→0, PC değişmez 0→0; kart ihlal 0→0, değişmez 0→0; O4 sonda oturum 0x1666, mod 3 (READY 3); reset yok (oturumlar ['0x1666']); deprem başladı True, sonda sürüyor False; düşen kutu 6; YR'nin kaldırdığı 5; yerde kalan engel 2; platformda robot yok (çekilen 0, bırakılan 0); deprem başladığında kartın kilitlenme sayacı 1 (başta 0, sonda 1)
+OZET: 1 / 2 GECTI; klasör C:\Users\Asus\Documents\GitHub\RTOS_Final_Project\results/sysview_savunma_1512_tekrar

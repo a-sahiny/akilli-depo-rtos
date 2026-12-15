@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · Mimari: görevler, nesneler ve veri yolları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Stil: kullanıcının HTML belge kuralı (bant ritmi, bölüm vurgu renkleri); 17 F1 sayfasıyla aynı token'lar. */
+:root{
+  --ink:#0B0F1A; --ink-2:#131B2C; --ink-line:#26324A;
+  --paper:#FAFAF7; --paper-2:#F0F1EA; --paper-line:#DFE2D8;
+  --text:#14171F; --muted:#565E6E; --text-d:#EEF2F8; --muted-d:#A6B1C4;
+  --lime:#9DBF7E; --cyan:#6FB8CC; --magenta:#D88AAE; --amber:#E2B65C; --violet:#A398DC; --mint:#74C2A4; --red:#E07A80;
+  --lime-band:#E2EBD3;
+  --lime-ink:#456428; --cyan-ink:#2C6878; --magenta-ink:#93406A; --amber-ink:#7A561C; --violet-ink:#5246A6; --mint-ink:#2F6B55;
+  --code-bg:#070A12; --code-text:#E6EDF3;
+  --sans:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",Consolas,"Cascadia Mono",monospace;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;font:16px/1.65 var(--sans);background:var(--paper);color:var(--text)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+@media (min-width:760px){.wrap{padding:0 32px}}
+.band{--bg:var(--paper);--fg:var(--text);--mu:var(--muted);--card:#fff;--card-line:var(--paper-line);--chip:var(--paper-2);
+  background:var(--bg);color:var(--fg);padding:56px 0;position:relative}
+.band.dark{--bg:var(--ink);--fg:var(--text-d);--mu:var(--muted-d);--card:var(--ink-2);--card-line:var(--ink-line);--chip:rgba(255,255,255,.08)}
+.band.dark::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--acc,var(--lime))}
+.band.tint{--bg:#F6F2FF;--card:#fff;--card-line:#E3DBFA;--chip:#ECE6FD}
+.band.neon{--bg:var(--lime-band);--fg:#0B0F1A;--mu:#36421C;--card:rgba(255,255,255,.55);--card-line:rgba(11,15,26,.18);--chip:rgba(11,15,26,.08)}
+.band.amber{--bg:#EDD7A4;--fg:#0B0F1A;--mu:#4A3500;--card:rgba(255,255,255,.6);--card-line:rgba(11,15,26,.2);--chip:rgba(11,15,26,.08)}
+.band a{color:var(--acc-ink,var(--lime-ink))}
+.band.dark a{color:var(--acc,var(--lime))}
+.band.neon a,.band.amber a{color:#0B0F1A;text-decoration-thickness:2px}
+.mu{color:var(--mu)}
+h1,h2,h3{line-height:1.2;margin:0;letter-spacing:-.01em;overflow-wrap:anywhere}
+h1{font-size:clamp(30px,6vw,54px);font-weight:700}
+h2{font-size:clamp(24px,3.6vw,34px);font-weight:700}
+h3{font-size:18px;font-weight:600}
+.eyebrow{font:600 12px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc-ink,var(--lime-ink));margin-bottom:12px}
+.dark .eyebrow{color:var(--acc,var(--lime))}
+.neon .eyebrow,.amber .eyebrow{color:#0B0F1A}
+p{margin:10px 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--chip);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+pre{background:var(--code-bg);color:var(--code-text);border-left:3px solid var(--acc,var(--lime));border-radius:8px;padding:12px 14px;margin:10px 0;overflow-x:auto;font:13.5px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+pre code{background:none;padding:0;font-size:inherit}
+pre .c{color:#8B97AB}
+.hero{--acc:var(--lime);padding:72px 0 56px;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -10% -40% auto;width:620px;height:620px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(216,138,174,.14),rgba(111,184,204,.10) 55%,transparent);pointer-events:none}
+.hero .lead{font-size:18px;max-width:760px;color:var(--muted-d)}
+.hero h1 span{background:linear-gradient(90deg,var(--lime),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpis{display:grid;gap:12px;margin-top:28px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{border:1px solid var(--ink-line);border-radius:var(--r);padding:16px 18px;background:rgba(255,255,255,.03);position:relative;z-index:1;min-width:0}
+.kpi b{display:block;font:800 24px/1.2 var(--mono);color:#fff}
+.kpi b em{font-style:normal;color:var(--lime)}
+.kpi b em.no{color:var(--amber)}
+.kpi b em.cy{color:var(--cyan)}
+.kpi span{color:var(--muted-d);font-size:14px}
+.b{display:inline-block;font:700 11.5px/1.5 var(--mono);letter-spacing:.04em;padding:1px 8px;border-radius:999px;color:#0B0F1A;white-space:nowrap;vertical-align:1px}
+.b-ok{background:var(--lime)} .b-no{background:var(--amber)} .b-dev{background:var(--cyan)} .b-gn{background:#D5D9E0} .b-red{background:#EBA3A8}
+.band.neon .b-ok{background:#0B0F1A;color:var(--lime)}
+.band.amber .b-no{background:#0B0F1A;color:var(--amber)}
+.topnav{position:sticky;top:0;z-index:20;background:rgba(11,15,26,.94);backdrop-filter:saturate(1.4) blur(8px);-webkit-backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--ink-line)}
+.topnav .wrap{display:flex;align-items:center;gap:10px;min-height:56px;overflow-x:auto;scrollbar-width:none}
+.topnav .wrap::-webkit-scrollbar{display:none}
+.pill{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--ink-line);color:var(--text-d);text-decoration:none;font:600 13px/1 var(--mono);transition:border-color .2s,background-color .2s}
+.pill:hover,.pill:focus-visible{border-color:var(--c);background:rgba(255,255,255,.05)}
+.pill i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.pill small{color:var(--muted-d);font-weight:400}
+.grid{display:grid;gap:16px;margin-top:24px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.grid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid>*{min-width:0}
+.card{background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);padding:20px 22px;min-width:0}
+.card.stripe{border-left:5px solid var(--sc,var(--lime))}
+.src{font-size:13.5px;color:var(--mu);margin-top:12px;line-height:1.7}
+.phase-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;align-items:end}
+.num{font:800 clamp(56px,10vw,108px)/.8 var(--mono);color:transparent;-webkit-text-stroke:2px var(--acc-ink,var(--lime-ink));letter-spacing:-.04em}
+.dark .num{-webkit-text-stroke-color:var(--acc);text-shadow:0 0 28px color-mix(in srgb,var(--acc) 35%,transparent)}
+.neon .num,.amber .num{-webkit-text-stroke-color:#0B0F1A}
+.goal{grid-column:1/-1;margin-top:14px;padding:12px 16px;border-radius:10px;background:var(--chip);font-size:15px}
+.goal strong{color:var(--acc-ink)}
+.dark .goal strong{color:var(--acc)}
+.neon .goal strong,.amber .goal strong{color:#0B0F1A}
+.why{border-left:4px solid var(--acc,var(--lime));background:var(--chip);border-radius:0 10px 10px 0;padding:10px 14px;margin:10px 0}
+.why b:first-child{color:var(--acc-ink,var(--lime-ink))}
+.dark .why b:first-child{color:var(--acc)}
+.lbl{font:700 11.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin-top:16px}
+.note{border-radius:10px;padding:12px 16px;margin:12px 0;border:1px solid}
+.note.warn{background:#FFF6D9;border-color:#F3D27A;color:#3E2C00}
+.note.danger{background:#FFE5E8;border-color:#FFB3BC;color:#5A0A14}
+.dark .note.warn{background:rgba(226,182,92,.1);border-color:rgba(226,182,92,.45);color:#EBD9AE}
+.dark .note.danger{background:rgba(224,122,128,.1);border-color:rgba(224,122,128,.5);color:#FFD3D8}
+.tbl{overflow-x:auto;margin-top:16px;border-radius:var(--r);border:1px solid var(--card-line);background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:640px}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--card-line)}
+tr:last-child td{border-bottom:0}
+th{font:700 11.5px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+td code{white-space:normal}
+td.id{font:700 13px/1.4 var(--mono);white-space:nowrap}
+.steps{display:grid;gap:14px;margin-top:22px;grid-template-columns:minmax(0,1fr)}
+.step{background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);padding:18px 20px;min-width:0}
+.step h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.step h3 span{font:700 13px/1.4 var(--mono);color:var(--acc-ink,var(--lime-ink))}
+.dark .step h3 span{color:var(--acc)}
+dl.bnc{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 16px;margin:12px 0 0}
+@media (min-width:640px){dl.bnc{grid-template-columns:110px minmax(0,1fr)}}
+dl.bnc dt{font:700 12px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mu);padding-top:2px}
+dl.bnc dd{margin:0 0 8px}
+.regs{display:grid;gap:10px;margin-top:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.regs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.reg{border:1px solid var(--card-line);border-radius:12px;padding:12px 14px;background:var(--card);min-width:0}
+.reg b{display:block;font:800 18px/1.3 var(--mono);overflow-wrap:anywhere}
+.reg span{font-size:14px;color:var(--mu)}
+footer.band{padding:40px 0;font-size:14px}
+.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease-out,transform .5s ease-out}
+.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}}
+@media print{
+  .topnav,.hero::after{display:none}
+  .band,.band.dark,.band.neon,.band.amber,.band.tint{background:#fff!important;color:#000!important;padding:20px 0;--fg:#000;--mu:#333;--card:#fff;--card-line:#bbb;--chip:#eee}
+  .band.dark::before{display:none}
+  .num{-webkit-text-stroke-color:#000!important;text-shadow:none!important}
+  .js .reveal{opacity:1;transform:none}
+  .kpi b{color:#000}
+  pre{border:1px solid #999;background:#f4f4f4;color:#000}
+  .step,.card,.reg{break-inside:avoid}
+}
+/* 19_Algoritmalar: oynatıcı bileşenleri (laboratuvar, kod görünümü, değişkenler, olay günlüğü). Bant stili 18 sayfasından. */
+.lab{display:grid;gap:16px;margin-top:24px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1000px){.lab.split{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.lab>*{min-width:0}
+.panel{background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);padding:14px 16px;min-width:0}
+.panel h3{font-size:15px;margin-bottom:8px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.ctl .sep{flex:1 1 auto}
+.btn{min-height:44px;min-width:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--card-line);background:var(--chip);color:var(--fg);
+  font:600 14px/1.2 var(--sans);cursor:pointer;transition:background-color .15s,border-color .15s}
+.btn:hover,.btn:focus-visible{border-color:var(--acc,var(--lime))}
+.btn:focus-visible,.chip:focus-visible,.tab:focus-visible{outline:2px solid var(--acc,var(--lime));outline-offset:2px}
+.btn.pri{background:var(--acc,var(--lime));border-color:var(--acc,var(--lime));color:#0B0F1A}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--card-line);background:transparent;color:var(--fg);
+  font:600 13.5px/1.2 var(--sans);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--acc,var(--lime));border-color:var(--acc,var(--lime));color:#0B0F1A}
+.scnote{margin-top:10px;font-size:14.5px;color:var(--mu)}
+select.sel{min-height:44px;border-radius:10px;border:1px solid var(--card-line);background:var(--chip);color:var(--fg);font:600 14px var(--sans);padding:0 10px}
+canvas.plot{display:block;width:100%;height:auto;border-radius:10px;background:#070A12;touch-action:pan-y}
+.readout{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+@media (min-width:640px){.readout{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ro{border:1px solid var(--card-line);border-radius:10px;padding:8px 10px;min-width:0;background:var(--chip)}
+.ro b{display:block;font:800 20px/1.25 var(--mono);overflow-wrap:anywhere}
+.ro span{font-size:12.5px;color:var(--mu)}
+.lv0{color:#9FB0C8}.lv1{color:var(--amber)}.lv2{color:#E58A90}
+.codev{display:flex;flex-direction:column;min-width:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tab{min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--card-line);background:transparent;color:var(--fg);font:600 12.5px var(--mono);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--acc,var(--lime));color:#0B0F1A;border-color:var(--acc,var(--lime))}
+.codepre{position:relative;margin:0;max-height:420px;overflow:auto;white-space:pre;overflow-wrap:normal;font:12.5px/1.55 var(--mono);padding:8px 0;border-left-width:4px;scroll-behavior:auto}
+.codepre .ln{display:block;padding:0 12px 0 0;border-left:3px solid transparent;transition:background-color .25s}
+.codepre .ln i{display:inline-block;width:3.2em;padding-right:10px;text-align:right;color:#56627A;font-style:normal;user-select:none}
+.codepre .ln.seen{background:rgba(157,191,126,.10)}
+.codepre .ln.hit{background:rgba(226,182,92,.28);border-left-color:var(--amber)}
+.codepre .c{color:#8B97AB}
+.codefile{font:12px var(--mono);color:var(--mu);margin-top:6px;overflow-wrap:anywhere}
+.vars{font:12.5px/1.5 var(--mono);margin-top:10px;border-collapse:collapse;width:100%;min-width:0}
+.vars td{padding:3px 8px;border-bottom:1px solid var(--card-line);vertical-align:top;overflow-wrap:anywhere}
+.vars td:first-child{color:var(--mu);white-space:nowrap;width:1%}
+.stepinfo{font:13px/1.5 var(--mono);margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--chip);overflow-wrap:anywhere}
+.evlog{list-style:none;margin:10px 0 0;padding:0;max-height:180px;overflow:auto;font:12.5px/1.6 var(--mono)}
+.evlog li{padding:2px 0;border-bottom:1px dashed var(--card-line)}
+.evlog li b{display:inline-block;min-width:92px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mu);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.pipe{display:grid;gap:10px;margin-top:22px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.pipe{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.stage{background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);padding:14px 16px;min-width:0;position:relative}
+.stage b{display:block;font:700 13px/1.4 var(--mono);color:var(--acc-ink,var(--lime-ink))}
+.dark .stage b{color:var(--acc)}
+.stage.on{outline:2px solid var(--acc,var(--lime))}
+.box-what{border:1px solid var(--card-line);border-left:4px solid var(--acc,var(--lime));background:var(--chip);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.box-what b:first-child{display:block;font:700 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--acc-ink,var(--lime-ink))}
+.dark .box-what b:first-child{color:var(--acc)}
+.where{display:inline-block;font:700 11.5px/1.5 var(--mono);padding:2px 10px;border-radius:999px;background:var(--acc,var(--lime));color:#0B0F1A;margin-top:6px}
+.lcd{font:13px/1.4 var(--mono);background:#0A1020;color:#DDE6F5;border-radius:8px;padding:10px 12px;border:1px solid #2A3550;min-width:0;overflow-wrap:anywhere}
+.lcd .bar{height:10px;border-radius:3px;background:#1C2740;margin:6px 0;overflow:hidden}
+.lcd .bar i{display:block;height:100%;background:var(--mint);width:0;transition:width .2s}
+.wbar{display:grid;grid-template-columns:92px minmax(0,1fr) 84px;gap:8px;align-items:center;font:12.5px var(--mono);margin:4px 0}
+.wbar .tr{height:12px;border-radius:3px;background:var(--chip);position:relative;overflow:hidden;border:1px solid var(--card-line)}
+.wbar .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--mint)}
+.wbar .tr i.bad{background:#E58A90}
+.wbar .tr u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--fg);left:66.6%}
+.mat{font:13px/1.5 var(--mono);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:340px}
+.mat span{background:var(--chip);border-radius:6px;padding:2px 6px;text-align:right}
+.dflow{display:block;width:100%;height:auto}
+.dflow .node rect{fill:#131B2C;stroke:#2A3550;stroke-width:1.5}
+.dflow .node.task rect{stroke:var(--cyan)}
+.dflow .node.obj rect{stroke:var(--amber);stroke-dasharray:0}
+.dflow .node.hw rect{stroke:#56627A}
+.dflow .node.plan rect{stroke-dasharray:6 4}
+.dflow .node text{fill:#EEF2F8;font:600 13px var(--mono)}
+.dflow .node text.s{fill:#A6B1C4;font:400 11px var(--mono)}
+.dflow .node.on rect{fill:#1E2A44;stroke-width:3}
+.dflow .edge{fill:none;stroke:#3A4866;stroke-width:2}
+.dflow .edge.plan{stroke-dasharray:6 5}
+.dflow .edge.on{stroke:var(--amber);stroke-width:3}
+.dflow .tok{fill:var(--amber)}
+@media (prefers-reduced-motion:reduce){.codepre .ln,.lcd .bar i{transition:none}}
+@media print{.ctl,.chips,.tabs{display:none}.codepre{max-height:none}canvas.plot{background:#fff}}
+pre.code .l{display:block;min-height:1.6em}
+pre.code.short{max-height:none}
+details{margin:10px 0;background:var(--card);border:1px solid var(--card-line);border-radius:10px;padding:4px 14px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+details pre.code{max-height:520px}
+.flowwrap{overflow-x:auto;border-radius:10px}
+.flowwrap .dflow{min-width:720px}
+.flowhint{font-size:13px;margin:4px 0 0}
+@media (min-width:900px){.flowhint{display:none}}
+
+.steplist{margin:12px 0 0;padding-left:0;list-style:none;counter-reset:s;font-size:14.5px}
+.steplist li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;min-height:44px;align-items:center}
+.steplist li::before{content:counter(s);font:700 12px var(--mono);color:var(--mu);text-align:right}
+.steplist li.on{background:rgba(226,182,92,.16);outline:1px solid rgba(226,182,92,.6)}
+.steplist li.plan{color:var(--mu)}
+.dflow .node.isr rect{stroke:var(--magenta)}
+.legend2{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mu);margin-top:8px}
+.legend2 span::before{content:"";display:inline-block;width:16px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:2px solid var(--c);background:#131B2C}
+.legend2 span.dash::before{border-style:dashed}
+</style>
+</head>
+<body>
+
+<header class="band dark hero" style="--acc:var(--cyan)">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="eyebrow">Akıllı Depo · 19 Algoritmalar · 00 Mimari · 05.12.2026</div>
+    <h1>Mimari: görevler, nesneler<br><span>ve bir baytın yolculuğu.</span></h1>
+    <p class="lead">Kartta bugün çalışan yazılım (Faz 1 + ekran modülü + IMU deprem yolu, 05.12.2026) tek şemada. Bir senaryo seçip adım adım ilerlediğinizde veri hangi task'tan hangi RTOS nesnesine geçiyorsa şemada o yol yanar; sağda o adımı yapan gerçek kod satırı vurgulanır. Kod satırları sayfa üretilirken depodaki dosyalardan alınır.</p>
+    <div class="kpis">
+      <div class="kpi"><b><em>6</em> task</b><span>hepsi kartta; imu_task 05.12.2026'da eklendi</span></div>
+      <div class="kpi"><b><em>7</em> nesne</b><span>StreamBuffer, 4 kuyruk, 2 semafor (seismic_mb ve IMU onayı dahil)</span></div>
+      <div class="kpi"><b><em>1</em> yazar</b><span>Her çevre birimi ve nesnenin tek sahibi var</span></div>
+      <div class="kpi"><b><em class="cy">6</em> senaryo</b><span>Her adım bir kod satırına bağlı</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Bölümler"><div class="wrap" id="navWrap"></div></nav>
+
+<section class="band" id="tasklar" data-name="Task'lar" style="--acc:var(--lime);--acc-ink:var(--lime-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">01</div>
+      <div><div class="eyebrow">Ne çalışıyor</div><h2>Task'lar ve RTOS nesneleri</h2></div>
+      <div class="goal"><strong>Bugünkü durum:</strong> depo dünyasını PC'deki simülasyon yürütüyor; kart sahneyi alıp LCD'ye çiziyor, testleri koşuyor, watchdog'u besliyor. IMU deprem işiyle kart ilk kez kendi girdisinden (IMU) karar üretiyor: imu_task deprem seviyesini bulur, olayları ve 20 Hz özeti PC'ye gönderir, LCD'nin deprem panelini besler.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Task</th><th>Öncelik</th><th>Stack</th><th>Uyanma</th><th>Bloklandığı yer</th><th>Tek sahibi olduğu</th><th>Durum</th></tr></thead>
+      <tbody>
+        <tr><td><code>supervisor_task</code></td><td>6</td><td>256 word / 1 KB</td><td>100 ms</td><td><code>vTaskDelayUntil</code></td><td>IWDG besleme</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>imu_task</code></td><td>5</td><td>768 word / 3 KB</td><td>DRDY (10 noktada bir, 10 ms)</td><td>bildirim bitleri: DRDY (20 ms), SPI (5 ms)</td><td>SPI2, yönelim, sismik durum, <code>seismic_mb</code> yazımı</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>link_task</code></td><td>4</td><td>1280 word / 5 KB (H-109)</td><td>RX baytı</td><td><code>rx_stream</code> (20 ms)</td><td>çerçeve ayrıştırıcı, oturum</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>tx_task</code></td><td>2</td><td>384 word / 1,5 KB</td><td>bildirim; en geç sonraki 50 ms SEIS anı</td><td>bildirim, TC (5 ms)</td><td>USART1 TX, SEQ</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>worker_task</code></td><td>1</td><td>768 word / 3 KB</td><td>iş</td><td><code>work_q</code> (1000 ms)</td><td>uzun testler (SDRAM, LTDC, IMU)</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>display_task</code></td><td>1</td><td>640 word / 2,5 KB</td><td>33 ms</td><td><code>vTaskDelayUntil</code>, DMA2D (idx1), VSYNC</td><td>LTDC, DMA2D, ekran tamponları</td><td><span class="b b-ok">KARTTA</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Nesne</th><th>Tür ve boy</th><th>Yazar → okur</th><th>Dolunca</th><th>Durum</th></tr></thead>
+      <tbody>
+        <tr><td><code>rx_stream</code></td><td>StreamBuffer 2048 B, tetik 1</td><td>ISR <code>uart_rx_drain</code> → link_task</td><td>kayıp sayılır (<code>rx_drops</code>), kayıp dönemi artar, yarım çerçeve atılır</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>tx_q</code></td><td>Queue 8 × 119 B (değerle)</td><td>link_task, worker, imu_task (QUAKE) → tx_task</td><td>0 bekleme, <code>tx_q_full</code> sayılır</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>work_q</code></td><td>Queue 1 iş</td><td>link_task → worker</td><td>BUSY cevabı</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>scene_mb</code></td><td>Queue 1 sahne, <code>xQueueOverwrite</code></td><td>link_task → display_task</td><td>üzerine yazılır (en son sahne yeter)</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>pause_ack</code></td><td>Binary semafor</td><td>display_task → worker</td><td>-</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>seismic_mb</code></td><td>Queue 1 özet, <code>xQueueOverwrite</code>, 20 Hz</td><td>imu_task → tx_task (SEIS), display_task (panel), link_task (A_FULL kararı)</td><td>üzerine yazılır (telemetri birleştirilebilir)</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>pause_ack</code> (IMU)</td><td>Binary semafor</td><td>imu_task → worker</td><td>50 ms'de gelmezse test BUSY</td><td><span class="b b-ok">KARTTA</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="why"><b>Neden imu_task 5:</b> IMU FIFO'su 36 noktada (36 ms) taşar; blok 10 ms'de bir gelir ve iş kısadır (kartta en çok 80 µs, PF-04). link_task'tan önce gelmesi RX'i aç bırakmaz: iş süresi RX akışının dolma süresinin (2 KB @ 1 Mbaud ≈ 20 ms) çok altında. Supervisor yine en üstte: denetçi CPU bulamazsa karar veremez.</div>
+  </div>
+</section>
+
+<section class="band dark" id="akis" data-name="Akış" style="--acc:var(--cyan)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">02</div>
+      <div><div class="eyebrow">Animasyon, kodla eşli</div><h2>Bir baytın yolculuğu</h2></div>
+      <div class="goal"><strong>Nasıl kullanılır:</strong> senaryo seçin, <b>Adım</b> ile ilerleyin ya da <b>Oynat</b> ile izleyin. Yanan kutu o an çalışan task ya da nesne, yanan ok verinin geçtiği yol; sağda o adımın kod satırı. Kesikli çerçeve ve oklar eklenecek parçalardır (kod sütununda "imu_task (plan)" sekmesi tasarım belgesinden gelir).</div>
+    </div>
+    <div class="chips" id="scChips" role="group" aria-label="Senaryo"></div>
+    <div class="ctl">
+      <button class="btn pri" id="bPlay" type="button">Oynat</button>
+      <button class="btn" id="bPrev" type="button">Geri</button>
+      <button class="btn" id="bStep" type="button">Adım</button>
+      <button class="btn" id="bReset" type="button">Başa</button>
+    </div>
+    <div class="lab split">
+      <div class="panel">
+        <div class="flowwrap" tabindex="0" aria-label="Şema: dar ekranda yatay kaydırılır"><svg class="dflow" id="flow" viewBox="0 0 1000 530" role="img" aria-label="Task ve RTOS nesneleri arasındaki veri yolları"></svg></div>
+        <p class="mu flowhint">Dar ekranda şemayı yana kaydırın.</p>
+        <div class="legend2"><span style="--c:#6FB8CC">task</span><span style="--c:#D88AAE">kesme</span><span style="--c:#E2B65C">RTOS nesnesi</span><span style="--c:#56627A">donanım / PC</span><span class="dash" style="--c:#A6B1C4">eklenecek</span></div>
+        <div class="stepinfo" id="stepTxt" aria-live="polite"></div>
+        <ol class="steplist" id="stepList"></ol>
+      </div>
+      <div class="panel">
+        <h3>Kod (depodaki dosyalardan)</h3>
+        <div class="codev" id="cvCode"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="sahiplik" data-name="Sahiplik" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">03</div>
+      <div><div class="eyebrow">Tek yazar kuralı</div><h2>Sahiplik ve bildirimler</h2></div>
+      <div class="goal"><strong>Kural:</strong> her çevre birimi, tampon ve durum alanının tek yazarı vardır. Başka bir task'ın kullanması gerekiyorsa sahibi geçici devreder ve onaylar (ekranda <code>display_pause</code>, IMU'da <code>imu_pause</code>).</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Kaynak</th><th>Sahibi</th><th>Geçici devir</th><th>Not</th></tr></thead>
+      <tbody>
+        <tr><td>USART1 RX (DMA2 S2)</td><td>ISR + link_task</td><td>-</td><td>ISR yalnız akışa yazar, ayrıştırma link_task'ta</td></tr>
+        <tr><td>USART1 TX</td><td>tx_task</td><td>-</td><td>Başka task gönderecekse çerçeveyi <code>tx_q</code>'ya değerle koyar</td></tr>
+        <tr><td>USART6 (DMA2 S1 / S6), SystemView kaydı</td><td><code>sysview.c</code> (kesme ve izleme kancaları, PRIMASK kapalıyken)</td><td>-</td><td>Yalnız inceleme derlemesinde (<code>APP_SYSVIEW</code> 1) kullanılır; üründe kurulur, boşta kalır. Geri çağrılar USART6'yı en başta ayırır: yukarıdaki <code>HAL_UARTEx_RxEventCallback</code> kodundaki <code>#if APP_SYSVIEW</code> dalı, üründe derlenmez</td></tr>
+        <tr><td>LTDC, DMA2D, FB0/FB1</td><td>display_task</td><td>worker (HW-03/04/05) <code>display_pause()</code></td><td>Kartta sınandı (LCD-D1/D2)</td></tr>
+        <tr><td>SPI2 + IMU</td><td>imu_task</td><td>worker (HW-06/07) <code>imu_pause()</code></td><td>imu_task IMU kesmesini kapatır, SPI bildirimlerini worker'a yönlendirir, onay verir, RESUME bekler (kartta 5,2 ms)</td></tr>
+        <tr><td>Sismik durum (<code>SeisState</code>), yönelim</td><td>imu_task</td><td>-</td><td>Dışarı yalnız özet (<code>seismic_mb</code>) ve olay (QUAKE) çıkar</td></tr>
+        <tr><td>IWDG</td><td>supervisor_task</td><td>-</td><td>Tek besleyici</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Task</th><th>Bildirim (FreeRTOS 10.2: tek değer, bitler)</th><th>Anlamı</th><th>Veren</th></tr></thead>
+      <tbody>
+        <tr><td>tx_task</td><td>varsayılan (bitler)</td><td><code>BIT_TX_QUEUE</code>, <code>BIT_TX_DONE</code></td><td>gönderen task'lar, TX TC ISR</td></tr>
+        <tr><td>display_task</td><td>varsayılan (bitler)</td><td>DMA2D bitti, RESUME</td><td>DMA2D ISR, worker</td></tr>
+        <tr><td>imu_task</td><td><code>IMU_BIT_DRDY</code></td><td>10 nokta birikti (ISR 10 noktada bir)</td><td>EXTI6 ISR</td></tr>
+        <tr><td>imu_task</td><td><code>IMU_BIT_SPI_DONE</code>, <code>_ERR</code></td><td>SPI2 DMA bitti / hata</td><td>SPI2 DMA ISR</td></tr>
+        <tr><td>imu_task</td><td><code>CAL</code>, <code>FULL</code>, <code>PAUSE</code>, <code>RESUME</code></td><td>komutlar; bitler task'ın yerel birikiminde tutulur, aynı uyanışta gelen hiçbiri kaybolmaz</td><td>link_task, worker</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band neon" id="degisim" data-name="Değişecekler" style="--acc:var(--lime);--acc-ink:var(--lime-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">04</div>
+      <div><div class="eyebrow">Uygulandı · 05.12.2026</div><h2>IMU deprem işiyle neler değişti</h2></div>
+      <div class="goal"><strong>CubeMX dosyalarına dokunulmadı:</strong> SPI2, DMA1 S3/S4 ve EXTI6 (PG6) zaten yapılandırılmıştı (HW-06 bunları kullanıyor). Değişiklikler yalnız <code>App/</code>, <code>pc/</code>, <code>tests/</code> ve belgelerde.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Dosya</th><th>Değişiklik</th><th>Algoritma sayfası</th></tr></thead>
+      <tbody>
+        <tr><td><code>App/Src/attitude.c</code>, <code>App/Inc/attitude.h</code></td><td>H6'dan aynen + <code>att_dynamic_acc</code> + <code>att_cal_progress</code> (CAL bandı)</td><td>A-21</td></tr>
+        <tr><td><code>App/Src/seismic.c</code>, <code>App/Inc/seismic.h</code></td><td>Taslaktan taşındı; <code>SEIS_A0_G</code> açıkça float (kartta <code>-fsingle-precision-constant</code>), ARM'de -O2 + fp-contract kapalı</td><td>A-21</td></tr>
+        <tr><td><code>App/Src/imu.c</code>, <code>App/Inc/imu.h</code> (yeni)</td><td>imu_task + H6 FIFO sürücüsünün FreeRTOS 10.2 uyarlaması; açılışta jiro bias ölçümü (<code>att_restart</code>, H-51)</td><td>Mimari, A-21</td></tr>
+        <tr><td><code>App/Src/seis_msg.c</code>, <code>App/Inc/seis_msg.h</code> (yeni)</td><td>QUAKE ve SEIS yükleri, özet yapısı (host testli HT-SM, HT-PY-03)</td><td>A-21</td></tr>
+        <tr><td><code>App/Src/app_isr.c</code></td><td>EXTI6: HW-06 sayacı + imu_task; SPI2: sahibine (imu_task ya da duraklatmada worker)</td><td>Mimari</td></tr>
+        <tr><td><code>App/Src/bringup.c</code></td><td>TEST 10 (CAL, A_FULL, sayaçlar, eşik tablosu), TEST 11 (stack/heap); tx_task 50 ms SEIS; worker'da <code>imu_pause/resume</code></td><td>Mimari</td></tr>
+        <tr><td><code>App/Display/display.c</code></td><td>Deprem paneli (seviye, M, sismograf, sarsıntı) her zaman kartın IMU'sundan; CAL ve A_FULL bandı alt şeritte</td><td>A-18 (ekran)</td></tr>
+        <tr><td><code>pc/</code> (PC uygulaması)</td><td>SEIS ve QUAKE çözümü; "IMU kalibrasyonu" ve "A_FULL ölç" düğmeleri; depo simülasyonu kartın deprem seviyesini kullanır</td><td>A-15 (deprem tepkisi)</td></tr>
+        <tr><td><code>docs/08_Protokol</code></td><td>0x90 SEIS, QUAKE event 5, TEST 10 / 11 uygulandı olarak işlendi</td><td>-</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn"><b>Onay gerekmedi:</b> <code>stm32f7xx_it.c</code> ya da <code>main.c</code>'de USER CODE satırı eklenmedi.</div>
+  </div>
+</section>
+
+<section class="band" id="testler" data-name="Testler" style="--acc:var(--magenta);--acc-ink:var(--magenta-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">05</div>
+      <div><div class="eyebrow">Mimari düzeyi</div><h2>Test koşulları</h2></div>
+      <div class="goal"><strong>Neyi kanıtlar:</strong> yeni task eklenince mevcut yolların bozulmadığını (bölüm 02'deki senaryolar kartta aynen çalışmalı) ve IMU yolunun zaman bütçesine sığdığını.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>ID</th><th>Ne yapılır</th><th>Beklenen / ölçüt</th><th>Yöntem</th><th>Durum</th></tr></thead>
+      <tbody>
+        <tr><td class="id">HW-01 … 08</td><td>Faz 1 kart testleri (saat, link, SDRAM, LTDC, DMA2D, IMU, soak, reset)</td><td>Hepsi geçer (imu_task eklendikten sonra da)</td><td><code>tests/hil/bringup.py</code></td><td><span class="b b-ok">GEÇTİ</span> imu_task öncesi 51/51 (05.12 11:45); imu_task ile: 52/52 (05.12 16:33, imu_task ve SEIS akışı açıkken; göz ve RESET düğmesi kontrolü kullanıcıda)</td></tr>
+        <tr><td class="id">LCD-D1/D2/D3</td><td>Ekran: varsayılan sahne, canlı sahne, PC bağlantısı</td><td>LCD = host çizimi, bayt bayt</td><td><code>tests/hil/display_demo.py</code></td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">ARCH-01</td><td>imu_task çalışırken HW-02 link sayaçları, 60 s</td><td>RX kaybı 0, <code>tx_q_full</code> 0</td><td><code>tests/hil/imu_quake.py</code></td><td><span class="b b-ok">GEÇTİ</span> 27 947 / 27 947 HELLO, bütün hata sayaçları 0</td></tr>
+        <tr><td class="id">ARCH-02</td><td>imu_task çalışırken HW-06 (worker IMU testi)</td><td><code>imu_pause</code> ≤ 50 ms onay; test geçer; sonra IMU yeniden akar</td><td><code>imu_quake.py</code></td><td><span class="b b-ok">GEÇTİ</span> onay 5,2 ms; 10 005 DRDY; 2 s'de 200 blok</td></tr>
+        <tr><td class="id">ARCH-03</td><td>Stack doluluk (HWM), 5 dk</td><td>Her task'ta ≥ %25 boş</td><td>TEST 11 (TASKS)</td><td><span class="b b-ok">GEÇTİ</span> en az %67 (tx), imu %80; heap en düşük 29 912 B (bring-up, dinamik sürüm). 08.12.2026'dan beri nesneler statik: heap 0 / 0 okunur ve ARCH-03 bunu "heap kullanılmıyor" diye kabul eder; kartta 08.12 gece geçti (bring-up, statik: her task'ta en az %46 boş, link 592 / 1280 word, H-109)</td></tr>
+        <tr><td class="id">PF-04</td><td>imu_task blok süresi (DWT)</td><td>≤ 100 µs / blok; FIFO taşması 0</td><td><code>imu_quake.py</code></td><td><span class="b b-ok">GEÇTİ</span> en çok 80 µs</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<footer class="band dark" style="--acc:var(--cyan)">
+  <div class="wrap">
+    <p><a href="../algoritmalar_dizini.html">19 · Algoritmalar dizini</a> · <a href="../A21_sismik/A21_sismik_dedektor.html">A-21 Sismik dedektör ve kalibrasyon</a> · Tasarım kaynağı: <code>docs/04_Mimari</code>, <code>docs/05_RTOS_Nesneleri</code>, <code>docs/11_IMU_Deprem</code> 2.1.</p>
+    <p class="mu">Bu dosya üretilmiştir: kaynak <code>tools/html/19_algo/00_mimari/</code>. Elle düzenlemeyin.</p>
+  </div>
+</footer>
+
+<script>
+const CODE = {"blocks": [{"id": "isr", "title": "RxEventCallback (ISR)", "file": "App/Src/app_isr.c", "start": 15, "html": ["<span class=\"c\">/* USART1 HT / TC / IDLE: boşaltma ve yield uart_rx_drain içinde. */<\/span>", "void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size)", "{", "#if APP_SYSVIEW", "    if (huart == &amp;huart6)", "    {", "        sysview_uart_rx_event(size);                <span class=\"c\">// SystemView PC komutları (USART6 IDLE / tampon doldu)<\/span>", "        return;", "    }", "#endif", "    if (huart != &amp;huart1)", "    {", "        return;", "    }", "    (void)size;                                     <span class=\"c\">// HT/TC'de sabit değer: geç işlenirse eski yer (H-24); NDTR okunur<\/span>", "    uart_rx_drain();", "}"]}, {"id": "drain", "title": "uart_rx_drain()", "file": "App/Src/uart_link.c", "start": 55, "html": ["<span class=\"c\">/* HT, TC ya da IDLE: DMA'nın yazdığı yere kadar yeni baytlar (en çok iki parça) akışa.<\/span>", "<span class=\"c\">   Yer canlı NDTR'den okunur: HAL HT/TC'de sabit size/2 ve size verir; o olay aynı anda bekleyen IDLE'dan sonra<\/span>", "<span class=\"c\">   işlenirse (USART1 IRQ 37, DMA2_S2 IRQ 58, ikisi öncelik 5) yer geri gitmiş görünür, sarma sanılır ve bir tur<\/span>", "<span class=\"c\">   önceki baytlar yeniden verilir (H-24, HW-07'de ~5 000 eski çerçeve yankılandı). */<\/span>", "void uart_rx_drain(void)", "{", "    uint16_t pos = uart_rx_dma_pos((uint16_t)__HAL_DMA_GET_COUNTER(huart1.hdmarx), RX_DMA_SIZE);", "    RxSpan s[2];", "    uint8_t n = uart_rx_spans(rx_last, pos, RX_DMA_SIZE, s);", "    if (n == 0U)", "    {", "        return;", "    }", "", "    BaseType_t woken = pdFALSE;", "    uint32_t want = 0U;", "    uint32_t sent = 0U;", "    for (uint8_t i = 0; i &lt; n; ++i)", "    {", "        rx_invalidate(&amp;rx_dma[s[i].off], s[i].len);", "        sent += xStreamBufferSendFromISR(stream, &amp;rx_dma[s[i].off], s[i].len, &amp;woken);", "        want += s[i].len;", "    }", "    if (sent &lt; want)", "    {", "        st.rx_drops += want - sent;     <span class=\"c\">// akış dolu: parser yarım çerçeveyi atsın diye dönem artar<\/span>", "        ++st.loss_epoch;", "    }", "    st.rx_bytes += sent;", "    if ((stamps != NULL) &amp;&amp; (sent &gt; 0U))", "    {", "        RxStamp t = { st.rx_bytes, timer_us() };   <span class=\"c\">// bu boşaltmanın son baytı akışta rx_bytes. sırada (A-17)<\/span>", "        if (xQueueSendFromISR(stamps, &amp;t, &amp;woken) != pdPASS)", "        {", "            ++st.rx_ts_drops;", "        }", "    }", "    rx_last = uart_rx_next_last(pos, RX_DMA_SIZE);", "    portYIELD_FROM_ISR(woken);", "}"]}, {"id": "link", "title": "link_task", "file": "App/Src/bringup.c", "start": 559, "html": ["<span class=\"c\">/* Alım task'ı: rx_stream'den en çok 64 B, 20 ms beklemeyle (yarım çerçeve denetimi bu periyotta). */<\/span>", "static void link_task(void *arg)", "{", "    (void)arg;", "    static uint8_t buf[RX_READ_CHUNK];", "    frame_rx_init(&amp;frx);", "    for (;;)", "    {", "        size_t n = xStreamBufferReceive(rx_stream, buf, sizeof(buf), pdMS_TO_TICKS(RX_WAIT_MS));", "        uint32_t now = (uint32_t)xTaskGetTickCount();          <span class=\"c\">// 1 tick = 1 ms<\/span>", "        uint32_t epoch = uart_rx_loss_epoch();", "        size_t level = xStreamBufferBytesAvailable(rx_stream) + n;", "        if (level &gt; rx_stream_max)", "        {", "            rx_stream_max = (uint16_t)level;", "        }", "        if (n &gt; 0U)", "        {", "            frame_push(&amp;frx, buf, n, now, epoch, on_frame, NULL);", "        }", "        frame_tick(&amp;frx, now, epoch);", "        if (uart_link_rx_rearm_needed() != 0)", "        {", "            (void)uart_link_rx_restart();", "        }", "        run_action();", "    }", "}"]}, {"id": "onf", "title": "on_frame()", "file": "App/Src/bringup.c", "start": 495, "html": ["<span class=\"c\">/* frame_push sink'i: yalnız biçimi doğru çerçeveler; FrameView yükü bu çağrı süresince geçerlidir. */<\/span>", "static void on_frame(void *ctx, const FrameView *v, FrameResult res)", "{", "    (void)ctx;", "    if (res != FRAME_OK)", "    {", "        return;                         <span class=\"c\">// sayacı frame.c tuttu<\/span>", "    }", "    if (v-&gt;ver != FRAME_VER)", "    {", "        ++ver_err;", "        return;", "    }", "    if (v-&gt;type == MSG_HELLO)", "    {", "        HelloReq h;", "        if (hello_parse(v-&gt;payload, v-&gt;len, &amp;h) != 0)", "        {", "            ++hello_count;", "            reply_hello();", "        }", "        return;", "    }", "    if (v-&gt;session != session)", "    {", "        ++stale_count;                  <span class=\"c\">// eski oturumun isteği ya da sahnesi uygulanmaz<\/span>", "        return;", "    }", "    if (v-&gt;type == MSG_TEST_REQ)", "    {", "        TestReq t;", "        if (test_req_parse(v-&gt;payload, v-&gt;len, &amp;t) != 0)", "        {", "            handle_test(&amp;t);", "        }", "        return;", "    }", "    (void)display_feed(v-&gt;type, v-&gt;payload, v-&gt;len);   <span class=\"c\">// demo sahnesi (0x0D/0x0E/0x0F); ekran modülü yoksa yok sayılır<\/span>", "}"]}, {"id": "feed", "title": "display_feed()", "file": "App/Display/display.c", "start": 478, "html": ["int display_feed(uint8_t type, const uint8_t *payload, uint16_t len)", "{", "    int ok;", "    if (type == DISPLAY_MSG_SCENE_R)", "    {", "        ok = scene_decode_r(&amp;staging, payload, len);", "    }", "    else if (type == DISPLAY_MSG_SCENE_S)", "    {", "        ok = scene_decode_s(&amp;staging, payload, len);", "    }", "    else if (type == DISPLAY_MSG_PANEL)", "    {", "        ok = scene_decode_p(&amp;staging, payload, len);", "    }", "    else", "    {", "        return 0;", "    }", "    if (ok == 0)", "    {", "        ++decode_err;                                   <span class=\"c\">// reddedilen çerçeve sahneyi değiştirmez<\/span>", "        return 1;", "    }", "    if (type == DISPLAY_MSG_PANEL)", "    {", "<span class=\"c\">        /* Üçlü tamamlandı: R, S ve P aynı seq'i taşıyorsa yayımlanır (08_Protokol 4.2.3 eşleme kuralı) */<\/span>", "        if ((staging.s_seq == staging.seq) &amp;&amp; (staging.p_seq == staging.seq))", "        {", "            (void)xQueueOverwrite(scene_mb, &amp;staging);", "            ++scenes;", "        }", "        else", "        {", "            ++pair_miss;", "        }", "    }", "    return 1;", "}"]}, {"id": "disp", "title": "display_task", "file": "App/Display/display.c", "start": 341, "html": ["static void display_task(void *arg)", "{", "    (void)arg;", "    hdma2d.XferCpltCallback = dma2d_done_isr;", "    hdma2d.XferErrorCallback = dma2d_err_isr;", "    int ready = bg_setup();", "    uint8_t panel_on = 0U;", "    uint32_t win_frames = 0U;", "    uint32_t win_t0 = timer_us();", "    TickType_t wake = xTaskGetTickCount();", "    for (;;)", "    {", "        tm_begin(TS_DISPLAY);                           <span class=\"c\">// tur: kare hazırlama ve sunma (U3)<\/span>", "        tm_tick(TS_DISPLAY);", "        uint32_t now_ms = (uint32_t)xTaskGetTickCount();", "        if ((health_recovery_pending(HEALTH_DISPLAY) != 0) &amp;&amp; (inject_noack(HEALTH_DISPLAY) == 0))", "        {", "<span class=\"c\">            /* Toparlanma (09_Watchdog 5): enjeksiyon kalkar, arka plan yeniden kurulur; sonraki kare kanıttır. */<\/span>", "            inject_clear(INJ_DISPLAY_HANG);", "            ready = bg_setup();", "            health_recovery_done(HEALTH_DISPLAY);", "        }", "        if (inject_active(INJ_DISPLAY_HANG, now_ms) != 0)", "        {", "            health_pulse(HEALTH_DISPLAY, 0);            <span class=\"c\">// çizim durdu: heartbeat sürer, kare yok<\/span>", "            vTaskDelayUntil(&amp;wake, pdMS_TO_TICKS(DISPLAY_PERIOD_MS));", "            continue;", "        }", "        if (pause_req != 0U)", "        {", "<span class=\"c\">            /* Worker test için devralıyor: katman CubeMX'teki gibi FB0'da (HW-04 oraya çizer). */<\/span>", "            (void)ltdc_show(FB0_ADDR);", "            front = 0U;", "            paused = 1U;", "            (void)xSemaphoreGive(pause_ack);", "            while (pause_req != 0U)", "            {", "                (void)wait_bits(BIT_RESUME, 1000U);", "            }", "            TickType_t hold0 = xTaskGetTickCount();", "            while ((pause_req == 0U) &amp;&amp; ((xTaskGetTickCount() - hold0) &lt; pdMS_TO_TICKS(hold_ms_req)))", "            {", "                vTaskDelay(pdMS_TO_TICKS(50));          <span class=\"c\">// test görüntüsü kalsın (HW-04 göz kontrolü)<\/span>", "            }", "            if (pause_req != 0U)", "            {", "                continue;                               <span class=\"c\">// bekleme sırasında yeni test: hemen yeniden onayla<\/span>", "            }", "            paused = 0U;", "            ready = bg_setup();                         <span class=\"c\">// HW-03 SDRAM'i silmiş olabilir<\/span>", "            wake = xTaskGetTickCount();", "            continue;", "        }", "        if (freeze_req != 0U)", "        {", "            frozen = 1U;                                <span class=\"c\">// son kare gösterilmeye devam eder, hiçbir tampona yazılmaz<\/span>", "            vTaskDelay(pdMS_TO_TICKS(10));", "            wake = xTaskGetTickCount();", "            continue;", "        }", "        frozen = 0U;", "        if (xQueuePeek(scene_mb, &amp;draw, 0) != pdPASS)", "        {", "            scene_default(&amp;draw);                       <span class=\"c\">// PC bağlı değil: statik görünüm<\/span>", "        }", "        seis_overlay(&amp;draw);                            <span class=\"c\">// deprem paneli kartın IMU'sundan<\/span>", "        uint32_t t0 = timer_us();", "        if (ready == 0)", "        {", "            ready = bg_setup();", "        }", "        scene_build(&amp;draw, &amp;list);", "        if (list.n &gt; ops_max)", "        {", "            ops_max = list.n;", "        }", "        ops_dropped = (uint16_t)(ops_dropped + list.dropped);", "        uint8_t back = (uint8_t)(front ^ 1U);", "        int shown = 0;", "        if ((ready != 0) &amp;&amp; (list_run(&amp;list, fb_addr[back]) != 0))", "        {", "            if (ltdc_show(fb_addr[back]) != 0)", "            {", "                shown = 1;", "                front = back;", "                ++frames;", "                ++win_frames;", "                last_seq = draw.seq;", "                if (panel_on == 0U)", "                {", "<span class=\"c\">                    /* İlk kare çizildikten sonra panel açılır: çöp görüntü görünmez (10_Ekran 1.1) */<\/span>", "                    HAL_GPIO_WritePin(LCD_DISP_GPIO_Port, LCD_DISP_Pin, GPIO_PIN_SET);", "                    HAL_GPIO_WritePin(LCD_BL_CTRL_GPIO_Port, LCD_BL_CTRL_Pin, GPIO_PIN_SET);", "                    panel_on = 1U;", "                }", "            }", "            else", "            {", "                ++vsync_timeouts;", "            }", "        }", "        uint32_t now = timer_us();", "        if ((uint32_t)(now - t0) &gt; frame_us_max)", "        {", "            frame_us_max = now - t0;", "        }", "        if ((uint32_t)(now - win_t0) &gt;= 1000000U)", "        {", "            fps10 = (uint16_t)((uint64_t)win_frames * 10000000U / (uint32_t)(now - win_t0));", "            win_frames = 0U;", "            win_t0 = now;", "        }", "        health_pulse(HEALTH_DISPLAY, shown);            <span class=\"c\">// ilerleme: kare VSYNC'te sunuldu<\/span>", "        tm_end(TS_DISPLAY);", "        vTaskDelayUntil(&amp;wake, pdMS_TO_TICKS(DISPLAY_PERIOD_MS));", "    }", "}"]}, {"id": "work", "title": "worker_task", "file": "App/Src/bringup.c", "start": 797, "html": ["<span class=\"c\">/* İş task'ı: en düşük öncelik; SDRAM/LTDC/DMA2D testlerinde ekranı, IMU testlerinde SPI2'yi duraklatıp devralır. */<\/span>", "static void worker_task(void *arg)", "{", "    (void)arg;", "    Job j;", "    for (;;)", "    {", "        if (xQueueReceive(work_q, &amp;j, pdMS_TO_TICKS(1000)) != pdPASS)", "        {", "            continue;                   <span class=\"c\">// sonlu bekleme: ürün kuralı (docs/05 3), bring-up'ta sağlık izlemesi yok<\/span>", "        }", "        worker_busy = 1U;", "        int gfx = (j.test == TEST_SDRAM) || (j.test == TEST_LTDC) || (j.test == TEST_DMA2D);", "        int spi = (j.test == TEST_IMU) || (j.test == TEST_SOAK);", "        if (gfx != 0)", "        {", "            display_pause();            <span class=\"c\">// ekran durur, katman FB0'da: test çevre birimlerini tek başına kullanır<\/span>", "        }", "        if ((spi != 0) &amp;&amp; (imu_pause() == 0))", "        {", "            imu_resume();               <span class=\"c\">// geç gelen onay serbest kalsın; SPI2 iki sahipli olamaz: test koşulmaz<\/span>", "            reply_status(j.test, 0U, TST_BUSY);", "            worker_busy = 0U;", "            continue;", "        }", "        run_job(&amp;j);", "        if (spi != 0)", "        {", "            imu_resume();               <span class=\"c\">// imu_task IMU'yu baştan kurar (test onu sıfırladı)<\/span>", "        }", "        if (gfx != 0)", "        {", "            display_resume((j.test == TEST_LTDC) ? LTDC_HOLD_MS : 0U);", "        }", "        worker_busy = 0U;", "    }", "}"]}, {"id": "tx", "title": "tx_task", "file": "App/Src/bringup.c", "start": 623, "html": ["<span class=\"c\">/* Gönderim task'ı (USART1 TX'in tek sahibi): her uyanışta tx_q tamamen boşaltılır; 50 ms'de bir seismic_mb'deki son<\/span>", "<span class=\"c\">   özet SEIS olarak gider (bekleme süresi bir sonraki SEIS anına kadar: bildirim kaçsa da en geç 50 ms'de boşaltılır). */<\/span>", "static void tx_task(void *arg)", "{", "    (void)arg;", "    uint16_t seq = 0U;", "    OutFrame f;", "    TickType_t next_seis = xTaskGetTickCount() + pdMS_TO_TICKS(SEIS_PERIOD_MS);", "    for (;;)", "    {", "        uint32_t v = 0U;", "        TickType_t now = xTaskGetTickCount();", "        TickType_t wait = ((int32_t)(next_seis - now) &gt; 0) ? (TickType_t)(next_seis - now) : 0U;", "        (void)xTaskNotifyWait(0U, BIT_TX_QUEUE, &amp;v, wait);", "        while (xQueueReceive(tx_q, &amp;f, 0) == pdPASS)", "        {", "            tx_frame(f.type, f.payload, f.len, &amp;seq);", "        }", "        now = xTaskGetTickCount();", "        if ((int32_t)(now - next_seis) &gt;= 0)", "        {", "            next_seis += pdMS_TO_TICKS(SEIS_PERIOD_MS);", "            if ((int32_t)(now - next_seis) &gt;= 0)", "            {", "                next_seis = now + pdMS_TO_TICKS(SEIS_PERIOD_MS);   <span class=\"c\">// geride kaldı: kaçan SEIS'ler toplu gönderilmez<\/span>", "            }", "            SeisSummary s;", "            if (imu_seis_peek(&amp;s) != 0)", "            {", "                uint8_t p[SEIS_LEN];", "                (void)seis_encode(&amp;s, p);", "                tx_frame(MSG_SEIS, p, SEIS_LEN, &amp;seq);", "            }", "        }", "    }", "}"]}, {"id": "txf", "title": "tx_frame()", "file": "App/Src/bringup.c", "start": 588, "html": ["<span class=\"c\">/* Bir çerçeveyi kodlayıp USART1 TX DMA ile gönderir, bitmesini en çok TX_WAIT_MS bekler; SEQ burada artar. */<\/span>", "static void tx_frame(uint8_t type, const uint8_t *p, uint8_t len, uint16_t *seq)", "{", "    uint32_t v = 0U;", "    size_t n = frame_encode(tx_buf, sizeof(tx_buf), type, session, *seq, p, len);", "    ++*seq;", "    while (xTaskNotifyWait(0U, BIT_TX_DONE, &amp;v, 0U) == pdTRUE)   <span class=\"c\">// geçmiş aktarımdan kalan TC bitini tüket<\/span>", "    {", "    }", "    if ((n == 0U) || (uart_tx_start(tx_buf, (uint16_t)n) == 0))", "    {", "        uart_tx_abort();", "        ++tx_start_fail;", "        return;", "    }", "", "    TimeOut_t to;", "    TickType_t left = pdMS_TO_TICKS(TX_WAIT_MS);", "    vTaskSetTimeOutState(&amp;to);", "    for (;;)", "    {", "        if ((xTaskNotifyWait(0U, BIT_TX_DONE, &amp;v, left) == pdTRUE) &amp;&amp; ((v &amp; BIT_TX_DONE) != 0U))", "        {", "            ++tx_frames;", "            break;", "        }", "        if (xTaskCheckForTimeOut(&amp;to, &amp;left) != pdFALSE)", "        {", "            uart_tx_abort();", "            ++tx_timeouts;", "            break;", "        }", "    }", "}"]}, {"id": "sup", "title": "supervisor_task", "file": "App/Src/bringup.c", "start": 660, "html": ["<span class=\"c\">/* IWDG'nin tek besleyicisi (09_Watchdog 7.6'nın bring-up sadeleştirmesi: sağlık politikası Faz 6'da). */<\/span>", "static void supervisor_task(void *arg)", "{", "    (void)arg;", "    TickType_t last = xTaskGetTickCount();", "    uint32_t fed_ms = 0U;", "    uint8_t first = 1U;", "    uint8_t healthy = 0U;", "    for (;;)", "    {", "        vTaskDelayUntil(&amp;last, pdMS_TO_TICKS(SUP_PERIOD_MS));", "        if (feed_stop != 0U)", "        {", "            continue;                   <span class=\"c\">// HW-08: besleme kesildi, IWDG reseti beklenir<\/span>", "        }", "        watchdog_feed();", "        if (first != 0U)", "        {", "            first_feed_ms = (uint16_t)watchdog_ms_since_start();   <span class=\"c\">// WD-02: IWDG başlangıcından ilk beslemeye<\/span>", "            first = 0U;", "        }", "        fed_ms += SUP_PERIOD_MS;", "        if ((healthy == 0U) &amp;&amp; (fed_ms &gt;= HEALTHY_MS))", "        {", "            boot_mark_healthy();        <span class=\"c\">// WD-10: 30 s sağlıklı<\/span>", "            healthy = 1U;", "        }", "    }", "}"]}, {"id": "imut", "title": "imu_task", "file": "App/Src/imu.c", "start": 572, "html": ["<span class=\"c\">/* IMU task'ı: P5 (docs/11 2.1), 10 ms blok; IMU yoksa 2 s'de bir yeniden dener, sistem çalışmaya devam eder. */<\/span>", "static void imu_task(void *arg)", "{", "    (void)arg;", "    att_init();", "    att_set_rate(100.0f, 1000.0f);", "    att_restart();                      <span class=\"c\">// H6 gibi: jiro bias ölçümü hemen başlar; hazır olunca yer çekimi quaternion ile<\/span>", "    seismic_init(&amp;seis, SEIS_FULL_DEFAULT_MG);", "    uint8_t ok = (uint8_t)hw_start();", "    uint32_t fails = 0U;", "    uint32_t nblk = 0U;", "    publish(ok);", "", "    for (;;)", "    {", "        collect(0U);", "        if ((health_recovery_pending(HEALTH_IMU) != 0) &amp;&amp; (inject_noack(HEALTH_IMU) == 0))", "        {", "<span class=\"c\">            /* Toparlanma (09_Watchdog 5): SPI ve IMU baştan kurulur. IMU_OFF enjeksiyonu kablo kopması gibidir:<\/span>", "<span class=\"c\">               temizlenmez, kurulum başarısız sayılır; bütçe bitince supervisor imu_lost der (9.4). */<\/span>", "            ok = (inject_active(INJ_IMU_OFF, (uint32_t)xTaskGetTickCount()) != 0) ? 0U : (uint8_t)hw_start();", "            fails = 0U;", "            publish(ok);", "            health_recovery_done(HEALTH_IMU);", "        }", "        if (inject_active(INJ_IMU_OFF, (uint32_t)xTaskGetTickCount()) != 0)", "        {", "            vTaskDelay(pdMS_TO_TICKS(DRDY_TIMEOUT_MS));     <span class=\"c\">// DRDY gelmiyor gibi: blok yok, heartbeat sürer<\/span>", "            health_pulse(HEALTH_IMU, 0);", "            continue;", "        }", "        if ((pend &amp; IMU_BIT_PAUSE) != 0U)", "        {", "            pend &amp;= ~IMU_BIT_PAUSE;", "            ok = do_pause();", "            continue;", "        }", "        if (ok == 0U)", "        {", "            uint32_t got = wait_any(IMU_BIT_PAUSE | IMU_BIT_CAL | IMU_BIT_FULL, pdMS_TO_TICKS(RETRY_MS));", "            if ((got &amp; IMU_BIT_PAUSE) != 0U)", "            {", "                pend |= IMU_BIT_PAUSE;  <span class=\"c\">// döngü başında işlenir<\/span>", "                continue;", "            }", "            ok = (uint8_t)hw_start();   <span class=\"c\">// IMU yokken CAL/A_FULL yok sayılır (link_task NO_DEVICE cevapladı)<\/span>", "            publish(ok);", "            health_pulse(HEALTH_IMU, 0);", "            continue;", "        }", "        handle_cmds();", "        if (wait_any(IMU_BIT_DRDY, pdMS_TO_TICKS(DRDY_TIMEOUT_MS)) == 0U)", "        {", "            health_pulse(HEALTH_IMU, 0);", "            ++st.drdy_timeouts;", "            if (++fails &gt;= FAIL_RESTART)", "            {", "                ok = (uint8_t)hw_start();", "                fails = 0U;", "            }", "            publish(ok);", "            continue;", "        }", "        if ((groups == groups_read) &amp;&amp; (resync == 0U))", "        {", "            continue;                   <span class=\"c\">// bu blok önceki okumayla alındı (geç gelen bit)<\/span>", "        }", "        tm_begin(TS_IMU);               <span class=\"c\">// tur: DRDY'den sonra blok okuma ve işleme (U3)<\/span>", "        uint32_t n = read_block();", "        if (n == 0U)", "        {", "            if (++fails &gt;= FAIL_RESTART)", "            {", "                ok = (uint8_t)hw_start();", "                fails = 0U;", "            }", "            continue;", "        }", "        fails = 0U;", "        tm_tick(TS_IMU);", "        process_block(n);", "        health_pulse(HEALTH_IMU, 1);", "        tm_end(TS_IMU);", "        if (++nblk &gt;= SUMMARY_BLOCKS)", "        {", "            nblk = 0U;", "            publish(1U);", "        }", "    }", "}"]}, {"id": "iblk", "title": "process_block()", "file": "App/Src/imu.c", "start": 415, "html": ["<span class=\"c\">/* Bir blok: ham -&gt; birim, yönelim süzgeci, CAL bitişi, her nokta sismik dedektörden. Süre TIM2 ile ölçülür (PF-04). */<\/span>", "static void process_block(uint32_t n)", "{", "    uint32_t t0 = timer_us();", "", "    if (ev_has != 0U)", "    {", "        deliver_ctrl(&amp;ev_pend);", "    }", "", "    for (uint32_t k = 0; k &lt; n; ++k)", "    {", "        for (uint32_t i = 0; i &lt; 3U; ++i)", "        {", "            pts[k].acc[i] = (float)raw[k][i] * RAW_TO_G;", "            pts[k].gyro[i] = (float)raw[k][3U + i] * RAW_TO_RAD;", "        }", "    }", "    att_update(pts, n, POINT_DT_S, &amp;att);", "", "    uint8_t busy = (uint8_t)((att.flags &amp; ATT_FLAG_CAL_BUSY) != 0U);", "    uint8_t quat = (uint8_t)((att.flags &amp; ATT_FLAG_BIAS_READY) != 0U);", "    if (busy != 0U)", "    {", "        cal_seen = 1U;", "    }", "    else if (cal_seen != 0U)", "    {", "        cal_seen = 0U;                  <span class=\"c\">// CAL bitti: başarı CAL_DONE bayrağından<\/span>", "        if ((att.flags &amp; ATT_FLAG_CAL_DONE) != 0U)", "        {", "            ++st.cal_ok;", "        }", "        else", "        {", "            cal_failed = 1U;", "            ++st.cal_fail;", "        }", "        sum.cal_end_ms = (uint32_t)xTaskGetTickCount();", "        seismic_rebase(&amp;seis);          <span class=\"c\">// montaj ve ölçek değişti: süzgeç sıçramasın (HT-SEIS-09)<\/span>", "    }", "    if (quat != 0U)", "    {", "        bias_wait = 0U;", "    }", "    else if ((busy == 0U) &amp;&amp; (++bias_wait &gt;= BIAS_RETRY_BLOCKS))", "    {", "        bias_wait = 0U;", "        att_restart();                  <span class=\"c\">// kart 10 s içinde durmadı: jiro bias ölçümü yeniden (H6 START ile aynı)<\/span>", "    }", "    if (quat != last_quat)", "    {", "        last_quat = quat;", "        seismic_rebase(&amp;seis);          <span class=\"c\">// ham ivmeden quaternion'a geçiş: 1 g'lik basamak sarsıntı sayılmaz<\/span>", "    }", "    for (uint32_t k = 0; k &lt; n; ++k)", "    {", "        float a[3];", "        SeisEvent ev;", "", "        if (quat != 0U)", "        {", "            att_dynamic_acc(pts[k].acc, a);", "        }", "        else", "        {", "            memcpy(a, pts[k].acc, sizeof(a));       <span class=\"c\">// ilk ~1 s: ham ivme, sabit 1 g'yi DC engelleyici siler<\/span>", "        }", "        if (seismic_point(&amp;seis, a, &amp;ev) != 0)", "        {", "            send_quake(&amp;ev);", "        }", "    }", "", "    uint32_t us = timer_us() - t0;", "    taskENTER_CRITICAL();               <span class=\"c\">// imu_stats ile tutarlı çok alanlı güncelleme<\/span>", "    ++st.blocks;", "    st.points += n;", "    st.block_us_last = us;", "    if (us &gt; st.block_us_max)", "    {", "        st.block_us_max = us;", "    }", "    taskEXIT_CRITICAL();", "}"]}, {"id": "ipub", "title": "publish()", "file": "App/Src/imu.c", "start": 501, "html": ["<span class=\"c\">/* Özeti seismic_mb'ye yazar (üzerine yazma: okurlar hep son özeti görür). */<\/span>", "static void publish(uint8_t imu_ok)", "{", "    uint8_t pct = 0U;", "    uint16_t left = 0U;", "    int busy = att_cal_progress(&amp;pct, &amp;left);", "", "    sum.level = seis.level;", "    sum.m10 = seis.m10_now;", "    sum.pga_mg = seis.pga_mg;", "    sum.sta_mg = to_mg(seis.sta);", "    sum.lta_mg = to_mg(seis.lta);", "    sum.full_mg = seis.full_mg;", "    sum.full_left = (seis.full_left &gt; 255U) ? 255U : (uint8_t)seis.full_left;", "    sum.cal = seis_cal_bits(busy, (att.flags &amp; ATT_FLAG_CAL_DONE) != 0U, cal_failed, (att.flags &amp; ATT_FLAG_BIAS_READY) != 0U);", "    sum.cal_pct = pct;", "    sum.cal_left_ds = (left &gt; 255U) ? 255U : (uint8_t)left;", "    sum.imu_ok = imu_ok;", "    sum.event_open = seis.event_open;", "    sum.samples = seis.samples;", "    for (uint32_t i = 0; i &lt; SEIS_MSG_RING; ++i)", "    {", "        sum.ring[i] = seis.ring[(seis.ring_head + i) % SEIS_RING];      <span class=\"c\">// halkanın başı en eski örnek<\/span>", "    }", "    sum.t_ms = (uint32_t)xTaskGetTickCount();", "    (void)xQueueOverwrite(seismic_mb, &amp;sum);", "", "    UBaseType_t free_words = uxTaskGetStackHighWaterMark(NULL);", "    taskENTER_CRITICAL();", "    st.stack_free_words = (uint32_t)free_words;", "    st.imu_ok = imu_ok;", "    taskEXIT_CRITICAL();", "}"]}, {"id": "icmd", "title": "handle_cmds()", "file": "App/Src/imu.c", "start": 553, "html": ["<span class=\"c\">/* Komut bitleri: CAL (kart durunca sıfırlama) ve A_FULL ölçümü (deprem sürerken başlamaz). */<\/span>", "static void handle_cmds(void)", "{", "    if ((pend &amp; IMU_BIT_CAL) != 0U)", "    {", "        pend &amp;= ~IMU_BIT_CAL;", "        att_calibrate();", "        cal_failed = 0U;", "    }", "    if ((pend &amp; IMU_BIT_FULL) != 0U)", "    {", "        pend &amp;= ~IMU_BIT_FULL;", "        if (seismic_full_begin(&amp;seis) == 0)", "        {", "            ++st.full_busy;", "        }", "    }", "}"]}, {"id": "ipau", "title": "do_pause()", "file": "App/Src/imu.c", "start": 535, "html": ["<span class=\"c\">/* Duraklatma (HW-06/07): IMU kesmesi kapanır, SPI bildirimleri worker'a, onay; RESUME'a kadar sonlu beklemelerle<\/span>", "<span class=\"c\">   beklenir. Worker IMU'yu kendi ayarıyla sıfırlar: dönüşte IMU baştan kurulur. Dönüş: IMU durumu. */<\/span>", "static uint8_t do_pause(void)", "{", "    hw_stop();", "    spi_to_worker = 1U;", "    publish(0U);                        <span class=\"c\">// ekran ve PC duraklamayı \"IMU YOK\" olarak görür<\/span>", "    (void)xSemaphoreGive(pause_ack);", "    while (wait_any(IMU_BIT_RESUME, pdMS_TO_TICKS(1000)) == 0U)", "    {", "    }", "    spi_to_worker = 0U;", "    uint8_t ok = (uint8_t)hw_start();", "    seismic_rebase(&amp;seis);", "    publish(ok);", "    return ok;", "}"]}, {"id": "test", "title": "handle_test()", "file": "App/Src/bringup.c", "start": 365, "html": ["<span class=\"c\">/* TEST_REQ yönlendirme; bilinmeyen test/op BAD_ARG. Reset eylemleri cevaptan sonra ertelenir. */<\/span>", "static void handle_test(const TestReq *t)", "{", "    switch (t-&gt;test)", "    {", "        case TEST_CLOCK:", "            if (t-&gt;op == 0U)", "            {", "                reply_clock();", "                return;", "            }", "            break;", "        case TEST_LINK:", "            if (t-&gt;op == 0U)", "            {", "                reply_link();", "                return;", "            }", "            break;", "        case TEST_SDRAM:", "        case TEST_LTDC:", "        case TEST_DMA2D:", "        case TEST_IMU:", "            if (t-&gt;op == 0U)", "            {", "                start_job(t-&gt;test, 0U);", "                return;", "            }", "            break;", "        case TEST_SOAK:", "            if (t-&gt;op == 0U)", "            {", "                uint16_t s = (t-&gt;arg_len &gt;= 2U) ? msg_get_u16(t-&gt;arg) : (uint16_t)SOAK_DEFAULT_S;", "                if ((s == 0U) || (s &gt; SOAK_MAX_S))", "                {", "                    break;", "                }", "                start_job(TEST_SOAK, s);", "                return;", "            }", "            if (t-&gt;op == 1U)                                    <span class=\"c\">// yankı: yük olduğu gibi geri<\/span>", "            {", "                MsgBuf m;", "                msg_test_rsp(&amp;m, TEST_SOAK, 1U, TST_OK);", "                msg_bytes(&amp;m, t-&gt;arg, t-&gt;arg_len);", "                if (m.ok == 0U)", "                {", "                    break;                                      <span class=\"c\">// 114 bayttan uzun yankı sığmaz<\/span>", "                }", "                ++soak_echo;", "                send_msg(&amp;m);", "                return;", "            }", "            break;", "        case TEST_RESET:", "            if (t-&gt;op == 0U)", "            {", "                reply_reset_info();", "                return;", "            }", "            if ((t-&gt;op &gt;= 1U) &amp;&amp; (t-&gt;op &lt;= 4U))", "            {", "                reply_status(TEST_RESET, t-&gt;op, TST_OK);", "                if (t-&gt;op == 1U)", "                {", "                    feed_stop = 1U;                             <span class=\"c\">// supervisor beslemeyi keser: IWDG 1,36-3,77 s<\/span>", "                }", "                else", "                {", "                    action = (uint8_t)(t-&gt;op - 1U);             <span class=\"c\">// 2 -&gt; SW_RESET, 3 -&gt; FATAL, 4 -&gt; HARDFAULT<\/span>", "                    action_at = (uint32_t)xTaskGetTickCount();", "                }", "                return;", "            }", "            break;", "        case TEST_DISPLAY:", "            if (t-&gt;op == 0U)", "            {", "                reply_display();", "                return;", "            }", "            if ((t-&gt;op == 1U) &amp;&amp; (t-&gt;arg_len &gt;= 1U))", "            {", "                DisplayStats d;", "                if (display_stats(&amp;d) == 0)", "                {", "                    reply_status(TEST_DISPLAY, 1U, TST_NO_DEVICE);", "                    return;", "                }", "                display_freeze(t-&gt;arg[0]);              <span class=\"c\">// 1: dondur, 0: devam (LCD-D1/D2 SWD dökümü için)<\/span>", "                reply_status(TEST_DISPLAY, 1U, TST_OK);", "                return;", "            }", "            break;", "        case TEST_SEIS:", "            if (t-&gt;op == 0U)", "            {", "                reply_status(TEST_SEIS, 0U, (imu_request_cal() &gt; 0) ? TST_STARTED : TST_NO_DEVICE);", "                return;", "            }", "            if (t-&gt;op == 1U)", "            {", "                int r = imu_request_full();", "                reply_status(TEST_SEIS, 1U, (r &gt; 0) ? TST_STARTED : ((r == 0) ? TST_BUSY : TST_NO_DEVICE));", "                return;", "            }", "            if (t-&gt;op == 2U)", "            {", "                reply_imu_stats();", "                return;", "            }", "            if ((t-&gt;op == 3U) &amp;&amp; (t-&gt;arg_len &gt;= 1U) &amp;&amp; (t-&gt;arg[0] &lt;= 2U))", "            {", "                reply_thr(t-&gt;arg[0]);", "                return;", "            }", "            break;", "        case TEST_TASKS:", "            if (t-&gt;op == 0U)", "            {", "                reply_tasks();", "                return;", "            }", "            break;", "        default:", "            break;", "    }", "    reply_status(t-&gt;test, t-&gt;op, TST_BAD_ARG);", "}"]}, {"id": "sov", "title": "seis_overlay()", "file": "App/Display/display.c", "start": 116, "html": ["<span class=\"c\">/* Kartın IMU özetini sahneye uygular: seviye, M, sismograf ve sarsıntı her zaman yerel; IMU yoksa uyarı;<\/span>", "<span class=\"c\">   CAL / A_FULL sürerken ve bittikten sonra 3 s alt şeritte bant. Özet yoksa (IMU modülü başlamadı) sahne değişmez. */<\/span>", "static void seis_overlay(Scene *s)", "{", "    SeisSummary q;", "", "    if (imu_seis_peek(&amp;q) == 0)", "    {", "        return;", "    }", "    s-&gt;quake = (uint8_t)((s-&gt;quake &amp; ~0x03U) | (q.level &amp; 0x03U));", "    s-&gt;m10 = q.m10;", "    s-&gt;shake_px = seis_shake_px(q.m10);", "    memcpy(s-&gt;seis, q.ring, SCENE_SEIS_N);", "    s-&gt;seis_valid = 1U;", "    if (q.imu_ok == 0U)", "    {", "        s-&gt;overlay |= SCN_OV_IMU_LOST;", "    }", "    else", "    {", "        s-&gt;overlay &amp;= (uint8_t)~SCN_OV_IMU_LOST;", "    }", "", "    uint32_t now = (uint32_t)xTaskGetTickCount();", "    int cal_recent = (q.cal_end_ms != 0U) &amp;&amp; ((uint32_t)(now - q.cal_end_ms) &lt; BAND_SHOW_MS);", "    int full_recent = (q.full_end_ms != 0U) &amp;&amp; ((uint32_t)(now - q.full_end_ms) &lt; BAND_SHOW_MS);", "    if ((q.cal &amp; SEIS_CAL_BUSY) != 0U)", "    {", "        s-&gt;ticker_len = 0U;", "        band_put(s, \"KALİBRASYON: kartı sabit tutun %\");", "        band_num(s, q.cal_pct, 0);", "        band_put(s, \" · \");", "        band_num(s, q.cal_left_ds, 1);", "        band_put(s, \" s\");", "    }", "    else if (cal_recent != 0)", "    {", "        s-&gt;ticker_len = 0U;", "        band_put(s, ((q.cal &amp; SEIS_CAL_FAIL) != 0U) ? \"KALİBRASYON OLMADI: kart durmadı\" : \"KALİBRASYON TAMAM: IMU sıfırlandı\");", "    }", "    else if (q.full_left != 0U)", "    {", "        s-&gt;ticker_len = 0U;", "        band_put(s, \"A_FULL ÖLÇÜMÜ: en güçlü sallayın · \");", "        band_num(s, q.full_left, 1);", "        band_put(s, \" s\");", "    }", "    else if (full_recent != 0)", "    {", "        s-&gt;ticker_len = 0U;", "        band_put(s, \"A_FULL = \");", "        band_num(s, q.full_mg, 0);", "        band_put(s, \" mg (yeni ölçek)\");", "    }", "}"]}], "anchors": {"isr.cb": [0, 15], "drain.pos": [1, 6], "drain.send": [1, 20], "link.recv": [2, 8], "link.push": [2, 18], "onf.sess": [3, 23], "onf.test": [3, 33], "onf.feed": [3, 37], "feed.pub": [4, 29], "disp.peek": [5, 61], "disp.build": [5, 71], "disp.show": [5, 81], "work.recv": [6, 7], "work.pause": [6, 16], "work.run": [6, 25], "tx.wait": [7, 13], "tx.encode": [8, 4], "tx.start": [8, 9], "sup.delay": [9, 10], "sup.feed": [9, 15], "imu.cmd": [10, 50], "imu.pause": [14, 7], "imu.cal": [13, 6], "imu.full": [13, 12], "imu.drdy": [10, 51], "imu.read": [10, 68], "imu.att": [11, 18], "imu.seis": [11, 62], "imu.ev": [11, 68], "imu.view": [12, 25], "imu.link": [15, 97], "imu.wpause": [6, 18], "imu.tx": [7, 27], "imu.disp": [16, 30], "imu.resume": [14, 8], "imu.peek": [5, 65]}};
+/* 19_Algoritmalar ortak oynatıcı.
+   CODE (build.py üretir): blocks[] = {id, title, file, start, html[]}; anchors{id: [blok, satır]}.
+   Algoritmanın JS eşi tr(id, vars) çağırır; CodeView o çapanın satırını vurgular, VarView değişkenleri gösterir.
+   Çapa metinleri build.py'de C kaynağında tek tek aranır: kod değişip çapa kaybolursa sayfa üretilmez. */
+'use strict';
+const ALGO = (function () {
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function fmt(v) {
+    if (v === null || v === undefined) return '-';
+    if (Array.isArray(v) || ArrayBuffer.isView(v)) return '[' + Array.from(v).map(fmt).join(', ') + ']';
+    if (typeof v === 'number') {
+      if (Number.isInteger(v)) return String(v);
+      const a = Math.abs(v);
+      if (a !== 0 && (a < 1e-3 || a >= 1e5)) return v.toExponential(3);
+      return v.toFixed(4);
+    }
+    return String(v);
+  }
+
+  /* Gömülü kod görünümü: sekmeler (blok başına) + satır numaralı pre. */
+  function CodeView(root, code, ids) {
+    const blocks = ids.map(id => code.blocks.findIndex(b => b.id === id));
+    const tabs = el('div', 'tabs');
+    tabs.setAttribute('role', 'tablist');
+    const file = el('div', 'codefile');
+    const pres = [];
+    const lines = [];
+    let cur = -1;
+    let hit = null;
+    const seen = new Set();
+    blocks.forEach((bi, k) => {
+      if (bi < 0) throw new Error('kod bloğu yok: ' + ids[k]);
+      const b = code.blocks[bi];
+      const t = el('button', 'tab', b.title);
+      t.type = 'button';
+      t.setAttribute('role', 'tab');
+      t.addEventListener('click', () => show(k));
+      tabs.appendChild(t);
+      const pre = el('pre', 'codepre');
+      pre.setAttribute('role', 'tabpanel');
+      pre.tabIndex = 0;
+      const ls = b.html.map((h, i) => {
+        const s = el('span', 'ln');
+        s.innerHTML = '<i>' + (b.start + i) + '</i>' + h;
+        pre.appendChild(s);
+        return s;
+      });
+      pre.hidden = true;
+      pres.push(pre);
+      lines.push(ls);
+    });
+    root.appendChild(tabs);
+    pres.forEach(p => root.appendChild(p));
+    root.appendChild(file);
+
+    function show(k) {
+      if (k === cur) return;
+      cur = k;
+      pres.forEach((p, i) => { p.hidden = i !== k; });
+      Array.from(tabs.children).forEach((t, i) => t.setAttribute('aria-selected', i === k ? 'true' : 'false'));
+      const b = code.blocks[blocks[k]];
+      file.textContent = b.file + ' : ' + b.start + '–' + (b.start + b.html.length - 1);
+    }
+
+    function locate(id) {
+      const a = code.anchors[id];
+      if (!a) return null;
+      const k = blocks.indexOf(a[0]);
+      return k < 0 ? null : { k: k, line: lines[k][a[1]] };
+    }
+
+    /* Satırı vurgular; pre kendi içinde kayar, sayfa kaymaz. */
+    function mark(id) {
+      const p = locate(id);
+      if (!p) return;
+      show(p.k);
+      if (hit) hit.classList.remove('hit');
+      hit = p.line;
+      hit.classList.add('hit');
+      hit.classList.add('seen');
+      seen.add(hit);
+      const pre = pres[p.k];
+      const top = hit.offsetTop - pre.clientHeight / 2 + hit.offsetHeight / 2;
+      pre.scrollTop = Math.max(0, top);
+    }
+
+    function trail(ids2) { ids2.forEach(id => { const p = locate(id); if (p) { p.line.classList.add('seen'); seen.add(p.line); } }); }
+    function clear() { seen.forEach(l => l.classList.remove('seen')); seen.clear(); if (hit) hit.classList.remove('hit'); hit = null; }
+
+    show(0);
+    return { mark, trail, clear, show };
+  }
+
+  /* Değişken tablosu: son çapadaki değerler. */
+  function VarView(root) {
+    const info = el('div', 'stepinfo', 'Adım bekleniyor.');
+    const tbl = el('table', 'vars');
+    root.appendChild(info);
+    root.appendChild(tbl);
+    return {
+      show(title, vars) {
+        info.textContent = title;
+        tbl.textContent = '';
+        Object.keys(vars || {}).forEach(k => {
+          const tr = el('tr');
+          tr.appendChild(el('td', '', k));
+          tr.appendChild(el('td', '', fmt(vars[k])));
+          tbl.appendChild(tr);
+        });
+      }
+    };
+  }
+
+  /* İz kaydı: algoritmanın tr çağrılarını toplar. */
+  function Recorder() {
+    const ev = [];
+    return { ev, tr: (id, vars) => ev.push({ id, vars }) };
+  }
+
+  /* Üst gezinme: data-name taşıyan her bölüm için renkli nokta + sıra numarası. */
+  function nav() {
+    const wrap = document.getElementById('navWrap');
+    if (!wrap) return;
+    document.querySelectorAll('section[data-name]').forEach((s, i) => {
+      let c = getComputedStyle(s).getPropertyValue('--acc').trim() || '#9DBF7E';
+      if (c === '#0B0F1A') c = '#9DBF7E';
+      const a = el('a', 'pill');
+      a.href = '#' + s.id;
+      a.style.setProperty('--c', c);
+      a.innerHTML = '<i></i>' + s.getAttribute('data-name') + ' <small>' + String(i + 1).padStart(2, '0') + '</small>';
+      wrap.appendChild(a);
+    });
+  }
+
+  /* Bölüm görünür olunca yumuşak giriş (hareket azaltılmışsa yok). */
+  function reveal() {
+    nav();
+    document.documentElement.classList.add('js');
+    const els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(e => io.observe(e));
+  }
+
+  /* Tuval: CSS genişliğine göre piksel yoğunluğu. */
+  function fitCanvas(cv, h) {
+    const w = cv.clientWidth || 600;
+    const r = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) {
+      cv.width = Math.round(w * r);
+      cv.height = Math.round(h * r);
+      cv.style.height = h + 'px';
+    }
+    const g = cv.getContext('2d');
+    g.setTransform(r, 0, 0, r, 0, 0);
+    return { g, w, h };
+  }
+
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  return { el, fmt, CodeView, VarView, Recorder, reveal, fitCanvas, reduced };
+})();
+/* Mimari sayfası: task / nesne şeması, senaryo adımları, adım başına kod satırı (a: çapa).
+   Çapalar code.json'da depodaki gerçek kaynakta aranır; bir satır değişip çapa kaybolursa sayfa üretilmez. */
+(function () {
+'use strict';
+const { el, CodeView } = ALGO;
+ALGO.reveal();
+
+const NS = 'http://www.w3.org/2000/svg';
+const W = 160, H = 54;
+const NODES = {
+  pc:     [20, 40, 'PC uygulaması', 'Web Serial, 1 Mbaud', 'hw'],
+  urx:    [210, 40, 'USART1 RX', 'DMA2 S2, dairesel 1 KB', 'hw'],
+  drain:  [400, 40, 'uart_rx_drain()', 'ISR: HT / TC / IDLE', 'isr'],
+  rxs:    [590, 40, 'rx_stream', 'StreamBuffer 2 KB', 'obj'],
+  link:   [780, 40, 'link_task · P4', 'çerçeve → yönlendirme', 'task'],
+  utx:    [210, 170, 'USART1 TX', 'DMA + TC kesmesi', 'hw'],
+  tx:     [400, 170, 'tx_task · P2', 'UART TX\'in tek sahibi', 'task'],
+  txq:    [590, 170, 'tx_q', 'Queue, 8 çerçeve', 'obj'],
+  scenemb: [780, 170, 'scene_mb', '1 sahne, üzerine yaz', 'obj'],
+  sup:    [20, 300, 'supervisor · P6', '100 ms', 'task'],
+  iwdg:   [210, 300, 'IWDG', 'bağımsız watchdog', 'hw'],
+  workq:  [590, 300, 'work_q', 'Queue, 1 iş', 'obj'],
+  disp:   [780, 300, 'display_task · P1', '33 ms, 30 kare/s', 'task'],
+  imu:    [20, 430, 'IMU (MPU-6515)', '1 kHz DRDY, FIFO', 'hw'],
+  imut:   [210, 430, 'imu_task · P5', 'att_update → seismic', 'task'],
+  seismb: [400, 430, 'seismic_mb', '1 özet, 20 Hz', 'obj'],
+  worker: [590, 430, 'worker_task · P1', 'uzun testler, SPI2', 'task'],
+  lcd:    [780, 430, 'LCD 480×272', 'LTDC + DMA2D', 'hw']
+};
+const EDGES = {
+  'pc-urx': 'M180,67 H210', 'urx-drain': 'M370,67 H400', 'drain-rxs': 'M560,67 H590', 'rxs-link': 'M750,67 H780',
+  'link-txq': 'M810,94 V132 H690 V170', 'link-scenemb': 'M900,94 V170', 'link-workq': 'M850,94 V146 H575 V327 H590',
+  'txq-tx': 'M590,197 H560', 'tx-utx': 'M400,197 H370', 'utx-pc': 'M210,197 H100 V94',
+  'scenemb-disp': 'M860,224 V300', 'disp-lcd': 'M860,354 V430', 'sup-iwdg': 'M180,327 H210',
+  'workq-worker': 'M670,354 V430', 'worker-txq': 'M750,457 H765 V210 H750',
+  'imu-imut': 'M180,457 H210', 'imut-seismb': 'M370,457 H400',
+  'seismb-disp': 'M480,430 V395 H800 V354', 'seismb-tx': 'M440,430 V224', 'imut-txq': 'M300,430 V250 H620 V224',
+  'link-imut': 'M920,40 V16 H985 V515 H290 V484', 'worker-imut': 'M640,484 V500 H330 V484'
+};
+const PLAN_EDGES = new Set([]);                 // imu_task kartta (05.12.2026): kesikli (eklenecek) ok kalmadı
+
+/* Senaryolar: n = yanan kutular, e = verinin geçtiği oklar, a = kod çapası, t = açıklama, p = eklenecek */
+const RX = [
+  { n: ['pc'], e: ['pc-urx'], t: 'PC çerçeveyi gönderir: SYNC, başlık, yük, CRC. Baytlar 1 Mbaud ile USART1\'e gelir.' },
+  { n: ['urx'], e: ['urx-drain'], a: 'isr.cb', t: 'DMA baytları dairesel tampona yazar. Yarı dolu, dolu ya da hat boşta kesmesi bu callback\'i çağırır.' },
+  { n: ['drain'], a: 'drain.pos', t: 'DMA\'nın yazdığı yer canlı NDTR yazmacından okunur (H-24: HAL\'in verdiği sabit boy geç işlenince eski veri yeniden veriliyordu).' },
+  { n: ['drain', 'rxs'], e: ['drain-rxs'], a: 'drain.send', t: 'Yeni baytlar xStreamBufferSendFromISR ile rx_stream\'e. Akış doluysa kayıp sayılır, ayrıştırıcı yarım çerçeveyi atar.' },
+  { n: ['rxs', 'link'], e: ['rxs-link'], a: 'link.recv', t: 'link_task akıştan en çok 64 B okur; 20 ms bekler (yarım çerçeve denetimi bu periyotta).' },
+  { n: ['link'], a: 'link.push', t: 'frame_push: durum makinesi SYNC → başlık → yük → CRC. Tam ve doğru çerçeve on_frame\'e gider.' },
+  { n: ['link'], a: 'onf.sess', t: 'Oturum numarası kartınki değilse çerçeve uygulanmaz (eski oturumun isteği).' }
+];
+const TX = [
+  { n: ['txq', 'tx'], e: ['txq-tx'], a: 'tx.wait', t: 'tx_task bildirimle uyanır (en geç bir sonraki 50 ms SEIS anında yine bakar) ve tx_q\'yu boşaltır.' },
+  { n: ['tx'], a: 'tx.encode', t: 'frame_encode: SEQ burada, tek yerde atanır; çerçeve CRC ile kapanır.' },
+  { n: ['tx', 'utx'], e: ['tx-utx'], a: 'tx.start', t: 'DMA ile gönderim başlar; TC kesmesi 5 ms içinde gelmezse aktarım iptal edilir ve sayılır.' },
+  { n: ['utx', 'pc'], e: ['utx-pc'], t: 'PC cevabı alır.' }
+];
+const SCENARIOS = [
+  { name: 'PC sahnesi → LCD', steps: RX.concat([
+    { n: ['link', 'scenemb'], e: ['link-scenemb'], a: 'onf.feed', t: 'Sahne çerçevesi (0x0D/0x0E/0x0F) display_feed\'e verilir.' },
+    { n: ['scenemb'], a: 'feed.pub', t: 'R, S ve P parçaları aynı seq\'i taşıyorsa sahne xQueueOverwrite ile yayımlanır: eskisi silinir, en son sahne yeter.' },
+    { n: ['scenemb', 'disp'], e: ['scenemb-disp'], a: 'disp.peek', t: 'display_task her 33 ms\'de son sahneyi xQueuePeek ile okur (PC yoksa varsayılan sahne).' },
+    { n: ['disp'], a: 'disp.build', t: 'scene_build: sahne çizim işlemleri listesine çevrilir; büyük işlemler DMA2D, küçükler CPU ile arka tampona.' },
+    { n: ['disp', 'lcd'], e: ['disp-lcd'], a: 'disp.show', t: 'ltdc_show: ön/arka tampon dikey boşlukta değişir; LCD yeni kareyi gösterir.' }
+  ]) },
+  { name: 'Test isteği → cevap', steps: RX.concat([
+    { n: ['link'], a: 'onf.test', t: 'TEST_REQ çözülür, handle_test\'e gider. Kısa testler hemen cevaplanır.' },
+    { n: ['link', 'workq'], e: ['link-workq'], a: 'onf.test', t: 'Uzun test (SDRAM, LTDC, IMU, soak) work_q\'ya; kuyruk doluysa BUSY cevabı.' },
+    { n: ['workq', 'worker'], e: ['workq-worker'], a: 'work.recv', t: 'worker_task işi alır (sonlu bekleme: 1000 ms).' },
+    { n: ['worker', 'disp'], a: 'work.pause', t: 'Grafik testlerinde ekran duraklatılır: display_task katmanı FB0\'a alır ve pause_ack verir.' },
+    { n: ['worker'], a: 'work.run', t: 'Test koşar; sonuç TEST_RSP olarak hazırlanır.' },
+    { n: ['worker', 'txq'], e: ['worker-txq'], a: 'work.run', t: 'Sonuç tx_q\'ya değerle kopyalanır, tx_task\'a bildirim gider.' }
+  ]).concat(TX) },
+  { name: 'IMU sarsıntısı → deprem', steps: [
+    { n: ['imu', 'imut'], e: ['imu-imut'], a: 'imu.drdy', t: 'IMU her noktada (1 kHz) DRDY verir; EXTI6 ISR 10 noktada bir imu_task\'a DRDY biti gönderir (FreeRTOS 10.2: tek bildirim değeri, bitler).' },
+    { n: ['imut'], a: 'imu.read', t: 'Biriken noktalar FIFO\'dan tek SPI2 DMA ile okunur; bitiş SPI_DONE biti (5 ms sınır). Sayım bozulursa FIFO boşaltılıp eşitlenir.' },
+    { n: ['imut'], a: 'imu.att', t: 'att_update: H6 yönelim süzgeci (quaternion + Kalman).' },
+    { n: ['imut'], a: 'imu.seis', t: 'Her noktadan yer çekimi çıkarılır ve seismic_point\'e verilir (A-21 sayfası).' },
+    { n: ['imut', 'txq'], e: ['imut-txq'], a: 'imu.ev', t: 'Olay (ONSET, LEVEL_UP, LEVEL_DOWN, END) QUAKE çerçevesi olarak tx_q\'ya: 0 bekleme, doluysa sayaç.' },
+    { n: ['txq', 'tx', 'utx', 'pc'], e: ['txq-tx', 'tx-utx', 'utx-pc'], a: 'tx.start', t: 'tx_task olayı PC\'ye gönderir; depo simülasyonu deprem tepkisini uygular (A-15).' },
+    { n: ['imut', 'seismb'], e: ['imut-seismb'], a: 'imu.view', t: 'Her 50 ms özet (seviye, M, PGA, sismograf, CAL) seismic_mb\'ye yazılır; eskisi üzerine yazılır.' },
+    { n: ['seismb', 'disp'], e: ['seismb-disp'], a: 'imu.peek', t: 'display_task her karede özeti okur (seis_overlay): deprem paneli PC bağlı olmasa da canlı.' },
+    { n: ['seismb', 'tx'], e: ['seismb-tx'], a: 'imu.tx', t: 'tx_task 50 ms\'de bir özeti SEIS çerçevesiyle PC\'ye yollar (kuyruktaki çerçeveler önce).' }
+  ] },
+  { name: 'CAL / A_FULL komutu', steps: RX.concat([
+    { n: ['link', 'imut'], e: ['link-imut'], a: 'imu.link', t: 'TEST_REQ test 10 op 0: link_task imu_task\'a CAL bitini verir ve STARTED cevaplar (IMU yoksa NO_DEVICE).' },
+    { n: ['imut'], a: 'imu.cmd', t: 'imu_task her blokta komut bitlerine bakar; bitler yerel birikimde tutulduğu için hiçbiri kaybolmaz.' },
+    { n: ['imut'], a: 'imu.cal', t: 'att_calibrate: kart 1 s dururken pencere ölçülür; durmazsa 10 s\'de vazgeçilir (A-21, bölüm 04).' },
+    { n: ['imut'], a: 'imu.full', t: 'op 1 (A_FULL ölç) gelseydi: seismic_full_begin, 5 s ölçüm. Deprem sürüyorsa başlamaz, BUSY sayılır (A-21, bölüm 05).' },
+    { n: ['imut', 'seismb', 'disp'], e: ['imut-seismb', 'seismb-disp'], a: 'imu.disp', t: 'CAL durumu özette: LCD\'nin alt şeridinde kalibrasyon bandı (pencere %, kalan süre), bitince 3 s TAMAM ya da OLMADI.' },
+    { n: ['seismb', 'tx', 'utx', 'pc'], e: ['seismb-tx', 'tx-utx', 'utx-pc'], a: 'imu.tx', t: 'Aynı durum SEIS çerçevesiyle PC\'de de görünür.' }
+  ]) },
+  { name: 'Worker IMU testi', steps: RX.concat([
+    { n: ['link', 'workq', 'worker'], e: ['link-workq', 'workq-worker'], a: 'work.recv', t: 'HW-06 (IMU testi) worker\'a gelir.' },
+    { n: ['worker', 'imut'], e: ['worker-imut'], a: 'imu.wpause', t: 'SPI2\'nin sahibi imu_task: worker imu_pause() ile PAUSE biti verir, pause_ack semaforunu bekler (≤ 50 ms); gelmezse test BUSY.' },
+    { n: ['imut'], a: 'imu.pause', t: 'imu_task IMU kesmesini kapatır, SPI bildirimlerini worker\'a yönlendirir, onaylar ve RESUME bekler.' },
+    { n: ['worker'], a: 'work.run', t: 'Test SPI2\'yi tek başına kullanır.' },
+    { n: ['worker', 'imut'], e: ['worker-imut'], a: 'imu.resume', t: 'imu_resume(): imu_task IMU\'yu baştan kurar (test onu sıfırladı), sismik süzgeci rebase eder (sıçrama olmasın).' }
+  ]) },
+  { name: 'Watchdog besleme', steps: [
+    { n: ['sup'], a: 'sup.delay', t: 'supervisor_task 100 ms\'de bir uyanır (vTaskDelayUntil: kayma birikmez).' },
+    { n: ['sup', 'iwdg'], e: ['sup-iwdg'], a: 'sup.feed', t: 'watchdog_feed: IWDG\'nin tek besleyicisi. Faz 6\'da sağlık kararına bağlanacak.' }
+  ] }
+];
+
+/* ---------- şema ---------- */
+const svg = document.getElementById('flow');
+const nodeEl = {};
+const edgeEl = {};
+Object.keys(EDGES).forEach(id => {
+  const p = document.createElementNS(NS, 'path');
+  p.setAttribute('d', EDGES[id]);
+  p.setAttribute('class', 'edge' + (PLAN_EDGES.has(id) ? ' plan' : ''));
+  svg.appendChild(p);
+  edgeEl[id] = p;
+});
+Object.keys(NODES).forEach(id => {
+  const [x, y, title, sub, kind, plan] = NODES[id];
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('class', 'node ' + kind + (plan ? ' plan' : ''));
+  const r = document.createElementNS(NS, 'rect');
+  r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', W); r.setAttribute('height', H); r.setAttribute('rx', 10);
+  const t1 = document.createElementNS(NS, 'text');
+  t1.setAttribute('x', x + 10); t1.setAttribute('y', y + 22); t1.textContent = title;
+  const t2 = document.createElementNS(NS, 'text');
+  t2.setAttribute('x', x + 10); t2.setAttribute('y', y + 41); t2.setAttribute('class', 's'); t2.textContent = sub;
+  g.appendChild(r); g.appendChild(t1); g.appendChild(t2);
+  svg.appendChild(g);
+  nodeEl[id] = g;
+});
+const tok = document.createElementNS(NS, 'circle');
+tok.setAttribute('r', 7);
+tok.setAttribute('class', 'tok');
+tok.style.display = 'none';
+svg.appendChild(tok);
+
+/* ---------- oynatıcı ---------- */
+const code = CodeView(document.getElementById('cvCode'), CODE, CODE.blocks.map(b => b.id));
+const S = { sc: 0, i: -1, play: false, timer: 0, anim: 0 };
+const chipBox = document.getElementById('scChips');
+const list = document.getElementById('stepList');
+const txt = document.getElementById('stepTxt');
+const bPlay = document.getElementById('bPlay');
+SCENARIOS.forEach((sc, k) => {
+  const b = el('button', 'chip', sc.name + (sc.plan ? ' (eklenecek)' : ''));
+  b.type = 'button';
+  b.addEventListener('click', () => load(k));
+  chipBox.appendChild(b);
+});
+
+function load(k) {
+  stop();
+  S.sc = k;
+  S.i = -1;
+  Array.from(chipBox.children).forEach((c, j) => c.setAttribute('aria-pressed', j === k ? 'true' : 'false'));
+  list.textContent = '';
+  SCENARIOS[k].steps.forEach((s, j) => {
+    const li = el('li', s.p ? 'plan' : '');
+    li.appendChild(el('span', '', s.t));
+    li.tabIndex = 0;
+    li.addEventListener('click', () => { stop(); go(j); });
+    li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stop(); go(j); } });
+    list.appendChild(li);
+  });
+  code.clear();
+  paint(null);
+  txt.textContent = SCENARIOS[k].steps.length + ' adım. Adım ya da Oynat ile başlayın.';
+}
+
+function paint(step) {
+  Object.keys(nodeEl).forEach(id => nodeEl[id].classList.toggle('on', !!(step && step.n && step.n.includes(id))));
+  Object.keys(edgeEl).forEach(id => edgeEl[id].classList.toggle('on', !!(step && step.e && step.e.includes(id))));
+}
+
+/* Token: adımdaki okların üzerinden sırayla geçer (hareket azaltılmışsa yalnız vurgu) */
+function fly(edges) {
+  cancelAnimationFrame(S.anim);
+  tok.style.display = 'none';
+  if (!edges || !edges.length || ALGO.reduced) return;
+  const paths = edges.map(id => edgeEl[id]);
+  const lens = paths.map(p => p.getTotalLength());
+  const total = lens.reduce((a, b) => a + b, 0);
+  const t0 = performance.now();
+  const dur = 500 + edges.length * 250;
+  tok.style.display = '';
+  function f(t) {
+    let d = Math.min(1, (t - t0) / dur) * total;
+    let k = 0;
+    while (k < paths.length - 1 && d > lens[k]) { d -= lens[k]; k++; }
+    const pt = paths[k].getPointAtLength(Math.min(d, lens[k]));
+    tok.setAttribute('cx', pt.x);
+    tok.setAttribute('cy', pt.y);
+    if (t - t0 < dur) S.anim = requestAnimationFrame(f);
+  }
+  S.anim = requestAnimationFrame(f);
+}
+
+function go(j) {
+  const steps = SCENARIOS[S.sc].steps;
+  if (j < 0 || j >= steps.length) return;
+  S.i = j;
+  const s = steps[j];
+  paint(s);
+  fly(s.e);
+  Array.from(list.children).forEach((li, k) => li.classList.toggle('on', k === j));
+  if (s.a) {
+    code.clear();
+    code.mark(s.a);
+  }
+  txt.textContent = (j + 1) + ' / ' + steps.length + ' · ' + s.t + (s.p ? '  (eklenecek)' : '');
+}
+
+function stop() {
+  S.play = false;
+  clearTimeout(S.timer);
+  bPlay.textContent = 'Oynat';
+}
+
+function tick() {
+  if (!S.play) return;
+  if (S.i >= SCENARIOS[S.sc].steps.length - 1) { stop(); return; }
+  go(S.i + 1);
+  S.timer = setTimeout(tick, 2200);
+}
+
+bPlay.addEventListener('click', () => {
+  if (S.play) { stop(); return; }
+  if (S.i >= SCENARIOS[S.sc].steps.length - 1) S.i = -1;
+  S.play = true;
+  bPlay.textContent = 'Duraklat';
+  tick();
+});
+document.getElementById('bStep').addEventListener('click', () => { stop(); go(S.i + 1); });
+document.getElementById('bPrev').addEventListener('click', () => { stop(); go(S.i - 1); });
+document.getElementById('bReset').addEventListener('click', () => load(S.sc));
+load(0);
+})();
+</script>
+</body>
+</html>

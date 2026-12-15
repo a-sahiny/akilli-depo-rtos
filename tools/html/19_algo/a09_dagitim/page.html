@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · A-09 İş dağıtıcı ve yaşlandırma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@@STYLE@@
+.mapwrap{overflow-x:auto;border-radius:10px}
+.mapwrap canvas{min-width:340px}
+.robots{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px;font:12.5px/1.4 var(--mono)}
+@media (min-width:640px){.robots{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.robots div{background:var(--chip);border:1px solid var(--card-line);border-radius:8px;padding:6px 8px;min-width:0;overflow-wrap:anywhere}
+.robots b{display:block}
+.evlog li.wr b{color:var(--amber)}
+.evlog li.cr b{color:#E58A90}
+.evlog li.ok b{color:var(--lime)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font:12.5px/1.4 var(--mono);color:var(--mu)}
+.legend i{display:inline-block;width:18px;height:10px;vertical-align:middle;margin-right:6px;border-radius:2px}
+</style>
+</head>
+<body>
+
+<header class="band dark hero" style="--acc:var(--lime)">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="eyebrow">Akıllı Depo · 19 Algoritmalar · A-09 · 05.12.2026</div>
+    <h1>Hangi iş, hangi robota:<br><span>dağıtıcı ve yaşlandırma.</span></h1>
+    <p class="lead">PC iş ekler (JOB_ADD: alma istasyonu, teslim istasyonu, öncelik). Kart 100 ms'de bir sıradaki işleri skor sırasıyla dolaşır ve her işi alma noktasına en yakın boş taşıyıcıya verir. Acil iş öne geçer ama bekleyen iş her saniye bir puan kazanır: hiçbir iş sonsuza dek beklemez. Yolu kapanan robot da kurala bağlıdır: 2 s içinde yol bulunmazsa yüksüzse işini sıraya bırakır, yüklüyse yükü üstünde parka gider. Bu sayfadaki depo animasyonu her kararı C koduyla aynı JS kodundan alır.</p>
+    <div class="kpis">
+      <div class="kpi"><b><em>@@KPI_CHECKS:dispatch_test@@</em> + <em>7</em></b><span>birim kontrolü + depo senaryosu geçti</span></div>
+      <div class="kpi"><b><em class="cy">@@NUM:dp_js:çağrının@@</em> çağrı</b><span>JS ve C'de satır satır aynı</span></div>
+      <div class="kpi"><b>skor = <em>10</em>·acil + yaş</b><span>yaş tavanı 60 s</span></div>
+      <div class="kpi"><b><em>2 s</em> yolsuz</b><span>sonra iş sıraya / robot parka</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Bölümler"><div class="wrap" id="navWrap"></div></nav>
+
+<section class="band" id="ne" data-name="Ne yapar" style="--acc:var(--lime);--acc-ink:var(--lime-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">01</div>
+      <div><div class="eyebrow">İş tablosu · skor · atama</div><h2>Dağıtıcı nasıl karar verir</h2></div>
+      <div class="goal"><strong>Kısaca:</strong> iş tablosu 32 kayıttır. Her 100 ms'de boştaki taşıyıcılar toplanır (parkta ya da parka giden, işi olmayan, iletişimi olan). İşler skoru en yüksekten başlayarak dolaşılır; her iş için önce alma → teslim yolu var mı bakılır, sonra alma noktasına en ucuz yolu olan boş robot seçilir.</div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>İş kaydı (<code>Job</code>)</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>Alan</th><th>Anlamı</th></tr></thead>
+          <tbody>
+            <tr><td><code>id</code></td><td>PC'nin verdiği kimlik; tabloda iki kez olamaz (JA_DUPLICATE)</td></tr>
+            <tr><td><code>pickup</code>, <code>drop</code></td><td>Yükleme istasyonu (Y1 = A0, Y2 = C0) ve teslim istasyonu (T1 = A4, T2 = C4); başka düğüm JA_BAD_ARG</td></tr>
+            <tr><td><code>prio</code></td><td>0 normal, 1 acil</td></tr>
+            <tr><td><code>state</code></td><td>PENDING (sırada) → ASSIGNED (robot yüke gidiyor) → LOADED (yük robotta) → kayıt boşalır (iş bitti)</td></tr>
+            <tr><td><code>enq_ms</code></td><td>Sıraya giriş anı. İş sıraya geri dönse de korunur: yaşı kaybolmaz</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h3>Skor (<code>dispatch_score</code>)</h3>
+        <pre class="code"><span class="l">yaş_s = (şimdi − enq_ms) / 1000      // tam saniye, sayaç sarması güvenli</span><span class="l">skor  = 10 · prio + min(yaş_s, 60)</span><span class="l">eşitlikte küçük kimlik önce</span></pre>
+        <div class="why"><b>Neden 10:</b> acil iş, kendisinden en çok 10 s önce gelen normal işin önüne geçer. 10 s'den eski normal iş ise yeni acil işe eşit ya da ondan yüksektir. Laboratuvardaki "Yaşlandırma" senaryosu: normal iş 1, 3,5 ve 7,5 s sonra gelen acillerden (11, 12) sonra, 11,5 ve 15,5 s sonra gelenlerden (13, 14) önce atanır.</div>
+        <div class="why"><b>Neden tavan 60:</b> skor en çok 70; tamsayı taşmaz ve çok eski bir iş, acil işleri sonsuza kadar ezmez (60 s sonra hepsi eşit yaşlanır, sırayı kimlik belirler).</div>
+      </div>
+    </div>
+    <h3 style="margin-top:22px">Atama (<code>assign</code>, her 100 ms)</h3>
+    <pre class="code"><span class="l">boştakiler = { r taşıyıcı ∧ iletişimi var ∧ işi yok ∧ durum ∈ {PARKED, TO_PARK} }</span><span class="l">iş j, skora göre azalan (her iş turda bir kez):</span><span class="l">    boştakiler boş → dur</span><span class="l">    planner(j.alma → j.teslim) yok → atla (no_path_skips++), iş sırada yaşlanır</span><span class="l">    r = boştakilerden planner(r → j.alma) maliyeti en küçük (eşitlikte küçük numara); kimse ulaşamıyorsa sonraki iş</span><span class="l">    r'nin parkı bırakılır ; ROUTE(r, PICKUP, j) ; j ASSIGNED ; r boştakilerden çıkar</span></pre>
+    <div class="box-what"><b>Ne oluyor?</b>Kart işi robota "rota" olarak verir: robotun hedefi alma istasyonu olur ve rota World'e yazılır; PC'ye ROUTE PICKUP gider. Robot istasyona varınca PC yükleme süresini bekler ve EVENT LOADED gönderir; kart teslim rotasını verir (ROUTE DELIVER). Teslimde EVENT UNLOADED: iş biter, robot en yakın boş parka gönderilir. Rezervasyon (A-06) ve rota (A-08) her adımda olduğu gibi çalışır; dağıtıcı yalnız "kim, nereye" sorusunu yanıtlar.<br><span class="where">Ürün: kartta ctrl_task · P3 · 100 ms turunda dispatch_step; olaylarda dispatch_loaded / dispatch_unloaded</span></div>
+  </div>
+</section>
+
+<section class="band dark" id="lab" data-name="Laboratuvar" style="--acc:var(--cyan)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">02</div>
+      <div><div class="eyebrow">Canlı, kodla eşli</div><h2>Dağıtıcı laboratuvarı</h2></div>
+      <div class="goal"><strong>Nasıl kullanılır:</strong> bir senaryo seçin. <b>Oynat</b> depoyu akıtır; sağda son kararın kod satırları yanar. <b>Sonraki karar</b> bir sonraki atama, olay ya da yolsuz kararına kadar ilerler; <b>Adım</b> o kararın satırlarını değişkenleriyle tek tek gösterir. Yükleme istasyonlarının solunda bekleyen işler (kimlik ve yaş; amber acil), park çevresinde kesikli çerçeve robotun tuttuğu park.</div>
+    </div>
+    <div class="chips" id="scChips" role="group" aria-label="Senaryo"></div>
+    <p class="scnote" id="scNote"></p>
+    <div class="ctl">
+      <button class="btn pri" id="bPlay" type="button">Oynat</button>
+      <button class="btn" id="bStep" type="button">Adım</button>
+      <button class="btn" id="bNext" type="button">Sonraki karar</button>
+      <button class="btn" id="bReset" type="button">Sıfırla</button>
+      <span class="sep"></span>
+      <label class="mu" for="speed">Hız</label>
+      <select class="sel" id="speed"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+    </div>
+    <div class="lab split">
+      <div class="panel">
+        <div class="mapwrap"><canvas class="plot" id="cvMap" aria-label="Depo haritası: robotlar, bekleyen işler, tutulan parklar"></canvas></div>
+        <div class="legend">
+          <span><i style="background:#56627A"></i>bekleyen normal iş</span>
+          <span><i style="background:#E2B65C"></i>bekleyen acil iş</span>
+          <span><i style="background:#E2B65C;outline:1px solid #0B0F1A"></i>engel (kenarda malzeme)</span>
+        </div>
+        <div class="readout">
+          <div class="ro"><b id="roT">0,0 s</b><span>zaman</span></div>
+          <div class="ro"><b id="roQ">0</b><span>sırada</span></div>
+          <div class="ro"><b id="roD">0</b><span>biten iş</span></div>
+          <div class="ro"><b id="roA">-</b><span>en yaşlı bekleyen</span></div>
+          <div class="ro"><b id="roV">0</b><span>ihlal</span></div>
+        </div>
+        <div class="robots" id="robots"></div>
+        <h3 style="margin-top:14px">Kararlar ve olaylar</h3>
+        <ul class="evlog" id="evLog"></ul>
+      </div>
+      <div class="panel">
+        <h3>Kod: App/Src/dispatch.c</h3>
+        <div class="codev" id="cvCode"></div>
+        <div id="cvVars"></div>
+      </div>
+    </div>
+    <div class="note warn"><b>Modelin sadeleştirmeleri:</b> engel olaylarında rotayı yeniden planlayan kod (A-15) burada kısaltılmış bir eşle çalışır (engelli kenarı kullanan rotalar yeniden planlanır, yol yoksa rota boş); mesajlar kayıpsız ve anında iletilir; yükleme ve boşaltma 1 s. Dağıtıcı, rezervasyon (A-06), olaylar (A-07), rota (A-08) ve kilitlenme (A-10) sadeleştirilmedi: hepsi C eşi JS'ten.</div>
+  </div>
+</section>
+
+<section class="band tint" id="yolsuz" data-name="Yolsuz robot" style="--acc:var(--amber);--acc-ink:var(--amber-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">03</div>
+      <div><div class="eyebrow">A-08 kuralı, burada kodlanır</div><h2>Yolu kapanan robot ne yapar</h2></div>
+      <div class="goal"><strong>Kural:</strong> hedefi olup rotası olmayan robot "yolsuz"dur. Kavşağa girmez, durma çizgisinde bekler (A-06: istenecek kaynak yok). 1 s'de bir yeniden plan denenir; engel kalkınca (<code>dispatch_kick</code>) beklemeden. 2 s dolunca karar işin durumuna göre verilir.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Durum</th><th>2 s sonra</th><th>Neden</th><th>Senaryo</th></tr></thead>
+      <tbody>
+        <tr><td>Yüke gidiyor (yüksüz)</td><td>İş sıraya döner (robot 0, <code>enq_ms</code> korunur); robot en yakın boş parka</td><td>Yük robotta değil: işi başka robot (ya da yol açılınca aynısı) alabilir; yaşı korunduğu için öne geçer</td><td>Yüksüz robot yolsuz</td></tr>
+        <tr><td>Teslime gidiyor (yüklü)</td><td><code>resume = 1</code>, iş LOADED kalır; robot parka, orada 1 s'de bir teslim yolunu dener; yol açılınca park bırakılır, ROUTE DELIVER</td><td>Yük robottan alınamaz; robot yolu tıkamadan parkta bekler</td><td>Yüklü robot yolsuz</td></tr>
+        <tr><td>Parka gidiyor</td><td>1 s'de bir park yeniden seçilir (başka yuva ulaşılabilir olmuş olabilir)</td><td>Kavşakta beklenmez</td><td>-</td></tr>
+        <tr><td>Şeritte ve hâlâ yolsuz</td><td>Güvenlik şeridine çekilir (bir kez; servis koridorunda değil, güvenlik şeridi boşsa)</td><td>Yolu olmayan robot şeridi tutarsa başkalarının ve YR'nin yolunu da kapatır</td><td>HT-DP-09 (birim)</td></tr>
+        <tr><td>Arkasında bekleyen var (1 s)</td><td>A-10 yol verme kuralı: önündeki yolsuzsa güvenlik şeridine çekilir</td><td>2 s'yi beklemeden arkadakini serbest bırakır</td><td>Yolsuz robot yol verir</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid c2" style="margin-top:14px">
+      <div class="card">
+        <h3>Park seçimi (<code>dispatch_pick_park</code>)</h3>
+        <ul>
+          <li>Yalnız park yuvaları (P1–P6); içinde başka robot olan ya da başka robotun yöneldiği (tuttuğu) yuva aday değil.</li>
+          <li>Planlayıcı maliyeti en küçük olan; eşitlikte küçük düğüm numarası (A2'den P1 ve P2 eşit: P1).</li>
+          <li>Yuva tutulunca başka robot oraya yönelmez; robot iş alınca bırakır.</li>
+          <li>Varışta yalnız tuttuğu yuvadaysa PARKED; başka yerde durduysa park yeniden seçilir.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Olaylar (<code>dispatch_loaded</code> / <code>dispatch_unloaded</code>)</h3>
+        <ul>
+          <li>LOADED yalnız robot yüke gidiyorken ve alma istasyonunun kutusundayken uygulanır; değilse reddedilir (dönüş 0, ctrl NACK).</li>
+          <li>UNLOADED yalnız teslime gidiyorken ve teslim istasyonundayken; iş kaydı boşalır, <code>done++</code>.</li>
+          <li>Teslim yolu LOADED anında kapalıysa robot istasyonda yolsuz bekler; 2 s sonra yükle parka.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="secim" data-name="Robot seçimi" style="--acc:var(--mint);--acc-ink:var(--mint-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">04</div>
+      <div><div class="eyebrow">K-25 · operatörün kararı</div><h2>Robot seçimi: hangi taşıyıcı çalışsın</h2></div>
+      <div class="goal"><strong>Kural:</strong> operatör bir taşıyıcıyı "çalışmasın" yapabilir (PC sayfasında robot kartındaki <b>Çalışsın</b> düğmesi → CONFIG'in <code>fleet</code> baytı, bit k → robot k+1). Kurtarıcılar (YR) seçimin dışındadır, her zaman hazırdır.</div>
+    </div>
+    <div class="note"><b>Ne oluyor?</b> Dağıtıcı iki maske tutar: <code>off</code> (operatör kapattı) ve <code>paused</code> (operatör STOP'unda; ctrl her turda yeniden kurar, A-15 STOP kurtarması). İkisinden birindeki robot boştakiler kümesine girmez: ona yeni iş verilmez. Kapatıldığı anda elindeki işe ne olacağı, yükün nerede olduğuna bağlıdır.</div>
+    <div class="tbl"><table>
+      <thead><tr><th>Kapatıldığında robot</th><th>İş</th><th>Robot</th><th>Yeniden seçilince</th><th>Neden</th></tr></thead>
+      <tbody>
+        <tr><td>Yüke gidiyor (yüksüz, TO_PICKUP)</td><td>Sıraya döner (PENDING, yaşı korunur, <code>requeued++</code>); başka robot alabilir</td><td>En yakın boş parka</td><td>Normal: boştakiler kümesine girer</td><td>Yük robotta değil: işi bekletmek için sebep yok</td></tr>
+        <tr><td>Teslime gidiyor (yüklü, TO_DROP)</td><td>Robotta kalır (LOADED), <code>resume = 1</code></td><td>Yüküyle en yakın boş parka</td><td>Önce teslim: teslim yolu varsa hemen ROUTE DELIVER; yoksa parkta 1 s'de bir dener</td><td>Yükü bir istasyon dışına bırakmak mümkün değil; yolda durmak başkalarının yolunu kapatır</td></tr>
+        <tr><td>Parkta ya da parka gidiyor</td><td>Yok</td><td>Değişmez</td><td>Normal</td><td>-</td></tr>
+        <tr><td>İletişimi kesik (UNKNOWN)</td><td colspan="3">Karar not edilir; robot geri gelince (<code>robot_step</code>) aynı kural uygulanır</td><td>Bilinmeyen konumdaki robota rota verilmez</td></tr>
+      </tbody>
+    </table></div>
+    <pre class="code"><span class="l">dispatch_set_active(r, on):              <span class="c">// ctrl, CONFIG'in fleet baytındaki her taşıyıcı için</span></span><span class="l">    on = 0: off |= r ; iletişimi varsa apply_off(r)</span><span class="l">    on = 1: off &amp;= ~r ; r yüklü bekliyor (resume) ve STOP'ta değil ve parkta / parka gidiyor:</span><span class="l">            teslim yolu varsa park bırakılır, ROUTE(r, DELIVER, iş)   <span class="c">// önce teslim</span></span><span class="l">apply_off(r):  TO_PICKUP → iş sıraya, r parka ;  TO_DROP → resume = 1, r yüküyle parka</span><span class="l">dispatch_step: off ya da paused robot boştakilere girmez ; robot_step: parkta resume iken off / paused ise bekler</span><span class="l">telemetri: off ve (PARKED ∨ TO_PARK) → durum 23 "PASIF", SCENE_R flags b7</span></pre>
+    <div class="note"><b>Laboratuvarda dene:</b> yukarıdaki laboratuvarda "Robot seçimi (K-25)" senaryosunu seç (SC-DP-08). R1 yüke giderken kapatılır, iş 1 sıraya döner; R2 yükünü alınca kapatılır, yüküyle parka gider; 25 s'de ikisi açılınca R2 önce teslim eder. Kod görünümünde <code>d.off</code> ve <code>d.on</code> adımları <code>dispatch.c</code>'nin ilgili satırını gösterir.</div>
+  </div>
+</section>
+
+<section class="band neon" id="neden" data-name="Neden" style="--acc:var(--lime);--acc-ink:var(--lime-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">05</div>
+      <div><div class="eyebrow">Gerekçe</div><h2>Neden bu kurallar</h2></div>
+      <div class="goal"><strong>Açlık yok:</strong> her bekleyen işin skoru saniyede 1 artar. Acil iş akışı sonlu olduğunda (sonlu yük) her iş en geç 10 s + bir robotun boşalma süresi içinde en yüksek skora çıkar. Engel varken bu söz yalnız alma → teslim yolu açık işler içindir: kapalı yoldaki iş, yol açılınca biriken yaşıyla öne geçer.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Kural</th><th>Kuralsız görülen ya da önlenen</th></tr></thead>
+      <tbody>
+        <tr><td>Alma → teslim yolu olmayan iş atanmaz</td><td>Soak koşusunda yolu kapalı iş atanınca robot yükü alıp teslim edemeden bekledi, başkalarının ve YR'nin yolunu kapattı.</td></tr>
+        <tr><td>Alma noktasına ulaşamayan robot aday değil; kimse ulaşamıyorsa sonraki iş</td><td>Tasarım taslağında "kimse ulaşamıyorsa dur" vardı: Y1 kapalıyken Y2 işleri de atanmıyordu (05.12.2026'da "sonraki iş" olarak düzeltildi).</td></tr>
+        <tr><td>Yüksüz robotun işi sıraya, yaşı korunarak</td><td>İş kaybolmaz; yol açılınca biriken yaşıyla ilk atanan olur.</td></tr>
+        <tr><td>Yüklü robot parkta bekler</td><td>Yük robottan inemez; şeritte bekleyen yüklü robot yolu tıkardı.</td></tr>
+        <tr><td>Yolsuz robot kavşağa girmez</td><td>Rota boşken "karar kutusu hedeftir" kuralı robotu kavşağın içine sokuyordu; robot orada kalıp dört yönü tıkıyordu (A-06 <code>reserve_need</code>, HT-RS-17).</td></tr>
+        <tr><td>İki robot aynı parka yönelmez</td><td>Aynı yuvaya giden iki robottan biri bağlantıda takılırdı.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" id="testler" data-name="Testler" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">06</div>
+      <div><div class="eyebrow">Önce koşullar, sonra kod</div><h2>Test koşulları ve sonuçlar</h2></div>
+      <div class="goal"><strong>Üç katman:</strong> (1) elle kurulan dünyalarda C birim testleri, (2) bu sayfadaki sekiz senaryo Node'da koşulur ve ölçütleri denetlenir (her adımda değişmezler ve park çakışması da), (3) senaryolardaki her dağıtıcı çağrısı dünya ve dağıtıcı durumuyla kaydedilir, C'de yeniden oynatılır, sonuç satır satır karşılaştırılır. Komut: <code>mingw32-make -C tests/host</code>.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>ID</th><th>Neyi doğrular</th><th>Girdi</th><th>Beklenen / ölçüt</th><th>Yöntem</th><th>Sonuç</th></tr></thead>
+      <tbody>
+        <tr><td class="id">HT-DP-01</td><td>İş ekleme</td><td>33 iş; aynı kimlik; yanlış istasyon; öncelik 2; biten işin kimliği</td><td>33. FULL; DUPLICATE; BAD_ARG; yeniden eklenir</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DP-02</td><td>Skor</td><td>yaş 0 / 9,999 / 10 / 100 s; sayaç sarması</td><td>acil 10; 9, 10, 60; sarmada 7</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DP-03</td><td>Yaşlandırma</td><td>normal (0 s) ve acil (10 / 10,5 s)</td><td>10 s'de küçük kimlik; 10,5 s'de acil; 11 s'de normal</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DP-04</td><td>En yakın robot</td><td>P1 ve P6'da boş robot, Y1 işi</td><td>P1'deki; rota P1→A1→A0; park bırakıldı; ROUTE PICKUP</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DP-05</td><td>Yolu kapalı iş</td><td>Y2'nin iki kenarı engelli</td><td>Y2 işi atlanır, Y1 işi atanır; engel kalkınca Y2 işi</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DP-06</td><td>Park</td><td>eşit maliyet; tutulmuş; dolu; aynı anda iki robot</td><td>P1; P2; P6 seçilmez; ikinci robot farklı park</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DP-07</td><td>Yüksüz yolsuz</td><td>Y1 kapandı</td><td>1,9 s'de iş robotta; 2,1 s'de sırada (yaş korundu), robot parkta, iş yeniden atanmadı</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DP-08</td><td>Yüklü yolsuz</td><td>T1 kapandı</td><td>resume, P1; yol açılınca ≤ 1 s'de ROUTE DELIVER; kick ile 100 ms</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DP-09</td><td>Şeritte yolsuz</td><td>A2'den çıkış yok; servis koridoru; güvenlik şeridi dolu</td><td>bir kez PULL_OVER; diğer ikisinde yok</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DP-10, 11</td><td>Tam döngü, yanlış durum</td><td>ekle → ata → LOADED → UNLOADED → park</td><td>istasyon dışında olaylar reddedilir; done 1; PARKED</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-DP-01</td><td>Yaşlandırma</td><td>senaryo "Yaşlandırma"</td><td>sıra 10, 11, 12, 1, 13, 14</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-DP-02</td><td>En yakın robot ve park</td><td>senaryo "En yakın robot ve park"</td><td>1→R1, 2→R3, 3→R5, 4→R4; işler biter; robotlar ayrı parklarda</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-DP-03</td><td>Yolu kapalı iş</td><td>senaryo "Yolu kapalı iş"</td><td>iş 1 engel kalkana dek atanmaz, sonra ≤ 0,2 s; iş 2 bu sırada</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-DP-04</td><td>Yüksüz yolsuz</td><td>senaryo "Yüksüz robot yolsuz"</td><td>2,7–3,0 s'de iş sıraya; yol açılınca yeniden atanır, biter</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-DP-05</td><td>Yüklü yolsuz</td><td>senaryo "Yüklü robot yolsuz"</td><td>parka (iş LOADED); yol açılınca ≤ 1,1 s'de teslime; iş sıraya dönmez</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-DP-06</td><td>Yolsuz robot yol verir</td><td>senaryo "Yolsuz robot yol verir"</td><td>1,0–1,3 s'de yol verir; R2 A4'e varır; R1'in işi sıraya, R1 parkta</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-DP-07</td><td>Uzun koşu</td><td>senaryo "6 robot, 120 s iş akışı"</td><td>değişmez ihlali 0; en yaşlı bekleyen &lt; 60 s; her robot iş bitirir; çözümsüz kilitlenme 0</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DP-15</td><td>Kurtarılan robot (K-24)</td><td>yüksüz kurban (TO_PICKUP); yüklü kurban (TO_DROP); YR; park olmayan düğüm</td><td>yüksüz: iş sıraya döner (yaşı korunur), robot parka; yüklü: iş robotta kalır (resume), parkta PARKED, sonra teslim rotası; YR ve park olmayan düğüm reddedilir</td><td>C birim (<code>dispatch_rescued</code>)</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DP-16</td><td>Kurtarılan robot JS = C</td><td>HT-DP-15'in dünyası ve adımları, dispatch.js ile</td><td>bütün kontroller HT-DP-15 ile aynı sonuç</td><td>Node (test_dp_js.js)</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-DP-08</td><td>Robot seçimi (K-25)</td><td>senaryo "Robot seçimi (K-25)"</td><td>yüksüz R1 kapatılınca iş aynı turda sıraya, R1 yük almaz; yüklü R2 yüküyle parkta bekler, iş sıraya dönmez; açılınca R2 ≤ 0,15 s'de teslime; iki iş biter</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DP-17</td><td>Seçim ve STOP duraklatması (K-25, K-26)</td><td>yüksüz / yüklü robot kapat; kesikken kapat; STOP'taki robot; YR ve 0 numara</td><td>yüksüz: iş sıraya, robot parka; yüklü: yük robotta, parka; açılınca önce teslim; STOP'taki robota iş yok; YR / 0 reddedilir</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DP-18</td><td>Seçim JS = C</td><td>HT-DP-17'nin adımları dispatch.js ile</td><td>aynı sonuçlar</td><td>Node (test_dp_js.js)</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DP-12</td><td>Sayfa = kod</td><td>8 senaryodaki her dağıtıcı çağrısı (seçim dahil)</td><td>dispatch.js sonucu (kararlar, iş tablosu, robot durumları, rotalar) C ile satır satır aynı</td><td>kayıt + C'de yeniden oynatma</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn"><b>Her senaryoda ayrıca:</b> kural dışı giriş 0, değişmez ihlali 0, iki robot hiçbir anda aynı parka yönelmedi. <b>Sınanmayan:</b> kartta zamanlama ve ctrl_task içinde çağrı (ürün entegrasyonu); mesaj kaybı ve tekrarla birlikte (A-01..A-05, A-11); iletişimi kesilen robotun işi (A-11/A-12).</div>
+    <div class="lbl">Test çıktısı (make, bu sayfa üretilirken)</div>
+    <pre class="code">@@LOG:dispatch_test@@@@LOG:dp_sc@@@@LOG:dp_js@@</pre>
+  </div>
+</section>
+
+<section class="band tint" id="kod" data-name="Kod" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">07</div>
+      <div><div class="eyebrow">Tam kaynak</div><h2>Kod</h2></div>
+      <div class="goal"><strong>Sayfa kodla birlikte üretilir:</strong> vurgu çapaları C kodunda aranır; dağıtıcının JS'te çağırdığı her çapa tanımlı, tanımlı her çapa kullanılmış olmalı. Kod değişip sayfa yeniden üretilmezse <code>make -C tests/host</code> geçmez.</div>
+    </div>
+    <details><summary><b>dispatch.h</b> · App/Inc/dispatch.h</summary>@@SRC:App/Inc/dispatch.h@@</details>
+    <details><summary><b>dispatch.c</b> · App/Src/dispatch.c (A-09)</summary>@@SRC:App/Src/dispatch.c@@</details>
+    <details><summary><b>dispatch.js</b> · sayfadaki JS eşi</summary>@@SRC:tools/html/19_algo/common/dispatch.js@@</details>
+    <details><summary><b>scen.js</b> · sekiz senaryo</summary>@@SRC:tools/html/19_algo/a09_dagitim/scen.js@@</details>
+    <details><summary><b>dispatch_test.c</b> · host testi</summary>@@SRC:tests/host/dispatch_test.c@@</details>
+    <details><summary><b>test_dp_js.js</b> · senaryo denetimi ve kayıt karşılaştırması</summary>@@SRC:tests/host/test_dp_js.js@@</details>
+  </div>
+</section>
+
+<footer class="band dark" style="--acc:var(--lime)">
+  <div class="wrap">
+    <p><a href="../algoritmalar_dizini.html">19 · Algoritmalar dizini</a> · <a href="../A06_rezervasyon/A06_rezervasyon_dunya.html">A-06/A-07 Rezervasyon</a> · <a href="../A08_rota/A08_rota_planlayici.html">A-08 Rota</a> · <a href="../A10_kilitlenme/A10_kilitlenme.html">A-10 Kilitlenme</a> · Tasarım kaynağı: <code>docs/07_Algoritmalar</code> A-08 (yol yoksa), A-09; <code>docs/06</code> 2.13.</p>
+    <p class="mu">Bu dosya üretilmiştir: kaynak <code>tools/html/19_algo/a09_dagitim/</code>. Elle düzenlemeyin.</p>
+  </div>
+</footer>
+
+<script>
+const CODE = @@CODE_JSON@@;
+@@JS:common/player.js@@
+@@JS:common/depot.js@@
+@@JS:common/rsv.js@@
+@@JS:common/dispatch.js@@
+@@JS:common/deadlock.js@@
+@@JS:common/phys.js@@
+@@JS:common/lab.js@@
+@@JS:a09_dagitim/scen.js@@
+@@JS:a09_dagitim/page.js@@
+</script>
+</body>
+</html>

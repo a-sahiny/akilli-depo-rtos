@@ -1,0 +1,279 @@
+{
+ "kimlik": "SVS-06",
+ "senaryo": "stop",
+ "bolumler": [
+  {
+   "bayt": 3341104,
+   "sure_s": 46.781,
+   "bitis": "sessizlik (kart resetlendi)",
+   "gecis": 66844,
+   "api": 177495,
+   "idle": 45081,
+   "overflow_paket": 0,
+   "kayip": 0,
+   "isr": 0,
+   "bilinmeyen": 0,
+   "tasklar": [
+    "Tmr Svc",
+    "ctrl",
+    "display",
+    "imu",
+    "parser",
+    "supervisor",
+    "tx"
+   ],
+   "sysdesc": [
+    "N=Akilli Depo,D=STM32F746NG,C=Cortex-M7,O=FreeRTOS"
+   ],
+   "cpu": {
+    "IDLE": 89.34,
+    "display": 3.1,
+    "parser": 3.59,
+    "ctrl": 1.6,
+    "imu": 1.13,
+    "tx": 1.19,
+    "supervisor": 0.05
+   },
+   "okuma_araligi_max_ms": 16.0,
+   "seri_hata": {
+    "CE_RXOVER": 0,
+    "CE_OVERRUN": 0,
+    "CE_RXPARITY": 0,
+    "CE_FRAME": 0,
+    "CE_BREAK": 0
+   },
+   "dosya": "SVS-06_1.SVDat",
+   "t0_epoch": 1797285925.4846737,
+   "baslangic": "01:05:25"
+  }
+ ],
+ "sonuc": "PASS",
+ "denetimler": [
+  [
+   true,
+   "O1 SystemView: 1 dosya, ISR 0, bilinmeyen 0, OVERFLOW 0 paket"
+  ],
+  [
+   true,
+   "O2 sayfa hatası 0"
+  ],
+  [
+   true,
+   "O3 PC ihlal 0→0, PC değişmez 0→0; kart ihlal 0→0, değişmez 0→0"
+  ],
+  [
+   true,
+   "O4 sonda oturum 0x5781, mod 3 (READY 3)"
+  ],
+  [
+   true,
+   "reset yok (oturumlar ['0x5781'])"
+  ],
+  [
+   true,
+   "STOP olayı: ['R4 operatör tarafından durduruldu; yolu kapatıyorsa 5 s sonra kurtarıcı yoldan çeker']"
+  ]
+ ],
+ "s0": {
+  "session": 22401,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 0,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 3,
+  "drops": 0,
+  "picks": 0,
+  "falls": 0,
+  "cleared": 0,
+  "lifted": 0,
+  "dropped": 0,
+  "obs": 0,
+  "wall": 1797285932.0126138
+ },
+ "s1": {
+  "session": 22401,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 3,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 38,
+  "drops": 3,
+  "picks": 4,
+  "falls": 0,
+  "cleared": 0,
+  "lifted": 1,
+  "dropped": 1,
+  "obs": 0,
+  "wall": 1797285972.1031027
+ },
+ "olaylar": [
+  "Senaryo başladı: STOP: robot yolda durur, 5 s sonra kurtarıcı yoldan çeker",
+  "R3 Y2'de yükü aldı · iş 196 · K13 → T1",
+  "Yeni iş 197: K14 Y2 → T2",
+  "İş 197 R4'e verildi: Y2 → T2",
+  "Yeni iş 198: K15 Y2 → T2 (acil)",
+  "İş 198 R1'e verildi: Y2 → T2",
+  "R4 operatör tarafından durduruldu; yolu kapatıyorsa 5 s sonra kurtarıcı yoldan çeker",
+  "Senaryonun adımları bitti: STOP: robot yolda durur, 5 s sonra kurtarıcı yoldan çeker",
+  "Yeni iş 199: K16 Y2 → T1 (acil)",
+  "İş 199 R2'ye verildi: Y2 → T1",
+  "YR1 STOP'taki R4 için yola çıktı (vinç noktası C2)",
+  "Yeni iş 200: K9 Y2 → T1",
+  "R1 Y2'de yükü aldı · iş 198 · K15 → T2",
+  "R3 yükü T1'e bıraktı · iş 196 bitti",
+  "Yeni iş 201: K2 Y1 → T1",
+  "İş 200 R3'e verildi: Y2 → T1",
+  "Yeni iş 202: K11 Y2 → T2",
+  "YR1, R4'ü vinçle şeridinden çekiyor (4 s)",
+  "R2 Y2'de yükü aldı · iş 199 · K16 → T1",
+  "Yeni iş 203: K4 Y1 → T2",
+  "R1 yükü T2'ye bıraktı · iş 198 bitti",
+  "İş 201 R1'e verildi: Y1 → T1",
+  "YR1 R4'ü platformuna aldı; yol açıldı, en yakın boş parka taşıyor",
+  "YR1, R4 platformunda C1 kavşağına gidiyor",
+  "Yeni iş 204: K5 Y1 → T2 (acil)",
+  "YR1, R4 ile C1 kavşağında: park bağlantısına bırakıyor (2 s)",
+  "R4 P3 parkına bırakıldı; YR1 görevi bitti",
+  "YR1 üssüne dönüyor",
+  "Yeni iş 205: K14 Y2 → T1 (acil)",
+  "Yeni iş 206: K15 Y2 → T2",
+  "R2 yükü T1'e bıraktı · iş 199 bitti",
+  "Yeni iş 207: K16 Y2 → T2",
+  "Yeni iş 208: K1 Y1 → T1 (acil)",
+  "R1 Y1'de yükü aldı · iş 201 · K2 → T1",
+  "Yeni iş 209: K10 Y2 → T1"
+ ],
+ "ana_bolum_cpu": {
+  "IDLE": 89.34,
+  "display": 3.1,
+  "parser": 3.59,
+  "ctrl": 1.6,
+  "imu": 1.13,
+  "tx": 1.19,
+  "supervisor": 0.05
+ },
+ "kart_sayaclari": {
+  "bas": null,
+  "son": null
+ },
+ "pc": {
+  "teknik_kayit": [],
+  "baglanti_bas": {
+   "pcTx": {
+    "ctr": 1201,
+    "ok": 1201,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 304,
+    "ok": 304,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 3330,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 338,
+    "open": 189
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 1202,
+    "retries": 0,
+    "acks": 7,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  },
+  "baglanti_son": {
+   "pcTx": {
+    "ctr": 15648,
+    "ok": 15648,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 4222,
+    "ok": 4222,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 43420,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 467,
+    "open": 199
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 15649,
+    "retries": 0,
+    "acks": 242,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  },
+  "tik_epoch": 1797285932.0236287,
+  "deprem_epoch": null,
+  "kilit_epoch": null,
+  "oturum_epoch": [
+   [
+    1797285932.5509171,
+    22401
+   ]
+  ]
+ }
+}

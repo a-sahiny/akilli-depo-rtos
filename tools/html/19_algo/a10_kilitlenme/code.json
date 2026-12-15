@@ -1,0 +1,34 @@
+{
+  "scope": ["k."],
+  "blocks": [
+    {"id": "dstep",   "title": "deadlock_step() · 100 ms",  "file": "App/Src/deadlock.c", "func": "deadlock_step"},
+    {"id": "note",    "title": "deadlock_note()",           "file": "App/Src/deadlock.c", "func": "deadlock_note"},
+    {"id": "find",    "title": "deadlock_find()",           "file": "App/Src/deadlock.c", "func": "deadlock_find"},
+    {"id": "isnew",   "title": "deadlock_is_new()",         "file": "App/Src/deadlock.c", "func": "deadlock_is_new"},
+    {"id": "resolve", "title": "deadlock_resolve()",        "file": "App/Src/deadlock.c", "func": "deadlock_resolve"},
+    {"id": "before",  "title": "before() · aday sırası",    "file": "App/Src/deadlock.c", "func": "before"},
+    {"id": "backoff", "title": "try_backoff()",             "file": "App/Src/deadlock.c", "func": "try_backoff"},
+    {"id": "detour",  "title": "try_detour()",              "file": "App/Src/deadlock.c", "func": "try_detour"},
+    {"id": "pull",    "title": "try_pull_over()",           "file": "App/Src/deadlock.c", "func": "try_pull_over"},
+    {"id": "rescue",  "title": "rescue_check() · K-24",     "file": "App/Src/deadlock.c", "func": "rescue_check"},
+    {"id": "yield",   "title": "deadlock_yield()",          "file": "App/Src/deadlock.c", "func": "deadlock_yield"},
+    {"id": "replan",  "title": "replan()",                  "file": "App/Src/deadlock.c", "func": "replan"}
+  ],
+  "anchors": {
+    "k.holdend": ["dstep",   "dl->held[r] = 0U;"],
+    "k.note":    ["note",    "W->since = now;"],
+    "k.arrow":   ["find",    "next[r] = W->owner;"],
+    "k.cycle":   ["find",    "c->m[c->n++] = y;"],
+    "k.seen":    ["isnew",   "s->last = now;"],
+    "k.new":     ["isnew",   "++dl->deadlocks;"],
+    "k.order":   ["resolve", "order[j] = v;"],
+    "k.unres":   ["resolve", "++dl->unresolved;"],
+    "k.backoff": ["backoff", "R->dir = (uint8_t)(1U - R->dir);"],
+    "k.boxbusy": ["detour",  "// önündeki kutu başkasında"],
+    "k.detourno":["detour",  "R->n_route = old_n;"],
+    "k.detour":  ["detour",  "emit(out, DLA_DETOUR, v, 1U, 0U);"],
+    "k.pull":    ["pull",    "dl->hold_until[v] = now + DL_HOLD_MS;"],
+    "k.rescue":  ["rescue",  "++dl->rescues;"],
+    "k.yield":   ["yield",   "++dl->yields;"]
+  }
+}

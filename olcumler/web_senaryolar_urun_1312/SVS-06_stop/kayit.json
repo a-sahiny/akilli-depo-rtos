@@ -1,0 +1,182 @@
+{
+ "kimlik": "SVS-06",
+ "senaryo": "stop",
+ "bolumler": [],
+ "sonuc": "PASS",
+ "denetimler": [
+  [
+   true,
+   "O1 SystemView: kayıt alınmadı (--sv-yok, ürün firmware'i)"
+  ],
+  [
+   true,
+   "O2 sayfa hatası 0"
+  ],
+  [
+   true,
+   "O3 PC ihlal 0→0, PC değişmez 0→0; kart ihlal 0→0, değişmez 0→0"
+  ],
+  [
+   true,
+   "O4 sonda oturum 0x4192, mod 3 (READY 3)"
+  ],
+  [
+   true,
+   "reset yok (oturumlar ['0x4192'])"
+  ],
+  [
+   true,
+   "STOP olayı: ['R3 operatör tarafından durduruldu; yolu kapatıyorsa 5 s sonra kurtarıcı yoldan çeker']"
+  ]
+ ],
+ "s0": {
+  "session": 16786,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 0,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 3,
+  "drops": 0,
+  "picks": 0
+ },
+ "s1": {
+  "session": 16786,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 0,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 15,
+  "drops": 0,
+  "picks": 1
+ },
+ "olaylar": [
+  "Senaryo başladı: STOP: robot yolda durur, 5 s sonra kurtarıcı yoldan çeker",
+  "R3 Y2'de yükü aldı · iş 171 · K12 → T1",
+  "R3 operatör tarafından durduruldu; yolu kapatıyorsa 5 s sonra kurtarıcı yoldan çeker",
+  "Senaryonun adımları bitti: STOP: robot yolda durur, 5 s sonra kurtarıcı yoldan çeker",
+  "R3 başka yoldan gidiyor (kapalı yol)",
+  "YR1 STOP'taki R3 için yola çıktı (vinç noktası C2)",
+  "YR1, R3'ü vinçle şeridinden çekiyor (4 s)",
+  "YR1 R3'ü platformuna aldı; yol açıldı, en yakın boş parka taşıyor",
+  "YR1, R3 platformunda C1 kavşağına gidiyor",
+  "YR1, R3 ile C1 kavşağında: park bağlantısına bırakıyor (2 s)",
+  "R3 P3 parkına bırakıldı; YR1 görevi bitti",
+  "YR1 üssüne dönüyor"
+ ],
+ "ana_bolum_cpu": null,
+ "kart_sayaclari": {
+  "bas": null,
+  "son": null
+ },
+ "pc": {
+  "teknik_kayit": [],
+  "baglanti_bas": {
+   "pcTx": {
+    "ctr": 1207,
+    "ok": 1207,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 304,
+    "ok": 304,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 3340,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 300,
+    "open": 136
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 1208,
+    "retries": 0,
+    "acks": 7,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  },
+  "baglanti_son": {
+   "pcTx": {
+    "ctr": 17304,
+    "ok": 17304,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 4294,
+    "ok": 4294,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 48550,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 311,
+    "open": 183
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 17305,
+    "retries": 0,
+    "acks": 56,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  }
+ }
+}

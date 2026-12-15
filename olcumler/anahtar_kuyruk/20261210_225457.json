@@ -1,0 +1,54 @@
+{
+ "adimlar": [
+  {
+   "id": "PC-K30",
+   "ok": true,
+   "detay": "satırlar [['cmd_q', '0', '1', '16', '0 %'], ['sensor_q', '0', '2', '64', '0 %'], ['diag_q', '0', '-', '16', '0 %'], ['tx_ctrl_q', '0', '6', '32', '0 %']]; not 'HEALTH B, 400 ms'de bir'; sayaçlar 'birleştirilen SENSOR 0 · cmd_q dolu 0 · tx dolu 0 · iz halkasında ezilen 0 · atılan DIAG 0 · iz kilidi zaman aşımı 0 · gecikme kilidi zaman aşımı 0 · sayfaya gelen iz 11'"
+  },
+  {
+   "id": "PC-K31",
+   "ok": false,
+   "detay": "durum 'kart ve PC yeni anahtarda'; yedek SRAM magic 0x0, anahtar None…, CRC TUTMUYOR; oturum 0x722C"
+  },
+  {
+   "id": "PC-K32",
+   "ok": false,
+   "detay": "yeni oturum 0x2F0F; yedek SRAM anahtarı None…, CRC TUTMUYOR"
+  },
+  {
+   "id": "PC-K33",
+   "ok": false,
+   "detay": "durum 'kart ve PC yeni anahtarda'; oturum 0x1C1D; yedek SRAM anahtarı None…, CRC TUTMUYOR"
+  }
+ ],
+ "kayit_bas": {
+  "hata": "okunamadı",
+  "cikti": ": Hot Plug\nReset mode  : Software reset\nDevice ID   : 0x449\nRevision ID : Rev Z\nDevice name : STM32F74x/STM32F75x\nNVM size    : 1 MBytes\nDevice type : MCU\nDevice CPU  : Cortex-M7\nBL Version  : 0x90\nDebug in Low Power mode enabled\n\n\nReading 32-bit memory content\n  Size          : 24 Bytes\n  Address:      : 0x40024100\n0x40024100 : 9AC430C2 AC46B85F 80372C2B A412F148\n0x40024110 : CD923302 9985D0A7\n\n\n"
+ },
+ "kayit_k31": {
+  "hata": "okunamadı",
+  "cikti": ": Hot Plug\nReset mode  : Software reset\nDevice ID   : 0x449\nRevision ID : Rev Z\nDevice name : STM32F74x/STM32F75x\nNVM size    : 1 MBytes\nDevice type : MCU\nDevice CPU  : Cortex-M7\nBL Version  : 0x90\nDebug in Low Power mode enabled\n\n\nReading 32-bit memory content\n  Size          : 24 Bytes\n  Address:      : 0x40024100\n0x40024100 : 4B455931 07C3115A D06B429E 853AF418\n0x40024110 : 9BE6712C 0000C1A3\n\n\n"
+ },
+ "kayit_k32": {
+  "hata": "okunamadı",
+  "cikti": ": Hot Plug\nReset mode  : Software reset\nDevice ID   : 0x449\nRevision ID : Rev Z\nDevice name : STM32F74x/STM32F75x\nNVM size    : 1 MBytes\nDevice type : MCU\nDevice CPU  : Cortex-M7\nBL Version  : 0x90\nDebug in Low Power mode enabled\n\n\nReading 32-bit memory content\n  Size          : 24 Bytes\n  Address:      : 0x40024100\n0x40024100 : 4B455931 07C3115A D06B429E 853AF418\n0x40024110 : 9BE6712C 0000C1A3\n\n\n"
+ },
+ "kayit_k33": {
+  "hata": "okunamadı",
+  "cikti": ": Hot Plug\nReset mode  : Software reset\nDevice ID   : 0x449\nRevision ID : Rev Z\nDevice name : STM32F74x/STM32F75x\nNVM size    : 1 MBytes\nDevice type : MCU\nDevice CPU  : Cortex-M7\nBL Version  : 0x90\nDebug in Low Power mode enabled\n\n\nReading 32-bit memory content\n  Size          : 24 Bytes\n  Address:      : 0x40024100\n0x40024100 : 4B455931 522A3DDE CEC95330 EC1098BA\n0x40024110 : 73C0E543 00007CA3\n\n\n"
+ },
+ "sayfa_hatalari": [],
+ "gunluk": "",
+ "kopru": [
+  "kart köprüsü hazır: http://127.0.0.1:8766/pc/pc_kart_modu.html (seri COM6); sayfa kapanınca port kapanır ve köprü çıkar",
+  "kopru: sayfa kapandi; 2 s icinde yeni sayfa gelmezse COM6 kapanacak",
+  "kopru: kopruyu tutan sayfanin akisi koptu; 2 s icinde yeni sayfa gelmezse COM6 kapanacak",
+  "kart köprüsü: sayfa kapandı, COM6 kapatıldı; çıkılıyor"
+ ],
+ "sonuc": {
+  "PC-K30": true,
+  "PC-K31": false,
+  "PC-K32": false,
+  "PC-K33": false
+ }
+}

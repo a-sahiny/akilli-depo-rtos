@@ -1,0 +1,59 @@
+     0.0 s  R0  go     Kart oturumu açıldı · son reset: yazılım reseti · neden: açılış (not düşülmemiş reset) · ardışık reset 0
+     2.0 s  R0  job    Yeni iş 253: K14 Y2 → T1
+     2.0 s  R3  assign İş 253 R3'e verildi: Y2 → T1
+     5.6 s  R3  pick   R3 Y2'de yükü aldı · iş 253 · K14 → T1
+     6.0 s  R0  job    Yeni iş 254: K15 Y2 → T2
+     6.0 s  R4  assign İş 254 R4'e verildi: Y2 → T2
+    10.0 s  R0  job    Yeni iş 255: K16 Y2 → T2 (acil)
+    10.0 s  R1  assign İş 255 R1'e verildi: Y2 → T2
+    13.0 s  R4  pick   R4 Y2'de yükü aldı · iş 254 · K15 → T2
+    14.0 s  R0  job    Yeni iş 256: K9 Y2 → T1 (acil)
+    14.0 s  R2  assign İş 256 R2'ye verildi: Y2 → T1
+    17.9 s  R1  pick   R1 Y2'de yükü aldı · iş 255 · K16 → T2
+    18.0 s  R0  job    Yeni iş 257: K10 Y2 → T1
+    18.3 s  R3  drop   R3 yükü T1'e bıraktı · iş 253 bitti
+    18.4 s  R3  assign İş 257 R3'e verildi: Y2 → T1
+    20.9 s  R4  drop   R4 yükü T2'ye bıraktı · iş 254 bitti
+    22.0 s  R0  job    Yeni iş 258: K3 Y1 → T1
+    22.0 s  R4  assign İş 258 R4'e verildi: Y1 → T1
+    25.7 s  R2  pick   R2 Y2'de yükü aldı · iş 256 · K9 → T1
+    26.0 s  R0  job    Yeni iş 259: K12 Y2 → T2
+    26.3 s  R1  drop   R1 yükü T2'ye bıraktı · iş 255 bitti
+    26.3 s  R1  assign İş 259 R1'e verildi: Y2 → T2
+    30.0 s  R0  job    Yeni iş 260: K5 Y1 → T2
+    30.4 s  R3  pick   R3 Y2'de yükü aldı · iş 257 · K10 → T1
+    33.0 s  R4  pick   R4 Y1'de yükü aldı · iş 258 · K3 → T1
+    34.0 s  R0  job    Yeni iş 261: K6 Y1 → T2 (acil)
+    34.1 s  R1  pick   R1 Y2'de yükü aldı · iş 259 · K12 → T2
+    37.8 s  R2  drop   R2 yükü T1'e bıraktı · iş 256 bitti
+    37.8 s  R2  assign İş 261 R2'ye verildi: Y1 → T2
+    38.0 s  R0  job    Yeni iş 262: K15 Y2 → T1 (acil)
+    38.4 s  R0  job    Senaryo başladı: ASSERT: configASSERT(0) → kayıt ve reset
+    40.4 s  R0  job    Senaryonun adımları bitti: ASSERT: configASSERT(0) → kayıt ve reset
+    42.0 s  R0  job    Yeni iş 263: K16 Y2 → T2
+    43.7 s  R0  cr     KART YENİDEN BAŞLADI: yeni oturum; sayfa yeniden bağlanıyor ve dünyayı gönderecek
+    43.7 s  R0  go     Kart oturumu açıldı · son reset: bağımsız watchdog (IWDG) · neden: ASSERT · ardışık reset 1
+    44.4 s  R1  drop   R1 yükü T2'ye bıraktı · iş 259 bitti
+    44.4 s  R1  assign İş 262 R1'e verildi: Y2 → T1
+    45.2 s  R3  drop   R3 yükü T1'e bıraktı · iş 257 bitti
+    45.3 s  R3  assign İş 260 R3'e verildi: Y1 → T2
+    46.0 s  R0  job    Yeni iş 264: K9 Y2 → T2
+    47.0 s  R4  drop   R4 yükü T1'e bıraktı · iş 258 bitti
+    47.1 s  R4  assign İş 263 R4'e verildi: Y2 → T2
+    48.1 s  R2  pick   R2 Y1'de yükü aldı · iş 261 · K6 → T2
+    50.0 s  R0  job    Yeni iş 265: K2 Y1 → T1 (acil)
+    52.2 s  R1  pick   R1 Y2'de yükü aldı · iş 262 · K15 → T1
+    53.1 s  R3  pick   R3 Y1'de yükü aldı · iş 260 · K5 → T2
+    54.0 s  R0  job    Yeni iş 266: K11 Y2 → T1
+    58.0 s  R0  job    Yeni iş 267: K12 Y2 → T1
+    59.1 s  R4  pick   R4 Y2'de yükü aldı · iş 263 · K16 → T2
+    60.1 s  R2  drop   R2 yükü T2'ye bıraktı · iş 261 bitti
+    60.2 s  R2  assign İş 265 R2'ye verildi: Y1 → T1
+    62.0 s  R0  job    Yeni iş 268: K13 Y2 → T1
+    64.3 s  R1  drop   R1 yükü T1'e bıraktı · iş 262 bitti
+    64.4 s  R1  assign İş 264 R1'e verildi: Y2 → T2
+    65.2 s  R3  drop   R3 yükü T2'ye bıraktı · iş 260 bitti
+    65.2 s  R3  assign İş 266 R3'e verildi: Y2 → T1
+    66.0 s  R0  job    Yeni iş 269: K14 Y2 → T1
+    67.0 s  R4  drop   R4 yükü T2'ye bıraktı · iş 263 bitti
+    67.0 s  R4  assign İş 267 R4'e verildi: Y2 → T1

@@ -1,0 +1,26 @@
+{
+  "scope": ["pr.", "dd."],
+  "blocks": [
+    {"id": "route",  "title": "protocol_route() · A-03",  "file": "App/Src/protocol.c", "func": "protocol_route"},
+    {"id": "lenok",  "title": "proto_len_ok()",           "file": "App/Src/protocol.c", "func": "proto_len_ok"},
+    {"id": "fp",     "title": "proto_fp()",               "file": "App/Src/protocol.c", "func": "proto_fp"},
+    {"id": "check",  "title": "dedup_check() · A-04",     "file": "App/Src/dedup.c",    "func": "dedup_check"},
+    {"id": "store",  "title": "dedup_store()",            "file": "App/Src/dedup.c",    "func": "dedup_store"},
+    {"id": "finish", "title": "finish() · A-02 çıkışı",   "file": "App/Src/frame.c",    "func": "finish"}
+  ],
+  "anchors": {
+    "pr.ver":         ["route",  "out->route = PR_DROP_VER;"],
+    "pr.type":        ["route",  "out->nack = NACK_UNKNOWN_TYPE;"],
+    "pr.len":         ["route",  "out->nack = NACK_BAD_LEN;"],
+    "pr.stalesensor": ["route",  "out->route = PR_DROP_STALE;"],
+    "pr.stale":       ["route",  "out->nack = NACK_STALE_SESSION;"],
+    "pr.sensor":      ["route",  "out->route = PR_SENSOR;"],
+    "pr.diag":        ["route",  "out->route = PR_DIAG;"],
+    "pr.cmd":         ["route",  "out->route = (v->type == P2B_HELLO) ? PR_HELLO : PR_CMD;"],
+    "pr.frameerr":    ["finish", "sink(ctx, &v, r);"],
+    "dd.new":         ["check",  "return DD_NEW;"],
+    "dd.replay":      ["check",  "return DD_REPLAY;"],
+    "dd.conflict":    ["check",  "return DD_CONFLICT;"],
+    "dd.store":       ["store",  "d->head = (uint8_t)((d->head + 1U) % DEDUP_N);"]
+  }
+}

@@ -1,0 +1,6 @@
+1_st06   cikis 0  218 s
+2_hil    cikis 0  1.539 s
+3_fi     cikis 0  141 s
+4_kabul  cikis 0  2.005 s
+5_anahtar cikis 0  15 s
+TUR BITTI

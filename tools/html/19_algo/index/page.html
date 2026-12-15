@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · Algoritmalar: animasyonlu, kodla eşli sayfalar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@@STYLE@@
+.cards{display:grid;gap:14px;margin-top:22px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.acard{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--card-line);border-left:5px solid var(--sc);border-radius:var(--r);padding:18px 20px;min-width:0;transition:border-color .2s}
+.acard:hover,.acard:focus-visible{border-color:var(--sc)}
+.acard b{display:block;font:700 13px var(--mono);color:var(--mu)}
+.acard h3{margin:6px 0}
+</style>
+</head>
+<body>
+
+<header class="band dark hero" style="--acc:var(--lime)">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="eyebrow">Akıllı Depo · 19 Algoritmalar · 05.12.2026</div>
+    <h1>Her algoritmanın<br><span>kendi sayfası.</span></h1>
+    <p class="lead">Kod yazılmadan önce mimari, algoritma ve test koşulları burada animasyonla tasarlanır. Ürün filosu 4 taşıyıcı + 2 kurtarıcıdır (YR1, YR2; kullanıcı kararı K-22); algoritmalar 6 taşıyıcıya kadar geneldir ve bazı sayfa senaryoları bunu göstermek için 6 taşıyıcıyla koşar. Animasyonu süren JS, gömülü C koduyla aynı hesabı yapar; host testi ikisini bit bit karşılaştırır. Algoritma değişince sayfası aynı işte güncellenir: sayfa güncel değilse <code>make -C tests/host</code> geçmez.</p>
+    <div class="kpis">
+      <div class="kpi"><b><em>12</em> sayfa hazır</b><span>Mimari, A-21, A-15, A-08, A-06/A-07, A-09, A-10, A-01..A-05, A-19/A-14, A-16/A-17, A-11..A-13, A-22</span></div>
+      <div class="kpi"><b><em class="no">1</em> sırada</b><span>A-01 … A-20 (bazılarının eski sayfası var)</span></div>
+      <div class="kpi"><b><em class="cy">JS = C</em></b><span>Animasyon kodla aynı (A-21 bit düzeyinde, A-15 karar karar, A-08 sorgu sorgu, A-06/A-09/A-10 çağrı çağrı)</span></div>
+      <div class="kpi"><b><em>App/Src</em></b><span>Algoritmaların C kodu firmware kaynağında; ürün entegrasyonu (ctrl_task) sırada</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Bölümler"><div class="wrap" id="navWrap"></div></nav>
+
+<section class="band" id="hazir" data-name="Hazır" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">01</div>
+      <div><div class="eyebrow">Açılabilir</div><h2>Hazır sayfalar</h2></div>
+      <div class="goal"><strong>Kalıp (onaylandı):</strong> kod vurgulu adım adım animasyon, değişken tablosu, test koşulları tablosu ve test çıktısı. Kalan algoritmalar aynı biçimde, açık nokta bırakmadan yapılıyor.</div>
+    </div>
+    <div class="cards">
+      <a class="acard" href="00_mimari/mimari_akis.html" style="--sc:var(--cyan)"><b>00 · MİMARİ</b><h3>Görevler, nesneler ve bir baytın yolculuğu</h3><p class="mu">6 senaryo; her adım firmware'deki gerçek satıra bağlı. imu_task ve seismic_mb'nin eklenecek yeri.</p></a>
+      <a class="acard" href="A15_deprem/A15_deprem_tepkisi.html" style="--sc:var(--amber)"><b>A-15 · DEPREM TEPKİSİ</b><h3>Hız, kapalı bölge, düşen malzeme, yardımcı robotlar</h3><p class="mu">Depo laboratuvarı, 5 senaryo; her karar C taslağıyla aynı JS'ten, kararlar C'de yeniden oynatılıp karşılaştırılır.</p></a>
+      <a class="acard" href="A08_rota/A08_rota_planlayici.html" style="--sc:var(--lime)"><b>A-08 · ROTA PLANLAYICI</b><h3>Araç yolları: hangi şeritten, neden</h3><p class="mu">Dijkstra adım adım haritada ve C satırında; 10 elle hesaplı senaryo, kendi dünyanızı kurma; 5010 sorguda JS = C.</p></a>
+      <a class="acard" href="A06_rezervasyon/A06_rezervasyon_dunya.html" style="--sc:var(--violet)"><b>A-06 / A-07 · REZERVASYON VE DÜNYA</b><h3>Kim nereye girebilir: GRANT, ENTER, RELEASE</h3><p class="mu">Depo laboratuvarı, 10 senaryo (dar bölge zinciri, L2, engel, güvenlik şeridi, TX dolu, GRANT'sız giriş); 2909 çağrıda JS = C.</p></a>
+      <a class="acard" href="A09_dagitim/A09_is_dagitici.html" style="--sc:var(--lime)"><b>A-09 · İŞ DAĞITICI</b><h3>Hangi iş, hangi robota; yolu kapanınca ne olur</h3><p class="mu">Yaşlandırmalı atama, en yakın robot, park seçimi, yolsuz robot kuralı; 7 senaryo, 4113 çağrıda JS = C.</p></a>
+      <a class="acard" href="A10_kilitlenme/A10_kilitlenme.html" style="--sc:var(--magenta)"><b>A-10 · KİLİTLENME</b><h3>Bekleme okları, döngü, BACKOFF / DETOUR / PULL_OVER</h3><p class="mu">Önleme kapalı deney, çember trafiği, YR'ye yol verme, 300 s iş akışı; 1908 çağrıda JS = C.</p></a>
+      <a class="acard" href="A03_komut/A03_komut_yolu.html" style="--sc:var(--cyan)"><b>A-01..A-05 · KOMUT YOLU</b><h3>UART'tan ctrl'a: doğrulama ve tekrar algılama</h3><p class="mu">Çerçeve laboratuvarı: tekrar, çakışma, eski oturum, biçim hataları, gürültü, pencere; 1387 çerçevede JS = C.</p></a>
+      <a class="acard" href="A19_saglik/A19_saglik_baglanti.html" style="--sc:var(--amber)"><b>A-19 / A-14 · SAĞLIK VE BAĞLANTI</b><h3>Task takılırsa: toparlanma, IWDG, SAFE</h3><p class="mu">Zaman çizelgesi laboratuvarı: TX tıkanması, sahte kalp atışı, onaysız toparlanma, IMU/ekran kaybı, PC sessizliği; 4370 çağrıda JS = C.</p></a>
+      <a class="acard" href="A16_iz/A16_iz_gecikme.html" style="--sc:var(--violet)"><b>A-16 / A-17 · İZ VE GECİKME</b><h3>Kanıt halkası ve son bayttan karara süre</h3><p class="mu">512'lik iz halkası, ezilme sayacı ve değişmez; ISR damgası ile çerçeve sonu eşleme; 2569 işlemde JS = C.</p></a>
+      <a class="acard" href="A11_inanc/A11_robot_inanci.html" style="--sc:var(--lime)"><b>A-11 / A-12 / A-13 · ROBOT İNANCI</b><h3>Senkron, robot yaşı, karantina, STOP</h3><p class="mu">Kablo kopması, tutarsız dönüş, açılış senkronu, kayıp parça, deprem denetimi, STOP tekrarı; 1867 çağrıda JS = C.</p></a>
+      <a class="acard" href="A22_sifreli/A22_sifreli_baglanti.html" style="--sc:var(--mint)"><b>A-22 · ŞİFRELİ BAĞLANTI (K-27)</b><h3>AES-128-GCM: mühürle, aç, el sıkış</h3><p class="mu">Bayt bayt renkli laboratuvar, 7 senaryo (değiştirilmiş bit, tekrar, şifresiz, yanlış anahtar, eski HELLO); her çerçeve Node crypto ile bağımsız doğrulanır, C = JS = Python.</p></a>
+      <a class="acard" href="A21_sismik/A21_sismik_dedektor.html" style="--sc:var(--magenta)"><b>A-21 · SİSMİK DEDEKTÖR + KALİBRASYON</b><h3>Sallama → deprem seviyesi; IMU sıfırlama</h3><p class="mu">Canlı laboratuvar, seviye makinesi, CAL penceresi, A_FULL ölçümü; 17 host testi, JS = C.</p></a>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="katalog" data-name="Katalog" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">02</div>
+      <div><div class="eyebrow">A-01 … A-21</div><h2>Algoritma kataloğu ve sıra</h2></div>
+      <div class="goal"><strong>Onaylanan sıra:</strong> mimari → A-21 → A-15 deprem tepkisi → A-08 rotalar → A-06 rezervasyon → A-09 iş dağıtımı (alım) → A-10 kilitlenme → A-18 ekran → kalanlar. Kaynak: <code>docs/07_Algoritmalar/ALGORITMALAR.md</code>.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Kimlik</th><th>Algoritma</th><th>Bağlam</th><th>Kod</th><th>Sayfa</th></tr></thead>
+      <tbody>
+        <tr><td class="id">A-21</td><td>Sismik dedektör + IMU kalibrasyonu</td><td>imu</td><td>App/Src, host testli</td><td><a href="A21_sismik/A21_sismik_dedektor.html"><span class="b b-ok">HAZIR</span></a></td></tr>
+        <tr><td class="id">A-15</td><td>Deprem tepkisi, engel ve yardımcı robot</td><td>ctrl (bugün PC simülasyonu)</td><td>App/Src, host testli</td><td><a href="A15_deprem/A15_deprem_tepkisi.html"><span class="b b-ok">HAZIR</span></a></td></tr>
+        <tr><td class="id">A-08</td><td>Rota planlayıcı (araç yolları)</td><td>ctrl</td><td>App/Src, host testli</td><td><a href="A08_rota/A08_rota_planlayici.html"><span class="b b-ok">HAZIR</span></a></td></tr>
+        <tr><td class="id">A-06, A-07</td><td>Rezervasyon ve GRANT; olay uygulama ve değişmezler</td><td>ctrl</td><td>App/Src, host testli</td><td><a href="A06_rezervasyon/A06_rezervasyon_dunya.html"><span class="b b-ok">HAZIR</span></a></td></tr>
+        <tr><td class="id">A-09</td><td>İş dağıtıcı + yaşlandırma, yolsuz robot</td><td>ctrl</td><td>App/Src, host testli</td><td><a href="A09_dagitim/A09_is_dagitici.html"><span class="b b-ok">HAZIR</span></a></td></tr>
+        <tr><td class="id">A-10</td><td>Kilitlenme önleme / tespit / çözüm</td><td>ctrl</td><td>App/Src, host testli</td><td><a href="A10_kilitlenme/A10_kilitlenme.html"><span class="b b-ok">HAZIR</span></a></td></tr>
+        <tr><td class="id">A-18</td><td>Ekran çizim boru hattı</td><td>display</td><td>App/Display, host testli</td><td><a href="A18_ekran/A18_ekran_boru_hatti.html"><span class="b b-ok">HAZIR</span></a></td></tr>
+        <tr><td class="id">A-01</td><td>UART RX boşaltma</td><td>ISR</td><td>kartta (Faz 1)</td><td><a href="00_mimari/mimari_akis.html"><span class="b b-gn">MİMARİ 02</span></a></td></tr>
+        <tr><td class="id">A-02</td><td>Çerçeve durum makinesi</td><td>parser</td><td>kartta, host testli</td><td><a href="../17_Yazilim/01_crc16_frame/crc16_frame.html"><span class="b b-gn">17/01 SAYFASI</span></a></td></tr>
+        <tr><td class="id">A-20</td><td>CRC-16/CCITT-FALSE</td><td>her yerde</td><td>kartta, host testli</td><td><a href="../17_Yazilim/01_crc16_frame/crc16_frame.html"><span class="b b-gn">17/01 SAYFASI</span></a></td></tr>
+        <tr><td class="id">A-03, A-04, A-05</td><td>Doğrulama, tekrar algılama, ctrl turu</td><td>parser, ctrl</td><td>A-03/A-04 App/Src, host testli; A-05 tasarım</td><td><a href="A03_komut/A03_komut_yolu.html"><span class="b b-ok">HAZIR</span></a></td></tr>
+        <tr><td class="id">A-11, A-12, A-13</td><td>Uzlaşma, robot yaşı, STOP yolu</td><td>ctrl</td><td>App/Src, host testli</td><td><a href="A11_inanc/A11_robot_inanci.html"><span class="b b-ok">HAZIR</span></a></td></tr>
+        <tr><td class="id">A-14, A-19</td><td>Bağlantı kaybı (ctrl tarafı) ve sağlık politikası</td><td>ctrl, supervisor</td><td>App/Src, host testli</td><td><a href="A19_saglik/A19_saglik_baglanti.html"><span class="b b-ok">HAZIR</span></a></td></tr>
+        <tr><td class="id">A-16, A-17</td><td>İz halkası, gecikme ölçümü</td><td>birçok task</td><td>App/Src, host testli</td><td><a href="A16_iz/A16_iz_gecikme.html"><span class="b b-ok">HAZIR</span></a></td></tr>
+        <tr><td class="id">A-22</td><td>Şifreli bağlantı: AES-128-GCM, el sıkışma, tekrar koruması (K-27)</td><td>parser, tx</td><td>App/Src, host testli</td><td><a href="A22_sifreli/A22_sifreli_baglanti.html"><span class="b b-ok">HAZIR</span></a></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band neon" id="nasil" data-name="Nasıl" style="--acc:var(--lime);--acc-ink:var(--lime-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">03</div>
+      <div><div class="eyebrow">Kural</div><h2>Sayfa ile kod nasıl eşli kalır</h2></div>
+    </div>
+    <div class="steps">
+      <div class="step"><h3><span>1</span>Kod gömülür, elle kopyalanmaz</h3><p><code>python tools/html/build.py</code> C fonksiyonlarını depodaki dosyadan okur ve sayfaya koyar. Her vurgu çapası (ör. "seviye 2'ye çıkış satırı") kodda aranır; bulunamazsa ya da birden çok yerde geçerse sayfa üretilmez.</p></div>
+      <div class="step"><h3><span>2</span>Animasyonu süren JS, C ile aynı hesabı yapar</h3><p>JS eşi her float işlemini float32'ye yuvarlar. <code>make -C tests/host</code> aynı senaryoları önce C ile, sonra JS ile koşar ve her satırı bit bit karşılaştırır (A-21: HT-SEIS-10, HT-CAL-05).</p></div>
+      <div class="step"><h3><span>3</span>Sayfa güncel değilse test geçmez</h3><p>Aynı <code>make</code> sonunda <code>build.py --check 19</code> koşar: kod, çapa ya da test çıktısı değişip sayfa yeniden üretilmediyse başarısız olur. Algoritma değişikliği sayfa güncellenmeden kaydedilmez.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band dark" style="--acc:var(--lime)">
+  <div class="wrap">
+    <p>Kaynak: <code>tools/html/19_algo/</code> · C kodu: <code>App/Src/</code> (05.12.2026'ya kadar taslaklar <code>tools/algo_spec/</code>'teydi) · Testler: <code>tests/host/</code>.</p>
+    <p class="mu">Bu dosya üretilmiştir. Elle düzenlemeyin.</p>
+  </div>
+</footer>
+
+<script>
+@@JS:common/player.js@@
+ALGO.reveal();
+</script>
+</body>
+</html>

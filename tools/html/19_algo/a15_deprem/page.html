@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · A-15 Deprem tepkisi, engel ve yardımcı robotlar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@@STYLE@@
+.mapwrap{overflow-x:auto;border-radius:10px}
+.mapwrap canvas{min-width:340px}
+.robots{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px;font:12.5px/1.4 var(--mono)}
+@media (min-width:640px){.robots{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.robots div{background:var(--chip);border:1px solid var(--card-line);border-radius:8px;padding:6px 8px;min-width:0;overflow-wrap:anywhere}
+.robots b{display:block}
+.evlog li.wr b{color:var(--amber)}
+.evlog li.cr b{color:#E58A90}
+.evlog li.ok b{color:var(--lime)}
+</style>
+</head>
+<body>
+
+<header class="band dark hero" style="--acc:var(--amber)">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="eyebrow">Akıllı Depo · 19 Algoritmalar · A-15 · 05.12.2026</div>
+    <h1>Deprem sırasında<br><span>robotlar ne yapar.</span></h1>
+    <p class="lead">Deprem seviyesi yükselince robotlar yavaşlar, dar bölge yeni girişe kapanır, rotalar yenilenir; raftan yola malzeme düşünce en yakın yardımcı robot (YR) gelip yolu açar, öndeki robot ona yer açar, malzeme sonra rafına geri konur. Robotlar durmaz (kullanıcı kararı). Bu sayfadaki depo animasyonu her kararı C taslağıyla aynı JS kodundan alır; kararlar C'de yeniden oynatılıp karşılaştırılır.</p>
+    <div class="kpis">
+      <div class="kpi"><b><em>%60</em> · <em class="no">%30</em></b><span>L1 ve L2'de hız sınırı</span></div>
+      <div class="kpi"><b>Z1–B2–Z2 <em class="no">kapalı</em></b><span>L2'de dar bölge yeni girişe kapanır</span></div>
+      <div class="kpi"><b><em>@@KPI_CHECKS:qc_test@@</em> + <em>5</em></b><span>birim kontrolü + depo senaryosu geçti</span></div>
+      <div class="kpi"><b><em class="cy">@@NUM:qc_js:karar@@</em> karar</b><span>JS ve C'de satır satır aynı</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Bölümler"><div class="wrap" id="navWrap"></div></nav>
+
+<section class="band" id="ne" data-name="Ne yapar" style="--acc:var(--amber);--acc-ink:var(--amber-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">01</div>
+      <div><div class="eyebrow">Olay → karar</div><h2>Depo depreme nasıl tepki verir</h2></div>
+      <div class="goal"><strong>Kısaca:</strong> A-21 (sismik dedektör) seviye olaylarını üretir; A-15 bunları depoya uygular. Engel olaylarını (raftan düşen malzeme, hasar) PC bildirir; A-15 yolu kapatır, etkilenen robotlara yeni rota verir ve yardımcı robotları yönetir.</div>
+    </div>
+    <div class="note warn"><b>Durum:</b> tasarım sayfası. C kodu <code>App/Src/quake_ctrl.c</code> (A-15) ve <code>planner.c</code> (A-08) firmware kaynağında (<code>App/Src</code>), saf C, host'ta sınandı; bring-up derlemesinde henüz çağıran yok. Bugünkü bring-up yazılımında bu kararları PC'deki simülasyon veriyor; ürün yapısında (Faz 3) kartın <code>ctrl_task</code>'ı verecek.</div>
+    <div class="tbl"><table>
+      <thead><tr><th>Olay</th><th>Karar (kartta ctrl_task)</th><th>Robotlar</th><th>Fonksiyon</th></tr></thead>
+      <tbody>
+        <tr><td>LEVEL_UP L1</td><td><code>SPEED 60 %</code></td><td>Yavaşlar, devam eder</td><td><code>qc_level</code></td></tr>
+        <tr><td>LEVEL_UP L2</td><td><code>SPEED 30 %</code>; Z1, B2, Z2 yeni girişe kapalı; rotası bölgeden geçen ve bölgede olmayan robota <code>ROUTE DETOUR</code></td><td>İçeridekiler çıkışa kadar devam eder, diğerleri dolaşır</td><td><code>qc_level</code></td></tr>
+        <tr><td>LEVEL_DOWN</td><td>Bölge açılır, <code>SPEED 60 %</code>; rotası olan her robot bir sonraki karar düğümünden yeniden planlanır, rotası değişene <code>ROUTE</code></td><td>Dolaşanlar kısa yola döner (bir sonraki kavşaktan)</td><td><code>qc_level</code>, <code>reoptimize</code></td></tr>
+        <tr><td>END</td><td><code>SPEED 100 %</code>, <code>SYNC_REQ(QUAKE)</code>; bekleyen hasar denetimleri YR'lere açılır</td><td>Durmazlar</td><td><code>qc_level</code></td></tr>
+        <tr><td>OBSTACLE_SEEN</td><td>Kenar kapanır (iki araç şeridi), rotası oradan geçen ve henüz girmemiş robota DETOUR, en yakın boş YR'ye görev</td><td>Engelin önündeki robot koridorda bekler, dar geçitte geri çekilir</td><td><code>qc_obstacle_seen</code></td></tr>
+        <tr><td>BLOCKED_AHEAD</td><td>Dar geçitte <code>BACKOFF</code> + o geçit hariç yeni rota; koridorda bekleme</td><td>-</td><td><code>qc_blocked_ahead</code></td></tr>
+        <tr><td>OBSTACLE_CLEARED</td><td>Kenar açılır, malzeme YR kutusuna, yolsuz bekleyenlere yeni rota; dolaşanlar yeniden planlanır, rotası değişene <code>ROUTE</code></td><td>Önündekiler ve güvenlik şeridindekiler devam eder, dolaşanlar kısa yola döner</td><td><code>qc_obstacle_cleared</code>, <code>reoptimize</code></td></tr>
+        <tr><td>100 ms</td><td>Engel varken 30 s ilerleme yoksa operatöre bir engel önerilir (<code>STALL</code>)</td><td>-</td><td><code>qc_progress</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="box-what"><b>Ne oluyor?</b>Kart deprem kararını kendi verir; PC yalnız fiziği yürütür (robotların hareketi, düşme). Kart bir karar verince PC'ye <code>SPEED</code>, <code>ROUTE</code> ya da <code>GRANT</code> gönderir; PC bunu robotlara uygular ve olanları (<code>EVENT</code>) geri bildirir. Bu sayfadaki depo modeli PC'nin yerini tutar: robotları hareket ettirir, kararları <code>quake_ctrl</code>'un JS eşinden alır.<br><span class="where">Ürün: kartta ctrl_task · P3 · olay başına ≤ 1 ms hedefi (ölçülmedi)</span></div>
+  </div>
+</section>
+
+<section class="band dark" id="lab" data-name="Laboratuvar" style="--acc:var(--lime)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">02</div>
+      <div><div class="eyebrow">Canlı, kodla eşli</div><h2>Depo laboratuvarı</h2></div>
+      <div class="goal"><strong>Nasıl kullanılır:</strong> bir senaryo seçin. <b>Oynat</b> depoyu akıtır; sağda son verilen kararın kod satırları yanar. <b>Sonraki karar</b> bir sonraki karar anına kadar ilerler ve durur; <b>Adım</b> o kararın satırlarını tek tek gösterir (değişkenleriyle). Haritada: kırmızı taralı alan kapalı bölge, turuncu kare düşen malzeme, kırmızı çarpı hasar, yuvarlaklar taşıyıcılar (R1–R6), kareler yardımcı robotlar (YR1, YR2).</div>
+    </div>
+    <div class="chips" id="scChips" role="group" aria-label="Senaryo"></div>
+    <p class="scnote" id="scNote"></p>
+    <div class="ctl">
+      <button class="btn pri" id="bPlay" type="button">Oynat</button>
+      <button class="btn" id="bStep" type="button">Adım</button>
+      <button class="btn" id="bNext" type="button">Sonraki karar</button>
+      <button class="btn" id="bReset" type="button">Sıfırla</button>
+      <span class="sep"></span>
+      <label class="mu" for="speed">Hız</label>
+      <select class="sel" id="speed"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    </div>
+    <div class="lab split">
+      <div class="panel">
+        <div class="mapwrap"><canvas class="plot" id="cvMap" aria-label="Depo haritası: robotlar, engeller, kapalı bölge"></canvas></div>
+        <div class="readout">
+          <div class="ro"><b id="roT">0,0 s</b><span>zaman</span></div>
+          <div class="ro"><b id="roLv" class="lv0">L0</b><span>seviye</span></div>
+          <div class="ro"><b id="roSp">100 %</b><span>hız sınırı</span></div>
+          <div class="ro"><b id="roObs">0</b><span>engel</span></div>
+        </div>
+        <div class="robots" id="robots"></div>
+        <h3 style="margin-top:14px">Kararlar ve olaylar</h3>
+        <ul class="evlog" id="evLog"></ul>
+      </div>
+      <div class="panel">
+        <h3>Kod: App/Src/quake_ctrl.c</h3>
+        <div class="codev" id="cvCode"></div>
+        <div id="cvVars"></div>
+      </div>
+    </div>
+    <div class="note warn"><b>Modelin sadeleştirmeleri:</b> rezervasyon (A-06) yerine "kutu ve şerit başı boş mu" kuralı; dar bölgeye (Z1–B2–Z2) aynı anda tek robot girer (zincir); taşıyıcılar sabit iş döngüsü yapar (A-09 yok); kilitlenme çözümü (A-10) yok. Bunlar kendi sayfalarında gelecek. Deprem kararları sadeleştirilmedi: hepsi <code>quake_ctrl</code>'dan.</div>
+  </div>
+</section>
+
+<section class="band tint" id="yr" data-name="YR seçimi" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">03</div>
+      <div><div class="eyebrow">Yardımcı robotlar</div><h2>Hangi YR, hangi uçtan, kim yol verir</h2></div>
+      <div class="goal"><strong>Kural:</strong> boştaki YR'ler için her (YR, engel, uç) seçeneğinin maliyeti hesaplanır; en ucuz eşleşme verilir, sonra kalanlar için tekrar. Böylece engele en yakın YR gider.</div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>Maliyet</h3>
+        <pre class="code"><span class="l">maliyet = planner(YR → yaklaşma ucu X) yol uzunluğu</span><span class="l">        + 40 px   (X'ten girilen şeritte öndeki robot varsa:</span><span class="l">                   o robot güvenlik şeridine çekilecek)</span></pre>
+        <div class="why"><b>Eşitlikte:</b> önce gelen (YR1) alır. "Dar geçitte düşme" ve "Hasar" senaryolarında iki YR'nin yolu eşit (279 ve 239 px); YR1 gider.</div>
+        <div class="why"><b>Dar geçit:</b> Z1'e yalnız A2'den, Z2'ye yalnız C2'den girilir (dış uç). Bölgenin içindeki B2'den girilmez: YR orada sıkışırsa çıkış yolu yoktur. İşini bitiren YR geldiği uca geri çıkar.</div>
+      </div>
+      <div class="card">
+        <h3>Uygun olmayan engeller</h3>
+        <ul>
+          <li><b>Hasar</b>: deprem sürerken YR gönderilmez (artçı sarsıntıda denetim anlamsız).</li>
+          <li><b>Kapalı bölgedeki engel</b>: L2'de Z1/Z2'ye girilmez; bölge açılınca uygun olur.</li>
+          <li><b>Kutu dolu</b> (8 malzeme): malzeme seçilmez, önce raflara bırakılır.</li>
+          <li><b>Tabu</b>: YR bir engelin ucuna 5 s ilerleyemezse görev kuyruğa döner, o engel bu YR için 10 s ertelenir.</li>
+          <li><b>Öndeki robot çekilemiyorsa</b> (güvenlik şeridi dolu): o uç aday değil.</li>
+        </ul>
+        <div class="why"><b>Kurtarma önce gelir (K-24):</b> kart bir kilitlenmeyi 10 s'de kendi yöntemleriyle çözemezse (A-10 bölüm 04) kurtarma ister. <code>rescue_assign</code> boştaki YR'lerden vinç noktasına yolu en kısa olanı seçer; boş YR yoksa istek sıraya girer (en çok 2) ve YR boşalınca engelden önce verilir. YR takılı robotu vinçle platformuna alır, en yakın boş parkın kavşağına taşır, bırakır, üsse döner.</div>
+        <div class="why"><b>STOP'taki robot da kurtarılır (K-26, 06.12.2026):</b> operatör bir taşıyıcıya STOP verince robot olduğu yerde durur. Yolun ortasındaysa başkalarının yolunu kapatır; 5 s (<code>QC_STOP_RESCUE_MS</code>) sonra ctrl aynı kurtarma görevini ister (<code>op_stop_step</code>). Vinç noktası <code>qc_winch_point</code>: şeritte <b>arka uç</b> boşsa orası (YR arkadan çeker), değilse geldiği kavşak (önden); ikisi de doluysa arka uç (YR boşalmasını bekler); kavşakta ilk boş komşu kavşak; park / üs yuvasında ya da yuva bağlantısında çekilmez (yolu kapatmıyor). Kurtarma istenmeden önce kurbanın girmediği ayrılmış kaynakları (ör. önündeki kutu) DETOUR ile bırakılır; yoksa kurtarıcının yolu onlardan geçtiğinde YR kurbanı, kurban YR'yi bekler (SIL-14'ün 20 ms gecikmede bulduğu durum). YR robotu en yakın boş parka bırakır; robot DEVAM'a kadar STOP'ta kalır (iş almaz, kıpırdamaz); DEVAM'da yüklüyse önce teslim eder. Neden 5 s: kısa bir duraklatma için robotu taşımak gereksiz hareket olur; 5 s, kilitlenme tespitinden (500 ms) uzun, kurtarmanın kendisinden (vinç 4 s + taşıma) kısa. Ölçülen: istek STOP'tan 5,0–5,3 s sonra (SIL-13), PC fiziğiyle +5080 ms (QP-07).</div>
+        <div class="why"><b>Neden önce kutu, sonra raf:</b> YR malzemeyi kaldırıp hemen rafa gitmeye çalışınca rafın kavşağı başka engelle kapalıysa takılıyordu. Önce erişilebilir bütün engeller kaldırılır, raflar sonra doldurulur.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band neon" id="protokol" data-name="Mesajlar" style="--acc:var(--lime);--acc-ink:var(--lime-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">04</div>
+      <div><div class="eyebrow">Kart ↔ PC</div><h2>Hangi mesajlar akar</h2></div>
+      <div class="goal"><strong>Tek yazar:</strong> kapalı bölge (<code>closed</code>), engel tablosu (<code>edge_obs</code>), YR görevleri ve robot rotaları ctrl_task'ındır. PC yalnız olay bildirir, kararları uygular.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Yön</th><th>Mesaj</th><th>Ne zaman</th><th>Karşılığı</th></tr></thead>
+      <tbody>
+        <tr><td>imu → ctrl</td><td>QuakeEvent (cmd_q)</td><td>seviye değişince</td><td><code>qc_level</code></td></tr>
+        <tr><td>PC → kart</td><td><code>EVENT OBSTACLE_SEEN / BLOCKED_AHEAD / OBSTACLE_CLEARED / RESTOCKED</code></td><td>fizikte olunca</td><td><code>qc_obstacle_seen</code>, <code>qc_blocked_ahead</code>, <code>qc_obstacle_cleared</code>, <code>qc_restocked</code></td></tr>
+        <tr><td>kart → PC</td><td><code>SPEED</code></td><td>seviye değişince, yalnız kart READY'deyken; SAFE / SYNC'te seviye saklanır, READY'ye geçişte güncel hız gider (H-117)</td><td>QA_SPEED</td></tr>
+        <tr><td>kart → PC</td><td><code>ROUTE</code> (DETOUR, BACKOFF, CLEAR, INSPECT, RESTOCK, RETURN_BASE)</td><td>rota değişince</td><td>QA_ROUTE</td></tr>
+        <tr><td>kart → PC</td><td><code>GRANT</code> (güvenlik şeridi)</td><td>YIELD kararında, yalnız READY'de (H-117)</td><td>QA_YIELD (A-06 GRANT'ı verir)</td></tr>
+        <tr><td>kart → PC</td><td><code>SYNC_REQ(QUAKE)</code></td><td>END, yalnız READY'de; değilse atlanır (H-116)</td><td>QA_SYNC_REQ (A-11c)</td></tr>
+        <tr><td>kart → PC</td><td><code>TRACE STALL</code></td><td>30 s ilerleme yoksa</td><td>QA_STALL</td></tr>
+        <tr><td>kart → PC</td><td><code>ROUTE</code> RESCUE (amaç 10, ref = kurban)</td><td>kurtarma görevi: vinç noktasına, sonra park kavşağına</td><td>QA_RESCUE + QA_ROUTE (K-24)</td></tr>
+        <tr><td>PC → kart</td><td><code>EVENT RESCUE_LIFTED</code> (11, a = kurban) / <code>RESCUE_DROPPED</code> (12)</td><td>vinç 4 s bitince / bırakma 2 s bitince</td><td><code>qc_rescue_lifted</code> (+ <code>dispatch_rescued</code>, GRANT {park}) / <code>qc_rescue_dropped</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid c2" style="margin-top:18px">
+      <div class="card">
+        <h3>Ürün kartında bağlantılar (06.12.2026)</h3>
+        <ul>
+          <li><code>OBSTACLE_SEEN</code>'in kimliği kartta verilir, <code>ACK info</code>'da döner (0: reddedildi). Yol, tür, raf sınır dışıysa <code>NACK BAD_ARG</code>. Kart SAFE ya da senkrondayken <code>NACK NOT_READY</code>: engel silinmez, READY'de yeniden bildirilir (H-120, aşağıda).</li>
+          <li>Görevli YR'nin kendi engelindeki <code>BLOCKED_AHEAD</code>'i → <code>qc_yr_at_obstacle</code> (görev WORK). Önceden kartta hiç çağrılmıyordu.</li>
+          <li>ctrl_tick: görevli YR 5 s kıpırdamazsa <code>qc_yr_stuck</code> (görev kuyruğa, engel 10 s tabu). Önceden bağlı değildi; YR'nin iki ucu da sonradan kapanınca iki YR ve arkadaki robotlar sonsuza dek bekledi.</li>
+          <li>Yolsuz deprem kararları da <code>ROUTE</code> olarak gider: BACKOFF yönü, DETOUR'da girilmemiş kaynakların bırakılması.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Bu sayfadaki kodda değişenler (H-68, H-69, H-71)</h3>
+        <ul>
+          <li><b>Dar geçitten geri çıkış:</b> <code>qc_obstacle_cleared</code>, kaldıran YR dar geçitteyse onu geldiği uca çevirir (<code>QA_BACKOFF</code> + <code>ROUTE BACKOFF</code>). Yukarıdaki "İşini bitiren YR geldiği uca geri çıkar" kuralı önceden yalnız bu sayfanın modelindeydi.</li>
+          <li><b>Engelin önünde durma bilinir:</b> koridorda <code>qc_blocked_ahead</code> robotu işaretler (<code>before_obs</code>); ona yol bekleyen YR varsa <code>QA_YIELD</code>'i yeniden üretir. Kart, kullanılmamış GRANT'ı olan robotu ancak bu durumda çeker (A-06).</li>
+          <li><b>Geç gelen RESTOCKED:</b> <code>qc_restocked</code> yalnız görev raf iken çalışır; YR'nin bu arada aldığı engel görevi silinmez.</li>
+          <li>Doğrulama: HT-QC-11 (C = JS), sistem testleri QP-01..04 (PC fiziği + JS eşi), SIL-08 / SIL-09 (C), HIL-08 / HIL-09 (kart).</li>
+          <li><b>Kurtarma (K-24):</b> HT-QC-12 (C birim), HT-QC-13 (qc.js aynı adımlarla), QP-06 (JS eşi + PC fiziği), SIL-11 (C), HIL-11 (kart), A-10 SC-DL-06 (laboratuvar).</li>
+          <li><b>STOP kurtarması (K-26):</b> HT-QC-14 (C birim: vinç noktası), HT-QC-15 (qc.js aynı), QP-07 / QP-09 (JS eşi + PC fiziği), SIL-13 / SIL-14 (C), HIL-13 / HIL-14 (kart).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>Kart READY değilken deprem kararları (13.12.2026: H-116, H-117, H-120)</h3>
+      <p>Kartın modları: READY (normal çalışma), SAFE (bağlantı ya da dünya sorunu: robotlar STOP'ta, yeni izin yok) ve SYNC (tam senkron: dünya PC'den yeniden öğreniliyor). Deprem modülü (<code>quake_ctrl</code>) karar vermeyi her modda sürdürür; değişen, kararın PC'ye ne zaman gittiğidir.</p>
+      <ul>
+        <li><b>SPEED yalnız READY'de (H-117, <code>ctrl_core.c</code> <code>do_qc</code>):</b> kart SAFE ya da SYNC'teyken deprem seviyesi değişince SPEED gönderiyordu. PC, neden alanı SAFE olmayan SPEED'i "kart READY'ye döndü" diye okur (08_Protokol kural 4) ve SAFE kaynaklı STOP'ları kaldırır: robot bir sonraki STOP tekrarına kadar (~100 ms) yürüyebilirdi. Şimdi seviye deprem modülünün durumunda (QcState) güncellenir, iz kaydı yine yazılır; READY'ye geçişte <code>set_mode</code> güncel hızı zaten gönderir. Test SIL-25 (düzeltmesiz kart SAFE'teyken PC'deki hız 0,6 → 0,3 oluyordu).</li>
+        <li><b>GRANT yalnız READY'de (H-117, <code>ctrl_core.c</code> <code>grant</code>):</b> SAFE'te güvenlik şeridine çekme (<code>pull_over</code>), deprem YIELD'i ve kurtarma yolları GRANT üretebiliyordu; PC GRANT'la o robotun STOP'unu kaldırır. Şimdi <code>grant</code> READY dışında hiçbir kaynak ayırmaz ve 0 döner (TX kuyruğu doluymuş gibi: karar sonra yeniden denenir; sayaç <code>grant_blocked</code>). Bu bir savunmadır: 29 SIL senaryosunun hiçbirinde, 0 ve 20 ms gecikmede tetiklenmedi (<code>grant_blocked</code> 0), <b>SINANMADI</b>.</li>
+        <li><b>Deprem sonu denetimi yalnız READY'de (H-116, <code>ctrl_core.c</code> <code>sync_request</code>):</b> END'in <code>SYNC_REQ(QUAKE)</code>'i kart READY değilken atlanır (sayaç <code>audit_skipped</code>). Önceden süren tam senkronun yerine geçip kartı SYNC modunda kilitliyordu: iş, olay, GRANT yok. READY'de başlamış bir denetim kart SAFE'e düşünce kapanır. Ayrıntı A-11 bölüm 03; testler SIL-24 ve SIL-27.</li>
+        <li><b>NOT_READY alan engel önerisi silinmez (H-120, PC tarafı <code>pcbrain.js</code> + <code>quake_phys.js</code>):</b> kart SAFE ya da senkrondayken düşen kutunun <code>OBSTACLE_SEEN</code>'i NACK NOT_READY alır. Sayfa bunu kesin ret sayıp fiziksel engeli siliyordu (kart turunda bir koşuda 6 kez "Kart engeli reddetti"). Şimdi PC'nin geri çağrısına NACK kodunun adı da verilir: NOT_READY'de kutu kimliksiz kalır ve kart READY'ye dönünce (ilk SPEED) yeniden bildirilir (<code>q.reannounceMissing</code>); yine NOT_READY alırsa bir sonraki READY beklenir. Kesin ret (ACK bilgi alanı 0) ve 3 denemede cevapsız kalma eskisi gibi siler (cevapsızda kart öneriyi almış olabilir). Test SIL-26 (eski <code>quake_phys.js</code> ile kalır: kutu silindi, YR kaldıramadı).</li>
+        <li><b>Bilinen açık noktalar (düzeltilmedi, değişiklikten önce de vardı):</b> kartın engel listesi (QcState) tam senkronda PC'nin listesiyle uzlaştırılmıyor (hayalet engel riski); senkronda düşen bir YR ENTER'ı kurtarma görevinin aşamasını (GO → WORK) geride bırakabilir (dar zamanlama, bağımsız inceleme buldu).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="testler" data-name="Testler" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">05</div>
+      <div><div class="eyebrow">Önce koşullar, sonra kod</div><h2>Test koşulları ve sonuçlar</h2></div>
+      <div class="goal"><strong>Üç katman:</strong> (1) elle kurulan dünyalarda C birim testleri, (2) bu sayfadaki beş depo senaryosu Node'da koşulur ve sonuçları denetlenir, (3) senaryolarda verilen her karar çağrısı dünya anlık görüntüsüyle kaydedilir, C'de yeniden oynatılır, sonuç satır satır karşılaştırılır. Komut: <code>mingw32-make -C tests/host</code>.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>ID</th><th>Neyi doğrular</th><th>Girdi</th><th>Beklenen / ölçüt</th><th>Yöntem</th><th>Sonuç</th></tr></thead>
+      <tbody>
+        <tr><td class="id">HT-PL-01</td><td>Planlayıcı (A-08 taslağı)</td><td>A0 → C4; kapalı bölge, engel, dolu şerit; park/üs</td><td>424 (bölgeden), kapalıyken 489, dolu şeritte 506; YR parka, taşıyıcı üsse giremez</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-QC-01</td><td>L1</td><td>LEVEL_UP L1</td><td>SPEED 60 %, bölge açık, rota aynı</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-QC-02</td><td>L2</td><td>biri bölgede, biri dışarıda, biri ilgisiz</td><td>SPEED 30 %, bölge kapalı, yalnız dıştakine DETOUR, yeni rota B2'siz</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-QC-03</td><td>İniş ve bitiş</td><td>L2'de hasar, DOWN, END</td><td>Hasar görevi yalnız END'den sonra; bölge açılınca yalnız dolaşan robota ROUTE (kısa yola döner); SPEED 60 → 100; SYNC_REQ bir kez</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-QC-04</td><td>Engel kaydı</td><td>e2'de engel; 9. engel</td><td>Girmemişe DETOUR, şeritteki dokunulmaz; 9. ve aynı kenardaki reddedilip sayılır</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-QC-05</td><td>YR seçimi</td><td>iki YR; dar geçit; tabu; dolu kutu</td><td>En yakın YR (174 &lt; 279); Z2'ye C2'den; tabu ve dolu kutu atlanır</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-QC-06</td><td>Yol verme</td><td>öndeki robot; güvenlik şeridi boş / dolu</td><td>Boşsa YIELD; doluysa o uç seçilmez</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-QC-07</td><td>Engel yoksa</td><td>kutuda 2 malzeme</td><td>RESTOCK (A3), sonra RETURN_BASE</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-QC-08</td><td>Kaldırma</td><td>YR ve operatör kaldırır</td><td>Kenar açık, malzeme kutuda, yolsuz bekleyen yeniden planlanır, dolaşan robot kısa yola döner, operatörde YR görevi düşer</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-QC-09</td><td>Geri çekilme</td><td>Z1'de engel önünde robot; koridorda robot</td><td>BACKOFF, A2'den Z1 hariç rota; koridorda karar yok (bekler)</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-QC-10</td><td>Takılma</td><td>YR 5 s; 30 s ilerleme yok</td><td>Kuyruk + 10 s tabu; STALL önerisi, çalışılan engel önerilmez</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-QC-01</td><td>Seviyeler</td><td>senaryo "L1 → L2 → L1 → bitiş"</td><td>Hız 60, 30, 60, 100; DETOUR; kapalı bölgeye yeni giriş 0; SYNC_REQ 1</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-QC-02</td><td>Koridorda düşme</td><td>senaryo "Koridorda düşme"</td><td>YR2 A4'ten, R2 yol verir, engel ≤ 12 s'de kalkar, RAF2 dolar, YR2 üssünde</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-QC-03</td><td>Dar geçitte düşme</td><td>senaryo "Dar geçitte düşme"</td><td>R3 BACKOFF, YR1 A2'den, ≤ 16 s'de kalkar, RAF1 dolar, YR1 üssünde</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-QC-04</td><td>Hasar</td><td>senaryo "Hasar denetimi"</td><td>Görev yalnız END'den sonra, INSPECT, YR'ler üssünde</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-QC-05</td><td>Uzun deprem</td><td>senaryo "Uzun deprem ve STALL"</td><td>İlk engelden 30 s sonra tek STALL (engel #1), operatör 2 s sonra kaldırır</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-QC-12</td><td>Kurtarma görevi (K-24)</td><td>R3 C1→C2 şeridinde; iki YR boş / ikisi meşgul</td><td>en yakın YR1 vinç noktası C1'e; aynı robota ikinci istek yok; WORK → LIFTED: şerit boşalır, tek boş park P3, YR kavşakta → DROP; DROPPED: görev biter, YR1 üsse; meşgulken istek sırada, YR2 boşalınca ona</td><td>C birim (qc_test.c)</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-QC-13</td><td>Kurtarma JS = C</td><td>HT-QC-12'nin dünyası ve adımları, qc.js ile</td><td>17 kontrolün hepsi HT-QC-12 ile aynı sonuç</td><td>Node (test_qc_js.js)</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-QC-14</td><td>STOP vinç noktası (K-26)</td><td>R3 C1→C2 şeridinde; arka dolu; ikisi dolu; kavşakta; park ve üs yuvasında</td><td>arka uç C1; karar düğümü C2; arka uç (YR bekler); boş komşu kavşak; yuvada çekilmez</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-QC-15</td><td>Vinç noktası JS = C</td><td>HT-QC-14'ün dünyası, qc.js ile</td><td>aynı sonuçlar</td><td>Node (test_qc_js.js)</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-QC-11</td><td>Sayfa = kod</td><td>5 senaryodaki her karar çağrısı</td><td>qc.js sonucu (kararlar, modül durumu, kapalı bölge, engel tablosu, rotalar) C ile satır satır aynı</td><td>kayıt + C'de yeniden oynatma</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn"><b>Her senaryoda ayrıca:</b> hiçbir robot engelin içinden geçmedi, iki robot aynı kutuda olmadı, hiçbir engel reddedilmedi. <b>Sınanmayan:</b> rezervasyon (A-06) ve kilitlenme (A-10) kurallarıyla birlikte davranış (o sayfalarda); kartta zamanlama. <b>13.12.2026 ekleri (bölüm 04):</b> yazılım döngüde testleri (SIL: kartın C kodu PC'de, pcbrain.js ile) SIL-24..27 geçti; GRANT koruması hiçbir testte tetiklenmedi. Kartta yeni firmware'le deprem sürerken sayfa takılması (3 anda: her birinde SAFE 1, senkron 2, ihlal 0) ve deprem sürerken 1,5 s bağlantı kopması (sayfanın senaryosu, kablo çekilmedi; SAFE 1, senkron 2, READY'ye 1,2 s'de dönüş) GEÇTİ. 4. turda (H-123'ten önceki sayfa) kart modu sayfasının 16 senaryosunun yeni firmware'le sonucu (deprem senaryoları SVS-03 M 6,8 ve SVS-04 M 7,0 dahil): <span class="b b-ok">GEÇTİ</span> SystemView derlemesiyle 16 / 16, ürün derlemesiyle 16 / 16, ihlal 0; SystemView kayıtlarında bilinmeyen paket 0, taşma 0 (iki kayıtta Windows seri hata bayrağı kalktı, H-122). Son tam tur: SystemView derlemesiyle 13 / 16 (<code>results/sysview_senaryo_1312e</code>; SVS-05, SVS-13, SVS-15 yalnız SystemView kayıt ölçütünden kaldı: adaptörün alma tamponu taştı, <code>CE_OVERRUN</code>, H-122; ürün ölçütleri 16 / 16, ihlal 0; kesintilerde PC tek sessizlik), ürün derlemesiyle 16 / 16 (<code>results/urun_senaryo_1312b</code>; ihlal 0; kesintilerde PC tek sessizlik).</div>
+    <div class="lbl">Test çıktısı (make, bu sayfa üretilirken)</div>
+    <pre class="code">@@LOG:qc_test@@@@LOG:qc_sc@@@@LOG:qc_js@@</pre>
+  </div>
+</section>
+
+<section class="band tint" id="kod" data-name="Kod" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">06</div>
+      <div><div class="eyebrow">Tam kaynak</div><h2>Kod</h2></div>
+      <div class="goal"><strong>Sayfa kodla birlikte üretilir:</strong> vurgu çapaları C kodunda aranır; JS'in çağırdığı her çapa tanımlı, tanımlı her çapa kullanılmış olmalı. Kod değişip sayfa yeniden üretilmezse <code>make -C tests/host</code> geçmez.</div>
+    </div>
+    <details><summary><b>quake_ctrl.h</b> · App/Inc/quake_ctrl.h</summary>@@SRC:App/Inc/quake_ctrl.h@@</details>
+    <details><summary><b>quake_ctrl.c</b> · App/Src/quake_ctrl.c</summary>@@SRC:App/Src/quake_ctrl.c@@</details>
+    <details><summary><b>planner.c</b> · A-08 taslağı</summary>@@SRC:App/Src/planner.c@@</details>
+    <details><summary><b>world.h</b>, <b>depot_map.c</b> · dünya görünümü ve harita</summary>@@SRC:App/Inc/world.h@@@@SRC:App/Src/depot_map.c@@</details>
+    <details><summary><b>qc.js</b> · sayfadaki JS eşi</summary>@@SRC:tools/html/19_algo/a15_deprem/qc.js@@</details>
+    <details><summary><b>depot.js</b> · harita ve planlayıcının JS eşi (A-08 ile ortak)</summary>@@SRC:tools/html/19_algo/common/depot.js@@</details>
+    <details><summary><b>sim.js</b> · depo modeli (görselleştirme)</summary>@@SRC:tools/html/19_algo/a15_deprem/sim.js@@</details>
+    <details><summary><b>qc_test.c</b> · host testi</summary>@@SRC:tests/host/qc_test.c@@</details>
+  </div>
+</section>
+
+<footer class="band dark" style="--acc:var(--amber)">
+  <div class="wrap">
+    <p><a href="../algoritmalar_dizini.html">19 · Algoritmalar dizini</a> · <a href="../00_mimari/mimari_akis.html">Mimari</a> · <a href="../A21_sismik/A21_sismik_dedektor.html">A-21 Sismik dedektör</a> · Tasarım kaynağı: <code>docs/07_Algoritmalar</code> A-15, <code>docs/11_IMU_Deprem</code> 4–5, anlatım <code>docs/16_Deprem_Yol_Acma</code>.</p>
+    <p class="mu">Bu dosya üretilmiştir: kaynak <code>tools/html/19_algo/a15_deprem/</code>. Elle düzenlemeyin.</p>
+  </div>
+</footer>
+
+<script>
+const CODE = @@CODE_JSON@@;
+@@JS:common/player.js@@
+@@JS:common/depot.js@@
+@@JS:a15_deprem/qc.js@@
+@@JS:a15_deprem/sim.js@@
+@@JS:a15_deprem/page.js@@
+</script>
+</body>
+</html>

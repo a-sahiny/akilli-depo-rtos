@@ -1,0 +1,182 @@
+{
+ "kimlik": "SVS-07",
+ "senaryo": "secim",
+ "bolumler": [],
+ "sonuc": "PASS",
+ "denetimler": [
+  [
+   true,
+   "O1 SystemView: kayıt alınmadı (--sv-yok, ürün firmware'i)"
+  ],
+  [
+   true,
+   "O2 sayfa hatası 0"
+  ],
+  [
+   true,
+   "O3 PC ihlal 0→0, PC değişmez 0→0; kart ihlal 0→0, değişmez 0→0"
+  ],
+  [
+   true,
+   "O4 sonda oturum 0x1A68, mod 3 (READY 3)"
+  ],
+  [
+   true,
+   "reset yok (oturumlar ['0x1A68'])"
+  ],
+  [
+   true,
+   "iş bitti 0→1"
+  ],
+  [
+   true,
+   "SAFE yok (0→0)"
+  ]
+ ],
+ "s0": {
+  "session": 6760,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 0,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 3,
+  "drops": 0,
+  "picks": 0
+ },
+ "s1": {
+  "session": 6760,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 1,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 11,
+  "drops": 1,
+  "picks": 1
+ },
+ "olaylar": [
+  "Senaryo başladı: Robot seçimi: R2 ve R4 60 s çalışmaz",
+  "R2 seçimden çıkarıldı: işi sıraya döner, parka gidiyor",
+  "R4 seçimden çıkarıldı: işi sıraya döner, parka gidiyor",
+  "R3 Y2'de yükü aldı · iş 172 · K13 → T1",
+  "R3 yükü T1'e bıraktı · iş 172 bitti",
+  "R2 yeniden çalışıyor",
+  "R4 yeniden çalışıyor",
+  "Senaryonun adımları bitti: Robot seçimi: R2 ve R4 60 s çalışmaz"
+ ],
+ "ana_bolum_cpu": null,
+ "kart_sayaclari": {
+  "bas": null,
+  "son": null
+ },
+ "pc": {
+  "teknik_kayit": [],
+  "baglanti_bas": {
+   "pcTx": {
+    "ctr": 1201,
+    "ok": 1201,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 304,
+    "ok": 304,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 3330,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 283,
+    "open": 130
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 1202,
+    "retries": 0,
+    "acks": 7,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  },
+  "baglanti_son": {
+   "pcTx": {
+    "ctr": 30157,
+    "ok": 30157,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 7285,
+    "ok": 7285,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 83670,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 408,
+    "open": 181
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 30158,
+    "retries": 0,
+    "acks": 43,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  }
+ }
+}

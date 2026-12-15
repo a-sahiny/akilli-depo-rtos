@@ -1,0 +1,173 @@
+{
+ "kontroller": [
+  {
+   "name": "LAB HELLO",
+   "pass": true,
+   "why": "cevap {'type': 'hello', 'fw': 'prio_lab', 'board': 'STM32F746G-DISCO', 'baud': 1000000, 'tick_hz': 1000} (PRIO_LAB firmware'i yüklü mü?)"
+  },
+  {
+   "name": "LAB-01 binary: Low'un etkin önceliği 2 (devir yok)",
+   "pass": true,
+   "why": "değerler [2]"
+  },
+  {
+   "name": "LAB-01 binary: High beklemesi Low + Medium kadar (>= 150 ms)",
+   "pass": true,
+   "why": "en az 162 ms"
+  },
+  {
+   "name": "LAB-02 mutex: Low'un etkin önceliği 5 (miras)",
+   "pass": true,
+   "why": "değerler [5]"
+  },
+  {
+   "name": "LAB-02 mutex: High beklemesi Low kadar (<= 50 ms)",
+   "pass": true,
+   "why": "en çok 42 ms"
+  },
+  {
+   "name": "LAB-02 mutex beklemesi binary'den kısa",
+   "pass": true,
+   "why": "mutex en çok 42, binary en az 162"
+  },
+  {
+   "name": "LAB-03 3 tekrar, iki kip",
+   "pass": true,
+   "why": "binary 3, mutex 3"
+  }
+ ],
+ "istatistik": {
+  "BINARY": {
+   "n": 3,
+   "ortalama_ms": 162,
+   "std_ms": 0.0,
+   "en_az_ms": 162,
+   "en_cok_ms": 162
+  },
+  "MUTEX": {
+   "n": 3,
+   "ortalama_ms": 42,
+   "std_ms": 0.0,
+   "en_az_ms": 42,
+   "en_cok_ms": 42
+  }
+ },
+ "ornek_iz": {
+  "BINARY": [
+   {
+    "type": "trace",
+    "t": 0,
+    "actor": 2,
+    "event": 1,
+    "prio": 2
+   },
+   {
+    "type": "trace",
+    "t": 0,
+    "actor": 5,
+    "event": 2,
+    "prio": 5
+   },
+   {
+    "type": "trace",
+    "t": 2,
+    "actor": 4,
+    "event": 8,
+    "prio": 4
+   },
+   {
+    "type": "trace",
+    "t": 122,
+    "actor": 4,
+    "event": 5,
+    "prio": 4
+   },
+   {
+    "type": "trace",
+    "t": 122,
+    "actor": 2,
+    "event": 8,
+    "prio": 2
+   },
+   {
+    "type": "trace",
+    "t": 162,
+    "actor": 5,
+    "event": 1,
+    "prio": 5
+   },
+   {
+    "type": "trace",
+    "t": 162,
+    "actor": 5,
+    "event": 3,
+    "prio": 5
+   },
+   {
+    "type": "trace",
+    "t": 162,
+    "actor": 2,
+    "event": 3,
+    "prio": 2
+   }
+  ],
+  "MUTEX": [
+   {
+    "type": "trace",
+    "t": 0,
+    "actor": 2,
+    "event": 1,
+    "prio": 2
+   },
+   {
+    "type": "trace",
+    "t": 0,
+    "actor": 5,
+    "event": 2,
+    "prio": 5
+   },
+   {
+    "type": "trace",
+    "t": 2,
+    "actor": 2,
+    "event": 8,
+    "prio": 5
+   },
+   {
+    "type": "trace",
+    "t": 42,
+    "actor": 5,
+    "event": 1,
+    "prio": 5
+   },
+   {
+    "type": "trace",
+    "t": 42,
+    "actor": 5,
+    "event": 3,
+    "prio": 5
+   },
+   {
+    "type": "trace",
+    "t": 42,
+    "actor": 4,
+    "event": 8,
+    "prio": 4
+   },
+   {
+    "type": "trace",
+    "t": 162,
+    "actor": 4,
+    "event": 5,
+    "prio": 4
+   },
+   {
+    "type": "trace",
+    "t": 162,
+    "actor": 2,
+    "event": 3,
+    "prio": 2
+   }
+  ]
+ }
+}

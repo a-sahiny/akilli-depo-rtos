@@ -1,0 +1,225 @@
+{
+ "kimlik": "SVS-01",
+ "senaryo": "normal",
+ "bolumler": [],
+ "sonuc": "PASS",
+ "denetimler": [
+  [
+   true,
+   "O1 SystemView: kayıt alınmadı (--sv-yok, ürün firmware'i)"
+  ],
+  [
+   true,
+   "O2 sayfa hatası 0"
+  ],
+  [
+   true,
+   "O3 PC ihlal 0→0, PC değişmez 0→0; kart ihlal 0→0, değişmez 0→0"
+  ],
+  [
+   true,
+   "O4 sonda oturum 0x1587, mod 3 (READY 3)"
+  ],
+  [
+   true,
+   "reset yok (oturumlar ['0x1587'])"
+  ],
+  [
+   true,
+   "iş bitti 0→10"
+  ],
+  [
+   true,
+   "SAFE yok (0→0)"
+  ]
+ ],
+ "s0": {
+  "session": 5511,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 0,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 3,
+  "drops": 0,
+  "picks": 0
+ },
+ "s1": {
+  "session": 5511,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 10,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 54,
+  "drops": 10,
+  "picks": 11
+ },
+ "olaylar": [
+  "Senaryo başladı: Normal akış: 4 s'de bir iş",
+  "Senaryonun adımları bitti: Normal akış: 4 s'de bir iş",
+  "R3 Y2'de yükü aldı · iş 100 · K13 → T1",
+  "Yeni iş 101: K14 Y2 → T2",
+  "İş 101 R4'e verildi: Y2 → T2",
+  "Yeni iş 102: K15 Y2 → T2 (acil)",
+  "İş 102 R1'e verildi: Y2 → T2",
+  "R4 Y2'de yükü aldı · iş 101 · K14 → T2",
+  "Yeni iş 103: K16 Y2 → T1 (acil)",
+  "İş 103 R2'ye verildi: Y2 → T1",
+  "Yeni iş 104: K9 Y2 → T1",
+  "R1 Y2'de yükü aldı · iş 102 · K15 → T2",
+  "R3 yükü T1'e bıraktı · iş 100 bitti",
+  "İş 104 R3'e verildi: Y2 → T1",
+  "R4 yükü T2'ye bıraktı · iş 101 bitti",
+  "Yeni iş 105: K2 Y1 → T1",
+  "İş 105 R4'e verildi: Y1 → T1",
+  "R2 Y2'de yükü aldı · iş 103 · K16 → T1",
+  "Yeni iş 106: K11 Y2 → T2",
+  "R1 yükü T2'ye bıraktı · iş 102 bitti",
+  "İş 106 R1'e verildi: Y2 → T2",
+  "Yeni iş 107: K4 Y1 → T2",
+  "R3 Y2'de yükü aldı · iş 104 · K9 → T1",
+  "R4 Y1'de yükü aldı · iş 105 · K2 → T1",
+  "Yeni iş 108: K5 Y1 → T2 (acil)",
+  "R1 Y2'de yükü aldı · iş 106 · K11 → T2",
+  "R2 yükü T1'e bıraktı · iş 103 bitti",
+  "İş 108 R2'ye verildi: Y1 → T2",
+  "Yeni iş 109: K14 Y2 → T1 (acil)",
+  "R1 yükü T2'ye bıraktı · iş 106 bitti",
+  "Yeni iş 110: K15 Y2 → T2",
+  "İş 109 R1'e verildi: Y2 → T1",
+  "R3 yükü T1'e bıraktı · iş 104 bitti",
+  "İş 107 R3'e verildi: Y1 → T2",
+  "R4 yükü T1'e bıraktı · iş 105 bitti",
+  "İş 110 R4'e verildi: Y2 → T2",
+  "R2 Y1'de yükü aldı · iş 108 · K5 → T2",
+  "Yeni iş 111: K16 Y2 → T2",
+  "R1 Y2'de yükü aldı · iş 109 · K14 → T1",
+  "Yeni iş 112: K1 Y1 → T1 (acil)",
+  "R3 Y1'de yükü aldı · iş 107 · K4 → T2",
+  "Yeni iş 113: K10 Y2 → T1",
+  "R4 Y2'de yükü aldı · iş 110 · K15 → T2",
+  "R2 yükü T2'ye bıraktı · iş 108 bitti",
+  "İş 112 R2'ye verildi: Y1 → T1",
+  "Yeni iş 114: K11 Y2 → T1",
+  "R1 yükü T1'e bıraktı · iş 109 bitti",
+  "Yeni iş 115: K12 Y2 → T1",
+  "İş 111 R1'e verildi: Y2 → T2",
+  "R3 yükü T2'ye bıraktı · iş 107 bitti",
+  "İş 113 R3'e verildi: Y2 → T1"
+ ],
+ "ana_bolum_cpu": null,
+ "kart_sayaclari": {
+  "bas": null,
+  "son": null
+ },
+ "pc": {
+  "teknik_kayit": [],
+  "baglanti_bas": {
+   "pcTx": {
+    "ctr": 1207,
+    "ok": 1207,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 303,
+    "ok": 303,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 3350,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 303,
+    "open": 172
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 1208,
+    "retries": 0,
+    "acks": 7,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  },
+  "baglanti_son": {
+   "pcTx": {
+    "ctr": 23346,
+    "ok": 23346,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 6410,
+    "ok": 6410,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 63520,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 353,
+    "open": 370
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 23347,
+    "retries": 0,
+    "acks": 480,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  }
+ }
+}

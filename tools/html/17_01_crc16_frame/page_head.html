@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17 · Yazılım 01 · crc16 ve frame (çerçeve katmanı)</title>
+@@STYLE@@
+<style>
+.fld-sync { box-shadow: inset 0 -3px 0 #8a8a8a; }
+.fld-ver { box-shadow: inset 0 -3px 0 var(--r6); }
+.fld-type { box-shadow: inset 0 -3px 0 var(--r1); }
+.fld-len { box-shadow: inset 0 -3px 0 var(--r4); }
+.fld-ses { box-shadow: inset 0 -3px 0 var(--r3); }
+.fld-seq { box-shadow: inset 0 -3px 0 var(--r5); }
+.fld-pay { box-shadow: inset 0 -3px 0 #5c5c5c; }
+.fld-crc { box-shadow: inset 0 -3px 0 var(--r2); }
+.bytes span.rl1 { border-color: var(--r1); } .bytes span.rl2 { border-color: var(--r3); } .bytes span.rl3 { border-color: var(--r4); }
+.bytes span.rl4 { border-color: var(--r5); } .bytes span.rl5 { border-color: var(--r6); } .bytes span.rl9 { border-color: var(--crit); }
+.bytes span.rl0 { border-style: dashed; }
+.bytes span.done { opacity: .35; }
+.bytes span.rep { outline: 2px dashed var(--yr); }
+.bytes .grp { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; padding: 3px 6px 3px 3px; border-radius: 6px; border: 1px solid transparent; }
+.bytes .grp.on { border-color: var(--axis); background: #1d1d1d; }
+.bytes .grp em { font-style: normal; color: var(--dim); font-size: 11px; padding: 0 4px; font-family: system-ui, sans-serif; }
+.bytes .tick { color: var(--warn); font-size: 11.5px; padding: 3px 6px; border: 1px dashed var(--axis); border-radius: 6px; font-family: system-ui, sans-serif; }
+.bytes .tick.on { border-color: var(--warn); }
+.say { min-height: 64px; font-size: 13px; padding: 8px 10px; background: var(--plane); border: 1px solid var(--grid); border-radius: 6px; }
+.say .src { color: var(--yr); font-weight: 600; }
+.ops { font-size: 12px; color: var(--dim); font-family: var(--mono); display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 4px 0 8px; }
+.ops span.on { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.ops span.done { opacity: .5; }
+pre.code { background: var(--plane); border: 1px solid var(--grid); border-radius: 8px; padding: 8px 0; overflow: auto; font-family: var(--mono); font-size: 12px; line-height: 1.45; margin: 0 0 12px; counter-reset: ln; max-height: 640px; }
+pre.code .l { display: block; padding: 0 12px 0 0; white-space: pre; }
+pre.code .l::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 42px; padding-right: 12px; text-align: right; color: #5a5a5a; user-select: none; }
+pre.code .c { color: #8fa88f; }
+pre.code.short { max-height: none; }
+details { margin-bottom: 10px; }
+summary { cursor: pointer; color: var(--text); padding: 4px 0; }
+.grid16 { display: grid; grid-template-columns: 26px repeat(16, 1fr); gap: 2px; font-family: var(--mono); font-size: 10.5px; }
+.grid16 div { padding: 2px 0; text-align: center; background: var(--card2); border-radius: 3px; color: var(--dim); position: relative; }
+.grid16 div.h { background: transparent; color: #6a6a6a; }
+.grid16 div.u { color: var(--text); outline: 1px solid var(--r2); }
+.grid16 div.u b { position: absolute; top: -6px; right: -3px; font-size: 9px; background: var(--r2); color: #111; border-radius: 6px; padding: 0 3px; line-height: 12px; font-weight: 600; }
+input.t, textarea.t { background: var(--card2); color: var(--text); border: 1px solid var(--axis); border-radius: 6px; padding: 4px 6px; font-family: var(--mono); font-size: 12.5px; }
+textarea.t { width: 100%; min-height: 54px; resize: vertical; }
+.err { color: var(--crit); font-size: 12.5px; min-height: 18px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+.pill { display: inline-block; padding: 0 7px; border-radius: 10px; border: 1px solid var(--axis); font-size: 12px; }
+.pill.ok { border-color: var(--good); } .pill.cr { border-color: var(--crit); } .pill.wr { border-color: var(--warn); }
+#t-list td:first-child { white-space: nowrap; }
+ol.tight, ul.tight { margin: 4px 0 8px 18px; padding: 0; } ol.tight li, ul.tight li { margin: 2px 0; }
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <h1>17 · Yazılım · 01 — <code>crc16</code> ve <code>frame</code>: bayt akışından doğrulanmış çerçeveye</h1>
+  <div class="sub">Saf modüller (RTOS ve HAL'e dokunmaz) · kod <code>App/Src/frame.c</code>, <code>App/Src/crc16.c</code> · test <code>tests/host/</code> · tasarım <code>07_Algoritmalar</code> A-02, <code>08_Protokol</code> 2–3, <code>06_Fonksiyonlar</code> 2.5–2.6 · <a href="../yazilim_dizini.html" style="color:var(--dim)">17_Yazilim dizini</a></div>
+  <nav>
+    <button data-s="genel" class="on">1 · Genel</button>
+    <button data-s="bicim">2 · Çerçeve biçimi</button>
+    <button data-s="crc">3 · CRC-16</button>
+    <button data-s="fsm">4 · Durum makinesi</button>
+    <button data-s="resync">5 · Yeniden senkron</button>
+    <button data-s="zaman">6 · Sessizlik ve kayıp</button>
+    <button data-s="encode">7 · Kodlama</button>
+    <button data-s="test">8 · Testler</button>
+    <button data-s="kod">9 · Kaynak kod</button>
+  </nav>
+</div></header>
+<main>
+
+<!-- 1 · GENEL -->
+<section id="s-genel" class="on">
+  <h2>Ne yazıldı, nerede duruyor</h2>
+  <p class="lead">Yazılımın ilk parçası, PC'den UART ile gelen bayt akışını çerçevelere ayıran <code>frame</code> modülü ve bütünlük denetimini yapan <code>crc16</code> modülüdür. İkisi de saf modüldür: FreeRTOS'a, HAL'e ve CubeMX'e bağımlı değildir, aynı kaynak hem kartta hem PC'de (host testi) derlenir. Bu yüzden <code>.ioc</code> gelmeden yazılıp sınanabildi. Kartta <code>parser_task</code> bunları çağıracak; o task ve UART sürücüsü <code>.ioc</code> gelince yazılacak.</p>
+  <div class="card">
+    <h3>Veri yolundaki yeri</h3>
+    <svg class="svgbox" viewBox="0 0 1000 250" role="img" aria-label="UART alımından komut kuyruklarına veri yolu">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9c9c9c"/></marker></defs>
+      <g font-size="12" fill="#efefef">
+        <rect x="10" y="30" width="130" height="54" rx="6" fill="#262626" stroke="#474747"/><text x="75" y="52" text-anchor="middle">USART1 RX</text><text x="75" y="70" text-anchor="middle" fill="#9c9c9c" font-size="11">DMA, dairesel 1024 B</text>
+        <rect x="170" y="30" width="140" height="54" rx="6" fill="#262626" stroke="#474747"/><text x="240" y="52" text-anchor="middle">ISR (A-01)</text><text x="240" y="70" text-anchor="middle" fill="#9c9c9c" font-size="11">RxEvent / hata: dönem++</text>
+        <rect x="340" y="30" width="130" height="54" rx="6" fill="#262626" stroke="#474747"/><text x="405" y="52" text-anchor="middle">rx_stream</text><text x="405" y="70" text-anchor="middle" fill="#9c9c9c" font-size="11">StreamBuffer</text>
+        <rect x="500" y="14" width="250" height="88" rx="8" fill="rgba(51,140,237,.12)" stroke="#338ced"/>
+        <text x="625" y="34" text-anchor="middle">parser_task (P4)</text>
+        <text x="625" y="54" text-anchor="middle" fill="#9c9c9c" font-size="11">xStreamBufferReceive(64 B, 20 ms)</text>
+        <text x="625" y="74" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12">frame_push → frame_tick</text>
+        <text x="625" y="92" text-anchor="middle" fill="#338ced" font-size="11">bu sayfa</text>
+        <rect x="780" y="30" width="200" height="54" rx="6" fill="#262626" stroke="#474747"/><text x="880" y="52" text-anchor="middle">sink: parser_on_frame</text><text x="880" y="70" text-anchor="middle" fill="#9c9c9c" font-size="11">proto_check (A-03)</text>
+        <rect x="780" y="120" width="200" height="34" rx="6" fill="#262626" stroke="#474747"/><text x="880" y="141" text-anchor="middle" font-size="11.5">sensor_q · cmd_q · tx_ctrl_q</text>
+        <rect x="340" y="176" width="130" height="54" rx="6" fill="#262626" stroke="#474747"/><text x="405" y="198" text-anchor="middle">ctrl / telemetri</text><text x="405" y="216" text-anchor="middle" fill="#9c9c9c" font-size="11">OutMsg kuyrukları</text>
+        <rect x="500" y="168" width="250" height="70" rx="8" fill="rgba(51,140,237,.12)" stroke="#338ced"/>
+        <text x="625" y="190" text-anchor="middle">tx_task (P2)</text>
+        <text x="625" y="210" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12">frame_encode (128 B tampon)</text>
+        <text x="625" y="228" text-anchor="middle" fill="#338ced" font-size="11">bu sayfa</text>
+        <rect x="780" y="176" width="200" height="54" rx="6" fill="#262626" stroke="#474747"/><text x="880" y="198" text-anchor="middle">USART1 TX</text><text x="880" y="216" text-anchor="middle" fill="#9c9c9c" font-size="11">DMA → ST-LINK VCP → PC</text>
+      </g>
+      <g stroke="#9c9c9c" stroke-width="1.5" fill="none" marker-end="url(#ar)">
+        <path d="M140,57 H168"/><path d="M310,57 H338"/><path d="M470,57 H498"/><path d="M750,57 H778"/><path d="M880,84 V118"/>
+        <path d="M470,203 H498"/><path d="M750,203 H778"/>
+      </g>
+    </svg>
+    <p class="src">Mavi kutular bu modülün çağrıldığı yerlerdir. Diğer kutular <code>.ioc</code> gelince yazılacak (UART sürücüsü, ISR, task'lar). Bu sayfadaki kod onlardan bağımsız sınandı.</p>
+  </div>
+  <div class="two">
+    <div class="card">
+      <h3>Sorumluluk sınırı</h3>
+      <table>
+        <tr><th>frame / crc16 yapar</th><th>yapmaz (başka modül)</th></tr>
+        <tr><td>SYNC <code>A5 5A</code> arar</td><td>VER, TYPE, tipe göre LEN, SESSION denetimi → <code>protocol.c</code> (A-03)</td></tr>
+        <tr><td>LEN'i yük kopyalanmadan denetler (≤ 117)</td><td>Tekrar algılama (SEQ + parmak izi) → <code>dedup.c</code> (A-04)</td></tr>
+        <tr><td>CRC'yi bayt geldikçe artımlı hesaplar</td><td>NACK üretmek, kuyruğa yazmak → <code>parser_task</code></td></tr>
+        <tr><td>Bozuk çerçevede yeniden senkron arar</td><td>Zaman damgası eşleme (A-17) → <code>parser_task</code></td></tr>
+        <tr><td>Yarım çerçeveyi sessizlik/kayıpta atar</td><td>UART'ı yeniden kurmak → <code>uart_link.c</code></td></tr>
+        <tr><td>Her sonucu sayar ve sink'e verir; çerçeve kodlar</td><td>Bayt okumak, beklemek (RTOS çağrısı yok)</td></tr>
+      </table>
+      <p class="note">Çerçeve katmanı yalnız <b>biçimi</b> doğrular. Anlamı (oturum doğru mu, robot numarası geçerli mi) üst katman bilir. Böylece bu katman dünya durumuna bağlı değildir ve tek başına sınanabilir.</p>
+    </div>
+    <div class="card">
+      <h3>Sahiplik ve eşzamanlılık</h3>
+      <ul class="tight">
+        <li><code>FrameRx</code>: <b>tek yazarı</b> <code>parser_task</code>. Statik tanımlanır, kilit gerekmez. Sayaçlarını diğer task'lar yalnız okur.</li>
+        <li><code>FrameView.payload</code>: <code>FrameRx.buf</code> içini gösterir. <b>Yalnız sink çağrısı süresince</b> geçerlidir. Sink saklayacağı yükü kopyalar (<code>proto_cmd_from_frame</code> yükü <code>CmdMsg</code>'ye kopyalar, kuyruğa değerle gider). Hatalı çerçevede <code>payload = NULL</code>.</li>
+        <li>Sink'in içinden <code>frame_push</code>/<code>frame_tick</code> çağrılmaz (aynı tampon üzerinde iç içe çağrı olur).</li>
+        <li><code>frame_encode</code>: durumsuz, yalnız çağıranın tamponuna yazar. <code>tx_task</code> kendi 128 B tamponunu kullanır.</li>
+        <li><code>crc_table</code>: <code>const</code>, flash'ta, salt okunur. Her task'tan güvenle okunur.</li>
+        <li>Heap yok, özyineleme yok, bekleme yok. Her çağrı sınırlı sürede döner (bkz. 5).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="two">
+    <div class="card">
+      <h3>API</h3>
+      <table>
+        <tr><th>Fonksiyon</th><th>İş</th></tr>
+        <tr><td><code>crc16_step(crc, byte)</code></td><td>Bir bayt ekler (tabloyla tek arama)</td></tr>
+        <tr><td><code>crc16_ccitt(data, len)</code></td><td><code>0xFFFF</code>'ten başlayan tam hesap</td></tr>
+        <tr><td><code>frame_rx_init(fr)</code></td><td>Durum HUNT_A5, sayaçlar 0</td></tr>
+        <tr><td><code>frame_push(fr, data, len, now, loss_epoch, sink, ctx)</code></td><td>Baytları işler, her sonuç için <code>sink(ctx, &amp;view, result)</code></td></tr>
+        <tr><td><code>frame_tick(fr, now, loss_epoch)</code></td><td>Bayt gelmese de sessizlik ve kayıp denetimi</td></tr>
+        <tr><td><code>frame_encode(out, cap, type, session, seq, payload, len)</code></td><td>Çerçeve boyu; LEN &gt; 117 ya da yer yoksa 0</td></tr>
+      </table>
+      <p class="src">Sonuçlar: <code>FRAME_OK</code>, <code>FRAME_ERR_LEN</code>, <code>FRAME_ERR_CRC</code>. Sayaçlar: <code>frames_ok, crc_err, len_err, frame_timeouts, frame_loss_drop, junk_bytes, resyncs, mask_miss</code>. <code>mask_miss</code> (hat maskesi, A1): maskeli senkron tuttu ama o aday başlıkta ya da (aynı senkronu tutan başka aday varken) CRC'de uymadı; sink çağrılmaz, aynı konumda sıradaki aday denenir (5. sekme, H-110).</p>
+    </div>
+    <div class="card">
+      <h3>Bellek ve boyut</h3>
+      <div class="kv">
+        <div><code>FrameRx</code></div><div>2372 B (statik; 128 B çerçeve + 128 B yeniden besleme tamponu + 72 maske adayı × 28 B + 32 B ilk bayt haritası + sayaçlar). İlk sürümde 312 B'tı (aday yoktu, tampon 127 B); 72 aday hat maskesiyle (A1) geldi, H-110 tamponu 1 B ve iki bayrağı ekledi.</div>
+        <div><code>FrameView</code></div><div>24 B (yığında, sink'e işaretçiyle verilir; ilk sürümde 12 B, sürüm 2'nin sayacı ve etiket işaretçisi eklendi)</div>
+        <div>CRC tablosu</div><div>256 × 2 = 512 B flash, RAM harcamaz</div>
+        <div>Kod</div><div><code>frame.o</code> 1980 B, <code>crc16.o</code> 592 B (tablo dahil); <code>frame_push</code> yığın çerçevesi 80 B. İlk ölçüm (clang, sürüm 1 alıcı): 956 B ve 762 B</div>
+      </div>
+      <p class="note">İlk boyutlar clang <code>-O2</code>, Cortex-M7 hedefiyle derlenerek okunmuştu. 11.12.2026'da (H-110'dan sonra) kartın derleyicisiyle yeniden okundu: STM32CubeIDE 2.3.0'ın GCC 14.3'ü, <code>-O2</code>, Cortex-M7; <code>FrameRx</code> ve <code>FrameView</code> boyları derleme zamanı denetimiyle doğrulandı, yığın çerçevesi <code>-fstack-usage</code> çıktısından (H-110'dan önce 72 B).</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Kod yazılırken verilen kararlar (plan belgeleri güncellendi)</h3>
+    <ol class="tight">
+      <li><b>Sessizlik denetimi <code>frame_push</code>'un başında da yapılıyor.</b> Planda yalnız <code>frame_tick</code>'teydi. Parser döngüsünde geç gelen bayt <code>frame_tick</code>'ten önce işlendiği için 21–39 ms'lik boşluklar kaçabiliyordu (6. sekme). <code>07_Algoritmalar</code> A-02 düzeltildi.</li>
+      <li><b>Yeniden besleme tamponu (<code>rep</code>, 127 B) yığında değil <code>FrameRx</code> içinde.</b> Yığın kullanımı küçük ve sabit kalıyor. Yeniden besleme sırasında ikinci bir hata olursa baytlar kopyalanmıyor, okuma konumu geri sarılıyor (5. sekme). <i>11.12.2026, H-110:</i> tampon 128 B oldu: maskeli hatta aynı konumda sıradaki aday denenirken çerçevenin bütün baytları (<code>buf[0..n)</code>, en çok 128) yeniden beslenir.</li>
+      <li><b><code>FrameView</code> / <code>FrameResult</code> tanımlandı</b> (planda adı vardı, alanları yoktu). Hatalı çerçevede <code>payload = NULL</code>.</li>
+      <li><b><code>junk_bytes</code> tanı sayacıdır:</b> yeniden beslenen baytlar yeniden sayılabilir. Bu yüzden “üretilen = teslim + düşen” korunum denkleminde kullanılmaz (o denklem <code>bytes_consumed</code> ile kurulur).</li>
+      <li><b><code>frame_encode</code> reddederse çıkışa tek bayt bile yazmıyor</b> (test 14 doğruluyor).</li>
+      <li><b>CRC tablosu derleme zamanında sabit</b>, çalışma sırasında üretilmiyor. Python ile üretildi, her girişi testte bit bit hesapla karşılaştırılıyor.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 2 · ÇERÇEVE BİÇİMİ -->
+<section id="s-bicim">
+  <h2>Çerçeve biçimi</h2>
+  <p class="lead">Her mesaj aynı kalıpla taşınır: iki senkron baytı, sürüm, tip, yük uzunluğu, oturum, sıra numarası, yük ve CRC. Çok baytlı alanlar büyük endian'dır. Toplam = 11 + LEN ≤ 128 B (şartnamenin üst sınırı); LEN en çok 117 olur. CRC VER'den yükün sonuna kadar hesaplanır, SYNC dahil değildir.</p>
+  <div class="card">
+    <div class="legend">
+      <span><i class="sw" style="background:#8a8a8a"></i>SYNC A5 5A (2)</span><span><i class="sw" style="background:var(--r6)"></i>VER (1)</span><span><i class="sw" style="background:var(--r1)"></i>TYPE (1)</span>
+      <span><i class="sw" style="background:var(--r4)"></i>LEN (1)</span><span><i class="sw" style="background:var(--r3)"></i>SESSION (2, BE)</span><span><i class="sw" style="background:var(--r5)"></i>SEQ (2, BE)</span>
+      <span><i class="sw" style="background:#5c5c5c"></i>PAYLOAD (0..117)</span><span><i class="sw" style="background:var(--r2)"></i>CRC16 (2, BE)</span>
+    </div>
+    <table>
+      <tr><th>Konum</th><th>Alan</th><th>Açıklama</th></tr>
+      <tr><td>0–1</td><td>SYNC</td><td><code>0xA5 0x5A</code>. Yükte de geçebilir; parser bunu LEN ile ayırt eder (4. sekme “Yükte A5 5A”).</td></tr>
+      <tr><td>2</td><td>VER</td><td><code>0x01</code>. Çerçeve katmanı denetlemez; <code>protocol.c</code> ilk iş olarak bakar.</td></tr>
+      <tr><td>3</td><td>TYPE</td><td><code>0x01..0x7F</code> PC→Kart, <code>0x81..0xFF</code> Kart→PC.</td></tr>
+      <tr><td>4</td><td>LEN</td><td>Yük uzunluğu 0..117. <b>Yük kopyalanmadan önce</b> denetlenir.</td></tr>
+      <tr><td>5–6</td><td>SESSION</td><td>Kartın açılışta ürettiği oturum. Reset sonrası eski izinler uygulanmaz.</td></tr>
+      <tr><td>7–8</td><td>SEQ</td><td>Yön başına artan sıra. Güvenilir komutlarda tekrar algılama anahtarı.</td></tr>
+      <tr><td>9 …</td><td>PAYLOAD</td><td>LEN bayt.</td></tr>
+      <tr><td>9+LEN …</td><td>CRC16</td><td>CRC-16/CCITT-FALSE, kapsam VER..PAYLOAD.</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Çerçeve kur (JS <code>frame_encode</code> ile)</h3>
+    <div class="ctl">
+      <label>TYPE <select id="b-type"></select></label>
+      <label>SESSION (hex) <input class="t" id="b-ses" value="3C1A" size="5"></label>
+      <label>SEQ <input class="t" id="b-seq" value="1" size="6"></label>
+    </div>
+    <label class="src">Yük (hex baytlar, boşluklu ya da bitişik)</label>
+    <textarea class="t" id="b-pay"></textarea>
+    <div class="err" id="b-err"></div>
+    <div class="bytes" id="b-bytes"></div>
+    <div class="kv" id="b-kv" style="margin-top:8px"></div>
+    <div class="ctl"><button class="b" id="b-go">Bu baytları durum makinesinde izle →</button><button class="b" id="b-flip">Bir biti boz ve izle →</button></div>
+  </div>
+</section>
+
+<!-- 3 · CRC -->
+<section id="s-crc">
+  <h2>CRC-16/CCITT-FALSE</h2>
+  <p class="lead">CRC, veriyi ikili bir polinom gibi alıp sabit bir polinoma bölerek kalanı bulur. Alıcı aynı bölmeyi yapar; kalan farklıysa veri bozulmuştur. Seçilen değişken: genişlik 16, polinom <code>0x1021</code> (x¹⁶ + x¹² + x⁵ + 1), başlangıç <code>0xFFFF</code>, giriş/çıkış yansıması yok, son XOR <code>0x0000</code>. Kontrol değeri: <code>"123456789"</code> → <code>0x29B1</code>.</p>
+  <div class="two">
+    <div class="card">
+      <h3>Neden bu parametreler</h3>
+      <ul class="tight">
+        <li><b>Başlangıç 0xFFFF:</b> başlangıç 0 olsaydı baştaki sıfır baytları CRC'yi değiştirmezdi; <code>00 00 01</code> ile <code>01</code> aynı kalanı verirdi.</li>
+        <li><b>Polinom 0x1021:</b> (x+1) çarpanını içerir. Bu yüzden tek sayıda bit hatasının hepsi yakalanır. 16 bite kadar ardışık bozulmanın (burst) hepsi yakalanır. Rastgele bozulmada kaçırma olasılığı yaklaşık 1/65536.</li>
+        <li><b>Yansımasız:</b> bit sırası baytın doğal sırası. Python'da <code>binascii.crc_hqx(veri, 0xFFFF)</code> aynı değişkeni hesaplar; PC tarafı bunu kullanabilir.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Bit bit yerine tabloyla</h3>
+      <p>Bit bit yöntemde her bayt için 8 adım vardır: CRC'nin üst biti 1 ise sola kaydırılır ve <code>0x1021</code> ile XOR'lanır, değilse yalnız kaydırılır. Bu 8 adımın sonucu yalnız <b>CRC'nin üst baytı XOR girdi baytı</b> değerine bağlıdır. Alt bayt etkilenmez, sadece 8 bit sola kayar. Bu yüzden 256 olası değerin sonucu önceden hesaplanıp tabloya yazılır:</p>
+      <pre class="code short"><span class="l">crc' = (crc &lt;&lt; 8) ^ T[(crc &gt;&gt; 8) ^ bayt]</span></pre>
+      <p class="src">Bayt başına tek tablo okuması yeter, döngü yok. Bedeli flash'ta 512 B. Parser CRC'yi bayt geldikçe <code>crc16_step</code> ile günceller; çerçeve bitince ayrıca hesap yapılmaz.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Adım adım hesap</h3>
+    <div class="ctl">
+      <label>Girdi <input class="t" id="c-in" value="123456789" size="34"></label>
+      <label><select id="c-mode"><option value="txt">metin (ASCII)</option><option value="hex">hex baytlar</option></select></label>
+      <span id="c-res"></span>
+    </div>
+    <div class="row">
+      <div class="grow"><table id="c-steps"></table></div>
+      <div class="side" style="flex-basis:480px"><div class="src" style="margin-bottom:4px">Tablo T[0..255]: satır üst hane, sütun alt hane. Turuncu çerçeveli girişler bu girdide kullanıldı (küçük sayı = adım no).</div><div class="grid16" id="c-grid"></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Test vektörleri (C ve Python aynı değeri vermeli)</h3>
+    <table>
+      <tr><th>Girdi</th><th>CRC</th><th>Neyi sınar</th></tr>
+      <tr><td>ASCII <code>123456789</code></td><td><code>0x29B1</code></td><td>Değişkenin standart kontrol değeri</td></tr>
+      <tr><td>boş</td><td><code>0xFFFF</code></td><td>Başlangıç değeri aynen döner</td></tr>
+      <tr><td><code>00</code></td><td><code>0xE1F0</code></td><td>Tek bayt</td></tr>
+      <tr><td><code>01 01 03 00 00 00 00</code></td><td><code>0xE2DD</code></td><td>HELLO başlığı (VER..SEQ); PC ile ortak</td></tr>
+      <tr><td>ASCII <code>A</code></td><td><code>0xB915</code></td><td>PC ile ortak</td></tr>
+    </table>
+    <p class="src">Değerler iki bağımsız yoldan üretildi: Python standart kütüphanesi (<code>binascii.crc_hqx</code>) ve ayrı yazılmış bit bit hesap. C testi bu değerleri ve tablonun 4 × 256 girişini bit bit referansla karşılaştırır. PC tarafı (<code>pc/protocol.py</code>) yazılınca aynı tabloyu geçmek zorunda (<code>08_Protokol</code> 2.1).</p>
+  </div>
+</section>
+
+<!-- 4 · DURUM MAKİNESİ -->
+<section id="s-fsm">
+  <h2>Alım durum makinesi (A-02)</h2>
+  <p class="lead">Parser baytları bir durum makinesine tek tek verir. Durumlar: senkron ara (<code>HUNT_A5</code>, <code>HUNT_5A</code>), başlığı topla (<code>HEADER</code>), yükü topla (<code>PAYLOAD</code>), CRC'yi al (<code>CRC</code>). Bir çerçeve parçalar hâlinde gelebilir; makine iki <code>frame_push</code> çağrısı arasında kaldığı yerden sürer. Aşağıdaki canlandırma <b>C koduyla birebir aynı mantığı</b> çalıştırır: 5000 rastgele senaryoda C ve bu sayfanın JS kopyası aynı olayları ve sayaçları üretti (8. sekme).</p>
+  <div class="card">
+    <svg class="svgbox" viewBox="0 0 1000 210" role="img" aria-label="Durum geçiş şeması">
+      <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9c9c9c"/></marker>
+      <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc3c3d"/></marker></defs>
+      <g font-size="12.5" fill="#efefef" text-anchor="middle">
+        <rect x="20" y="70" width="130" height="44" rx="22" fill="#262626" stroke="#474747"/><text x="85" y="97">HUNT_A5</text>
+        <rect x="215" y="70" width="130" height="44" rx="22" fill="#262626" stroke="#474747"/><text x="280" y="97">HUNT_5A</text>
+        <rect x="410" y="70" width="130" height="44" rx="22" fill="#262626" stroke="#474747"/><text x="475" y="97">HEADER (7 B)</text>
+        <rect x="605" y="70" width="140" height="44" rx="22" fill="#262626" stroke="#474747"/><text x="675" y="97">PAYLOAD (LEN B)</text>
+        <rect x="810" y="70" width="130" height="44" rx="22" fill="#262626" stroke="#474747"/><text x="875" y="97">CRC (2 B)</text>
+      </g>
+      <g stroke="#9c9c9c" stroke-width="1.5" fill="none" marker-end="url(#ar2)">
+        <path d="M150,92 H213"/><path d="M345,92 H408"/><path d="M540,92 H603"/><path d="M745,92 H808"/>
+        <path d="M475,114 C 520,150 780,150 860,116"/>
+        <path d="M875,70 C 820,8 160,8 90,68"/>
+        <path d="M300,70 C 320,40 260,40 275,68"/>
+      </g>
+      <g stroke="#dc3c3d" stroke-width="1.5" fill="none" stroke-dasharray="5 4" marker-end="url(#ar3)">
+        <path d="M262,114 Q262,138 240,138 H122 Q104,138 104,118"/>
+        <path d="M460,114 Q460,166 438,166 H100 Q82,166 82,118"/>
+        <path d="M880,114 Q880,194 858,194 H78 Q60,194 60,118"/>
+      </g>
+      <g font-size="11" fill="#9c9c9c" text-anchor="middle">
+        <text x="181" y="85">A5</text><text x="376" y="85">5A</text><text x="571" y="85">9. bayt</text><text x="776" y="85">LEN. bayt</text>
+        <text x="680" y="152">LEN = 0</text>
+        <text x="480" y="22">CRC tuttu → FRAME_OK (sink), baştan</text>
+        <text x="318" y="52" text-anchor="start">A5 (öncekisi çöp)</text>
+        <text x="252" y="132" text-anchor="end" fill="#dc3c3d">başka bayt (+2 çöp)</text>
+        <text x="450" y="160" text-anchor="end" fill="#dc3c3d">LEN &gt; 117 → FRAME_ERR_LEN + yeniden senkron</text>
+        <text x="870" y="188" text-anchor="end" fill="#dc3c3d">CRC tutmadı → FRAME_ERR_CRC + yeniden senkron</text>
+      </g>
+    </svg>
+    <p class="src">Kesikli kırmızı oklar hata yollarıdır. Herhangi bir durumdan <code>HUNT_A5</code>'e iki yol daha vardır: sessizlik &gt; 20 ms ve UART kayıp döneminin değişmesi (6. sekme). Şema sürüm 1 çerçeveyi gösterir; maskeli çerçevede (sürüm 2, hat maskesi A1) başlık ya da CRC tutmazsa önce aynı konumda sıradaki aday denenir (5. sekme, H-110).</p>
+  </div>
+  <div class="row">
+    <div class="grow">
+      <div class="card">
+        <h3>Senaryo</h3>
+        <div class="chips" id="f-scen"></div>
+        <div class="note" id="f-desc"></div>
+        <div class="ctl">
+          <button class="b" id="f-play">▶ Oynat</button><button class="b" id="f-step">Bayt ›</button><button class="b" id="f-op">Çağrı ››</button><button class="b" id="f-reset">↺ Baştan</button>
+          <label>Hız <select id="f-speed"><option value="2">yavaş</option><option value="6" selected>orta</option><option value="20">hızlı</option></select></label>
+        </div>
+        <div class="src">Çağrılar (her biri parser'ın bir <code>frame_push</code> ya da <code>frame_tick</code> çağrısı)</div>
+        <div class="ops" id="f-ops"></div>
+        <div class="bytes" id="f-stream"></div>
+        <div class="fsm" id="f-fsm"></div>
+        <div class="say" id="f-say"></div>
+      </div>
+      <div class="card">
+        <h3>Tampon <code>buf</code> <span class="src" id="f-bufnote"></span></h3>
+        <div class="bytes" id="f-buf"></div>
+        <h3>Yeniden besleme tamponu <code>rep</code></h3>
+        <div class="bytes" id="f-rep"></div>
+      </div>
+      <div class="card">
+        <h3>Kendi baytların</h3>
+        <textarea class="t" id="f-custom">A5 5A 01 01 03 00 00 00 01 50 01 00 B6 61</textarea>
+        <div class="ctl"><label>Parça boyu <select id="f-chunk"><option value="1">1</option><option value="3">3</option><option value="7">7</option><option value="64" selected>64</option></select></label>
+          <button class="b" id="f-load">Yükle ve izle</button><span class="err" id="f-cerr"></span></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card"><h3>Durum</h3><div class="kv" id="f-kv"></div></div>
+      <div class="card"><h3>Sayaçlar</h3><div class="kv" id="f-cnt"></div></div>
+      <div class="card"><h3>sink çağrıları ve atmalar</h3><div class="log" id="f-log"></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Tampon neden taşamaz</h3>
+    <p><code>buf</code> 128 B'tır. Yük baytı yalnız <code>PAYLOAD</code> durumunda yazılır. Bu duruma yalnız 9 baytlık başlık bittikten sonra girilir; başlığın 5. baytı (LEN) 117'den büyükse makine <code>PAYLOAD</code>'a hiç geçmez. Bu yüzden en çok 9 + 117 + 2 = 128 bayt yazılır. LEN denetimi <b>yazmadan önce</b> yapıldığı için “önce kopyala sonra bak” hatası yoktur. Test 03, LEN = 118'de <code>buf[5..127]</code>'ye önceden yazılmış nöbetçi değerlerin bozulmadığını doğrular.</p>
+  </div>
+</section>
+
+<!-- 5 · YENİDEN SENKRON -->
+<section id="s-resync">
+  <h2>Yeniden senkron: bozuk çerçevenin yuttuğu sağlamları kurtarmak</h2>
+  <p class="lead">LEN baytı bozulursa parser çerçeveyi olduğundan uzun sanar ve arkadan gelen sağlam çerçevelerin baytlarını yük diye toplar. CRC tutmadığında bu baytları atmak, sağlam çerçeveleri de atmak olur. Bu yüzden hata olunca tamponda <b>ikinci bayttan itibaren ilk A5</b> aranır ve oradan sonraki baytlar makineye yeniden verilir. Maskeli hatta (sürüm 2, hat maskesi A1) bundan önce bir adım daha vardır: aynı konumda senkronu tutan sıradaki aday denenir (aşağıda “Aynı konumda sıradaki aday”, H-110).</p>
+  <div class="card">
+    <h3>Örnek: LEN 5 → 40 okunmuş JOB çerçevesi</h3>
+    <svg class="svgbox" id="rs-svg" viewBox="0 0 1000 250" role="img" aria-label="Bozuk LEN ile yutulan çerçeveler ve yeniden besleme"></svg>
+    <div class="ctl"><button class="b" id="rs-go1">Bunu adım adım izle →</button><button class="b" id="rs-go2">İç içe iki bozuk (geri sarma) →</button></div>
+  </div>
+  <div class="two">
+    <div class="card">
+      <h3>Algoritma</h3>
+      <pre class="code short"><span class="l">resync(fr):</span><span class="l">    maskeli çerçeveyse buf'a maske geri konur     <span class="c">// hattaki baytlar (A1)</span></span><span class="l">    aynı senkronu tutan sıradaki aday var mı?      <span class="c">// next_cand (H-110)</span></span><span class="l">        varsa:  i = 0 ; arama o adaydan başlar     <span class="c">// cand_from = aday + 1</span></span><span class="l">        yoksa:  bekletilen CRC hatası varsa crc_err++</span><span class="l">                i = buf[1..n) içinde ilk A5 konumu (ya da bir adayın maskeli ilk baytı)</span><span class="l">    keep = n - i ; durumu başa al</span><span class="l">    keep == 0 → bitti (atılacak bir şey kalmadı)</span><span class="l">    rep'te okunmamış bayt varsa:  rep_i -= keep   <span class="c">// geri sar</span></span><span class="l">    yoksa:  rep = buf[i..n) ; rep_i = 0          <span class="c">// kopyala, en çok 128 B</span></span><span class="l"></span><span class="l">frame_push döngüsü:</span><span class="l">    while rep'te bayt var ya da yeni bayt var:</span><span class="l">        bayt = önce rep'ten, sonra yeni gelenlerden</span><span class="l">        r = feed(bayt)</span><span class="l">        r: maskeli başlık adayla uymadı          → mask_miss++, resync</span><span class="l">        r: CRC hatası ve sıradaki aday var        → crc_held = 1, mask_miss++, resync   <span class="c">// sayım bekler</span></span><span class="l">        r: başka sonuç → say, sink; OK ise başa al, değilse resyncs++, resync</span></pre>
+      <p class="src">Özyineleme yok: hatalar aynı döngünün içinde çözülür, yığın büyümez. Maskesiz (sürüm 1) çerçevede sıradaki aday hiç yoktur: algoritma ilk sürümdeki gibi ilk A5'ten devam eder.</p>
+    </div>
+    <div class="card">
+      <h3>Geri sarma neden doğru</h3>
+      <p>Yeniden besleme başladığında makine <code>HUNT_A5</code>'tedir. O andan sonra işlenen her bayt <code>rep</code>'ten gelir. Bu sırada başlayan çerçevenin baytları da ardışık olarak <code>rep</code>'ten okunmuştur. Öyleyse:</p>
+      <pre class="code short"><span class="l">buf[0..n) == rep[rep_i - n .. rep_i)</span><span class="l">buf[i..n) == rep[rep_i - keep .. rep_i)</span></pre>
+      <p>Yeniden beslenecek baytlar zaten <code>rep</code>'te, okuma konumunun hemen önündedir. Bu durumda kopyalamaya gerek yoktur, <code>rep_i</code> <code>keep</code> kadar geri alınır. Yeni gelen baytlara geçilmişse çerçeve baytları önceki çağrılardan da gelmiş olabilir; o zaman <code>buf[i..n)</code> kopyalanır (en çok 128 B; ilk sürümde 127 B'tı, çünkü <code>i ≥ 1</code> idi). Aynı konumda sıradaki aday denenirken <code>i = 0</code> olur: <code>keep = n</code> ve <code>n ≤ rep_i</code> olduğu için geri sarma yine doğrudur.</p>
+    </div>
+  </div>
+  <div class="two">
+    <div class="card">
+      <h3>Döngü neden biter</h3>
+      <p>Hata veren çerçeve <code>n</code> bayt tüketmiştir, yeniden beslenen <code>keep = n − i</code> bayttır ve <code>i ≥ 1</code>. Her hata mantıksal akışı en az bir bayt ilerletir. Akış sonlu olduğu için hata sayısı da sonludur. Tek bir hatanın maliyeti en çok 127 bayttır.</p>
+      <p><b>H-110'dan beri (maskeli hat):</b> sıradaki aday denenirken <code>i = 0</code>'dır, akış o hatada ilerlemez. Ama aynı konumdaki arama bir öncekinden <b>daha büyük dizinli</b> adaydan başlar (<code>cand_from = aday + 1</code>) ve maskesiz <code>A5 5A</code> yorumundan sonra sıradaki aday yoktur. Bir konumda en çok 72 aday + maskesiz yorum denenir, sonra akış en az bir bayt ilerlemek zorundadır: döngü yine sınırlıdır. Tek bir hatanın maliyeti en çok 128 bayttır.</p>
+    </div>
+    <div class="card">
+      <h3>En kötü maliyet</h3>
+      <p>Kasıtlı en kötü desen <code>A5 5A xx</code> tekrarıdır. Her konumda LEN = 0x5A = 90 olan bir çerçeve başlar, 101 bayt tüketir, CRC tutmaz ve yalnız 3 bayt ilerler. Host'ta sayıldı: girdi baytı başına <b>33,1</b> besleme (6000 bayt, 64'lük parçalar). LEN = 117 ve 5 baytlık adımla 25,1 besleme. Rastgele gürültüde 1,0, sağlam trafikte 1,0.</p>
+      <p class="note">Bu bir sınırdır, beklenen değer değildir. Kartta bayt başına süre <code>PF-</code> testlerinde DWT ile ölçülecek. Parser task'ının 64 baytlık bir parçada en kötü süresi o ölçümden çıkar.</p>
+      <p class="note">Maskeli hatta (H-110) bir konumda denenen yorum sayısı, o konumdaki iki baytı senkron olarak tutan aday sayısı kadardır: adaylar çakışmıyorsa 1, çakışan bir çiftte 2. Maske blokları anahtardan türediği için anahtarı bilmeyen biri çakışmayı kasıtlı kuramaz. Kâğıt üstündeki üst sınır konum başına 73 yorum × 128 B'tır; bu hesaptır, ölçülmedi.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Aynı konumda sıradaki aday (maskeli hat, H-110, 11.12.2026)</h3>
+    <p><b>Hat maskesi (A1) nedir:</b> ürün firmware'inde (şifreli bağlantı, sürüm 2 çerçeve) gönderen çerçevenin ilk 16 baytını (iki senkron baytı dahil) anahtardan türeyen 16 baytlık bir blokla XOR'lar; hatta sabit <code>A5 5A</code> ve okunur başlık görünmez. Alıcı olası blokları önceden bilir: el sıkışma için 8 (<code>SEQ &amp; 7</code>), oturum için 64 (<code>CTR &amp; 63</code>, “sayaç sınıfı”), toplam 72 <b>aday</b>. Her bayt çiftini adayların maskeli senkronuyla (blok XOR <code>A5 5A</code>) karşılaştırır, tutan adayla ilk 16 baytı açar ve başlığı o adayla denetler: VER 2 mi, LEN sınırda mı, <code>CTR</code> (el sıkışmada <code>SEQ</code>) adayın sınıfında mı. Tampon hep maskesiz tutulur; hata olunca maske geri konup hattaki baytlar yeniden beslenir. Ayrıntı: <a href="../../19_Algoritmalar/A22_sifreli/A22_sifreli_baglanti.html" style="color:var(--dim)">A-22 şifreli bağlantı sayfası</a>.</p>
+    <p><b>Sorun (10.12.2026 kart turu):</b> iki adayın maskeli senkronu aynı çıkabilir (2 bayt = 65 536 değer; oturum başına yaklaşık %3,8, her yön ayrı). Alıcı tutan <b>ilk</b> adayı seçiyordu; başlık uymayınca bir bayt ilerliyor, aynı konumdaki öteki adayı hiç denemiyordu. Gölgelenen adayın sınıfındaki her çerçeve (64 çerçeveden biri) oturum boyunca kayboluyordu: kartta HIL-04, FI-07, AT-01 ve ST-02-t1 bu yüzden kaldı.</p>
+    <p><b>Kural (şimdi):</b> bir yorum başlıkta ya da CRC'de kalırsa alıcı <b>aynı konumda</b> senkronu tutan sıradaki yorumu dener: dizin sırasıyla sonraki aday, en sonda maskesiz <code>A5 5A</code>. Yalnız hiçbiri tutmazsa bir bayt ilerler (yukarıdaki algoritma). CRC de denetime girer, çünkü yanlış adayla açılan başlık rastlantıyla geçerli görünebilir.</p>
+    <ul class="tight">
+      <li><b>Bekletilen CRC sayımı (<code>crc_held</code>):</b> CRC'de kalan aday yüzünden sıradaki denenirken CRC hatası hemen sayılmaz. Zincir sağlam çerçeveyle biterse silinir (yanlış adayın CRC'si hata değildir). Zincir sağlam çerçeve bulmadan biterse tek hata sayılır: son yorum CRC'de (maskesiz yorumda LEN'de) kaldıysa onun hatası, son yorum başlıkta kaldıysa ya da sessizlik / UART kaybı yarım çerçeveyi attıysa bekletilen CRC hatası (<code>crc_err</code> bir kez). Hattaki gerçek bozulma görünmez olmaz.</li>
+      <li><b><code>mask_miss</code>:</b> uymayan her aday denemesinde bir artar (başlıkta kalan ya da CRC'de kalıp sıradakine bırakan). <code>resyncs</code> yalnız sink'e verilen hatalarda artar.</li>
+      <li><b>Tampon:</b> aynı konumdaki çerçevenin bütün baytları baştan beslenir, <code>rep</code> 127 B'tan 128 B'a çıktı.</li>
+      <li><b>Üç dilde aynı:</b> C (<code>App/Src/frame.c</code>: <code>sync_pair(…, from)</code>, <code>next_cand</code>, <code>crc_settle</code>), bu sayfanın JS eşi (<code>fr_core.js</code>) ve Python (<code>pc/protocol.py</code> <code>FrameReader</code>) aynı sırayla dener. Python'da sayım konum kesinleşince yapılır: parça boyu sonucu değiştirmez.</li>
+    </ul>
+    <p class="note">Testler: HT-CR-10 (gerçek anahtar türetmesiyle çakışan adaylı oturum aranır, bulunan çift 22-40; 64 sınıfın her birinden 2, toplam 128 çerçeve 7'şer baytlık parçalarla: üç dilde 128 / 128, düzeltmeden önce 126 / 128), HT-CR-11 (yanlış aday başlığı geçip CRC'de kalır: sıradaki aday çerçeveyi bulur, CRC hatası 0), HT-CR-12 (doğru adayın çerçevesi hatta bozulur, sırada çakışan aday var: tek CRC hatası). Testler <code>crypto_test.c</code>, <code>test_cr_js.js</code>, <code>test_cr_py.py</code> içinde; sonuçları 8. sekmede.</p>
+  </div>
+</section>
+
+<!-- 6 · ZAMAN -->
+<section id="s-zaman">
+  <h2>Sessizlik ve UART kaybı</h2>
+  <p class="lead">Yarım kalmış bir çerçeve sonsuza kadar beklenmez. Hat 20 ms'den uzun susarsa ya da UART katmanı bayt kaybettiğini bildirirse yarım çerçeve atılır. Böylece kaybın iki yanındaki parçalar birleşip yanlış bir çerçeve oluşturamaz (CRC çoğunu yakalardı; bu denetim beklemeden atar).</p>
+  <div class="card">
+    <h3>Neden <code>frame_push</code>'un başında da denetim var</h3>
+    <svg class="svgbox" viewBox="0 0 1000 250" role="img" aria-label="Parser döngüsünde 25 ms boşluk zaman çizgisi">
+      <g font-size="11.5" fill="#9c9c9c">
+        <text x="12" y="52">UART baytları</text><text x="12" y="102">Receive dönüşü</text><text x="12" y="152">frame_push</text><text x="12" y="202">frame_tick</text>
+      </g>
+      <g stroke="#303030"><path d="M130,40 H980"/><path d="M130,90 H980"/><path d="M130,140 H980"/><path d="M130,190 H980"/></g>
+      <g font-size="10.5" fill="#6a6a6a" text-anchor="middle" id="zt-axis"></g>
+      <g id="zt-marks"></g>
+    </svg>
+    <ol class="tight">
+      <li>0. ms: SENSOR çerçevesinin ilk 6 baytı gelir. <code>frame_push</code> işler, <code>last_ms = 0</code>, durum <code>HEADER</code>.</li>
+      <li>20. ms: <code>xStreamBufferReceive</code> 20 ms beklemeden boş döner. <code>frame_tick(20)</code>: 20 − 0 = 20, “20'den büyük” değil, yarım çerçeve kalır.</li>
+      <li>25. ms: kalan baytlar gelir. Döngü sırası <code>frame_push</code> → <code>frame_tick</code> olduğu için önce <code>frame_push(25)</code> çalışır.</li>
+      <li>Denetim yalnız <code>frame_tick</code>'te olsaydı 25 ms'lik boşluğa rağmen baytlar eski çerçeveye eklenirdi. <code>frame_push</code> başında aynı <code>expire</code> çalıştığı için 25 &gt; 20 görülür ve yarım çerçeve atılır.</li>
+    </ol>
+    <p class="note">Denetim iki yerde de aynı fonksiyondur (<code>expire</code>). Sonuç çağrı sırasına bağlı değildir. Test 10 iki yolu ayrı ayrı sınar; 4. sekmede “Geç bayt (25 ms)” senaryosu bu durumu oynatır.</p>
+  </div>
+  <div class="two">
+    <div class="card">
+      <h3>Süre hesabı ve sayaç sarması</h3>
+      <pre class="code short"><span class="l">if ((uint32_t)(now - fr-&gt;last_ms) &gt; FRAME_IDLE_MS)   <span class="c">// 20 ms</span></span></pre>
+      <p>Süre her zaman <b>fark</b> olarak hesaplanır, mutlak zamanlar karşılaştırılmaz. İşaretsiz 32 bit çıkarma sayaç sardığında da doğru sonucu verir:</p>
+      <table>
+        <tr><th>last_ms</th><th>now</th><th>now − last_ms</th><th>sonuç</th></tr>
+        <tr><td><code>0xFFFFFFF0</code></td><td><code>0x00000003</code></td><td>19</td><td><span class="pill ok">sürer</span></td></tr>
+        <tr><td><code>0xFFFFFFF0</code></td><td><code>0x00000004</code></td><td>20</td><td><span class="pill ok">sürer (sınır dahil)</span></td></tr>
+        <tr><td><code>0xFFFFFFF5</code></td><td><code>0x0000000A</code></td><td>21</td><td><span class="pill cr">atılır</span></td></tr>
+      </table>
+      <p class="src">ms sayacı 49,7 günde bir sarar. Test 09/10 bu üç satırı sınar.</p>
+    </div>
+    <div class="card">
+      <h3>Kayıp dönemi</h3>
+      <p>UART hata kesmesi (taşma ORE, çerçeve FE, gürültü NE) ya da DMA yeniden kurulumu baytların kaybolduğu anlamına gelir. ISR o anda <code>rx_loss_epoch</code>'u bir artırır (A-01). Parser bu sayacı her <code>frame_push</code>/<code>frame_tick</code> çağrısına verir.</p>
+      <ul class="tight">
+        <li>Çerçeve başlarken (A5 kabul edilince) o anki dönem <code>fr-&gt;epoch</code>'a yazılır.</li>
+        <li>Çerçeve sürerken dönem değişmişse yarım çerçeve atılır (<code>frame_loss_drop++</code>).</li>
+        <li><code>HUNT_A5</code>'te dönem değişimi bir şey atmaz, sayılmaz.</li>
+      </ul>
+      <p class="note">Sınır: kayıptan sonra aynı parçada başlayan bir çerçeve yeni dönemle kaydedilir. Kaybın tam olarak hangi bayttan önce olduğu bilinmez. Böyle bir çerçevede eksik bayt varsa son bekçi CRC'dir. Bu denetim beklemeden atmayı sağlar, CRC'nin yerine geçmez.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · KODLAMA -->
+<section id="s-encode">
+  <h2>Çerçeve kodlama: <code>frame_encode</code></h2>
+  <p class="lead">Kart→PC her mesaj (<code>HELLO_RSP</code>, <code>GRANT</code>, <code>SCENE_R/S</code>, <code>HEALTH</code>…) <code>tx_task</code> içinde bu fonksiyonla çerçevelenir. Fonksiyon durumsuzdur, yalnız verilen tampona yazar.</p>
+  <div class="two">
+    <div class="card">
+      <h3>Kurallar</h3>
+      <ol class="tight">
+        <li>Önce sınır: <code>len &gt; 117</code> ya da <code>cap &lt; 11 + len</code> ise <b>0 döner, tampona hiç yazmaz</b>. Yarım yazılmış bir çerçeve gönderilemez.</li>
+        <li>Başlık alanları büyük endian yazılır.</li>
+        <li>Yük kopyalanır. <code>len = 0</code> iken <code>payload</code> NULL olabilir; <code>memcpy</code> çağrılmaz.</li>
+        <li>CRC, yazılmış baytlar üzerinden <code>out[2]</code>'den (VER) yükün sonuna kadar hesaplanır ve büyük endian eklenir.</li>
+        <li>Dönüş, çerçevenin toplam boyudur (11..128).</li>
+      </ol>
+      <p class="note">Mesajların LEN değerleri <code>08_Protokol</code> 6'daki tabloyla sabittir ve hepsi ≤ 117'dir. 0 dönüşü bir programlama hatası demektir; <code>tx_send</code> o mesajı göndermez ve 0 döndürür.</p>
+    </div>
+    <div class="card">
+      <h3>Sınır testleri</h3>
+      <table>
+        <tr><th>Çağrı</th><th>Beklenen</th></tr>
+        <tr><td>LEN 117, <code>cap = 128</code></td><td>128 (en uzun), alan dizilimi ve CRC tutar</td></tr>
+        <tr><td>LEN 0, <code>cap = 11</code>, <code>payload = NULL</code></td><td>11 (en kısa), parser kabul eder</td></tr>
+        <tr><td>LEN 117, <code>cap = 127</code></td><td>0, tampon değişmez</td></tr>
+        <tr><td>LEN 118, <code>cap = 200</code></td><td>0, tampon değişmez</td></tr>
+        <tr><td>LEN 0, <code>cap = 10</code></td><td>0, tampon değişmez</td></tr>
+      </table>
+      <p class="src">“Tampon değişmez”: 200 baytlık tampon önceden 0xEE ile doldurulur, üç ret çağrısından sonra her bayt yeniden denetlenir.</p>
+    </div>
+  </div>
+  <div class="card"><h3>Kod</h3>@@SNIP_ENCODE@@</div>
+</section>
+
+<!-- 8 · TESTLER -->
+<section id="s-test">
+  <h2>Testler ve sonuçlar</h2>
+  <p class="lead">Kural: önce test koşulları yazıldı (aşağıdaki tablo, test dosyalarının başındaki liste), sonra kod. Testler gerçek <code>App/Src</code> kaynaklarını derler: <code>gcc -std=c11 -Wall -Wextra -Werror</code>. Her test <code>assert</code> kullanır ve sonda tek bir <code>PASS</code> satırı basar.</p>
+  <div class="card">
+    <h3>Çalıştırma</h3>
+    <pre class="code short"><span class="l">make -C tests/host</span></pre>
+    <p class="src">Windows'ta <code>gcc</code> ve <code>make</code> bulunan bir kabukta (MSYS2 ya da Git Bash) aynı komut. Çıktı <code>tests/host/build/</code> altına yazılır ve depoya girmez. Bu sayfa üretilirken alınan çıktı:</p>
+    <pre class="code short">@@MAKEOUT@@</pre>
+  </div>
+  <div class="card">
+    <h3>Test koşulları</h3>
+    <table id="t-list"></table>
+  </div>
+  <div class="two">
+    <div class="card">
+      <h3>Testler hatayı yakalıyor mu (mutasyon)</h3>
+      <p class="src">Koda bilerek hata sokuldu, her seferinde test takımı koşturuldu. Hatayı yakalamayan test takımı “geçti” dese de bir şey kanıtlamaz.</p>
+      <table>
+        <tr><th>Sokulan hata</th><th>Yakalayan</th></tr>
+        <tr><td>LEN sınırı 117 yerine 118</td><td>03</td></tr>
+        <tr><td>Hatadan sonra yeniden besleme yok</td><td>08</td></tr>
+        <tr><td>Geri sarma yerine her zaman kopya</td><td>08 (iç içe)</td></tr>
+        <tr><td>Sessizlik <code>&gt;</code> yerine <code>&gt;=</code></td><td>09</td></tr>
+        <tr><td><code>frame_push</code> başında <code>expire</code> yok</td><td>10</td></tr>
+        <tr><td>Kayıp dönemi denetimi yok</td><td>11</td></tr>
+        <tr><td>A5 A5 5A'da ikinci A5 aday olmuyor</td><td>07</td></tr>
+        <tr><td>CRC kapsamına SYNC baytları girmiş</td><td>01</td></tr>
+        <tr><td><code>frame_encode</code> kapasite denetimi bir eksik</td><td>14</td></tr>
+      </table>
+      <p class="src">9 hatanın 9'u yakalandı.</p>
+    </div>
+    <div class="card">
+      <h3>Ek doğrulamalar</h3>
+      <ul class="tight">
+        <li><b>Bellek hataları:</b> iki test, AddressSanitizer + UndefinedBehaviorSanitizer ile <code>-O2</code>'de de geçti (taşma, hizasız erişim, işaretli taşma yok).</li>
+        <li><b>C ↔ sayfa eşdeğerliği:</b> 5000 rastgele senaryo üretildi: sağlam çerçeveler, bit bozulması, LEN bozulması, çöp, tek A5, 1–64 baytlık parçalar, 18–23 ms boşluklar, sayaç sarması, dönem değişimi. C ve bu sayfadaki JS kopyası aynı olay kaydını ve sayaçları verdi. Toplam: 6090 OK, 2936 CRC hatası, 351 LEN hatası, 2801 zaman aşımı, 1055 kayıp atması, 3287 yeniden senkron. Aynı derlem ASan altında da temiz.</li>
+        <li><b>Hedef derleme:</b> iki kaynak Cortex-M7 hedefiyle (clang <code>-Wall -Wextra -Werror -O2</code>) uyarısız derlendi; 32 bit <code>size_t</code> ile de temiz.</li>
+        <li><b>Aynı konumda sıradaki aday (H-110, 11.12.2026):</b> HT-CR-10 / 11 / 12 (<code>crypto_test.c</code>, <code>test_cr_js.js</code>, <code>test_cr_py.py</code>; 5. sekme) C, JS ve Python'da geçti; düzeltmeden önceki kodla HT-CR-10 üç dilde de 126 / 128, HT-CR-11'de çerçeve 0 ve CRC hatası 1 çıkmıştı. Ayrıca bağımsız bir fark testi (depoda değil, geçici klasörde koşuldu): 5000 rastgele ve 1500 zorlayıcı akışta C, JS ve Python arasında bulunan çerçeve, CRC / LEN sonucu ve <code>mask_miss</code> farkı 0; zorlayıcı akışlarda beklenen 31 596 çerçevenin hepsi bulundu, eski kod aynı akışlarda binlerce çerçeve kaçırdı.</li>
+      </ul>
+      <h3>Henüz sınanmayanlar</h3>
+      <ul class="tight">
+        <li>Kartta bayt başına süre ve parser'ın en kötü parça süresi (<code>PF-</code>, kart gerekli).</li>
+        <li>Gerçek UART akışıyla entegrasyon: ISR, StreamBuffer, kayıp dönemi (<code>IT-</code>, <code>.ioc</code> gerekli).</li>
+        <li>PC tarafının aynı CRC vektörlerini geçmesi (<code>pc/protocol.py</code> henüz yazılmadı).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · KOD -->
+<section id="s-kod">
+  <h2>Kaynak kod</h2>
+  <p class="lead">Depodaki dosyaların bu sayfa üretildiği andaki hâli. Biçim: Allman süslü parantez, Türkçe kısa yorumlar, saf modül başlıklarında klasik include koruması (host'ta da derlendiği için).</p>
+  <details open><summary><code>App/Inc/frame.h</code></summary>@@SRC_frame_h@@</details>
+  <details open><summary><code>App/Src/frame.c</code></summary>@@SRC_frame_c@@</details>
+  <details><summary><code>App/Inc/crc16.h</code></summary>@@SRC_crc16_h@@</details>
+  <details><summary><code>App/Src/crc16.c</code></summary>@@SRC_crc16_c@@</details>
+  <details><summary><code>tests/host/crc16_test.c</code></summary>@@SRC_crc16_test_c@@</details>
+  <details><summary><code>tests/host/frame_test.c</code></summary>@@SRC_frame_test_c@@</details>
+  <details><summary><code>tests/host/Makefile</code></summary>@@SRC_Makefile@@</details>
+</section>
+
+</main>
+<footer>Kaynak dokümanlar: docs/06_Fonksiyonlar 2.5–2.6, 07_Algoritmalar A-02, 08_Protokol 2–3, 13_Test_Plani 3 (HT-CRC, HT-FR). Renkler 10_Ekran paletinden; alan kimliği renge ek olarak etiket ve tabloyla verilir.</footer>
+<div class="tooltip" id="tip"></div>
+<script>

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · A-18 Ekran çizim boru hattı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@@STYLE@@
+.cvwrap{overflow-x:auto;border-radius:10px}
+.cvwrap canvas{min-width:340px;width:100%}
+.lcds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:12px}
+.lcds figure{margin:0;min-width:0}
+.lcds canvas{width:100%;max-width:480px;aspect-ratio:480/272;image-rendering:pixelated;border-radius:8px;border:1px solid rgba(166,177,196,.25);background:#0B0F1A;display:block}
+.lcds figcaption{font:12px/1.5 'JetBrains Mono',Consolas,monospace;color:#A6B1C4;margin-top:6px;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font:12px/1.5 'JetBrains Mono',Consolas,monospace;color:#A6B1C4}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.evlog li.wr b{color:var(--amber)}
+.evlog li.cr b{color:#E58A90}
+.evlog li.ok b{color:var(--lime)}
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:14px 0 6px}
+.pipe div{border:1px solid rgba(11,15,26,.12);border-left:4px solid var(--acc);border-radius:10px;padding:10px 12px;background:#fff;min-width:0}
+.pipe b{display:block;font:600 13px/1.4 'JetBrains Mono',Consolas,monospace;overflow-wrap:anywhere}
+.pipe span{font-size:14px;color:#3B4252}
+</style>
+</head>
+<body>
+
+<header class="band dark hero" style="--acc:var(--magenta)">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="eyebrow">Akıllı Depo · 19 Algoritmalar · A-18 · 06.12.2026</div>
+    <h1>Bir kare nasıl çizilir:<br><span>sahneden LCD'ye boru hattı.</span></h1>
+    <p class="lead">ctrl 50 ms'de bir dünyanın özetini (sahne) üretir; ekran task'ı 33 ms'de bir en son sahneyi alır, onu dikdörtgen işlemlerinden oluşan bir listeye çevirir, listeyi DMA2D ve CPU ile arka tampona çizer, LTDC'nin okuduğu adresi dikey boşlukta çevirir. Ekran en düşük öncelikte çalışır: hiçbir zaman kontrolü geciktirmez, yalnız kendi karesini geciktirir.</p>
+    <div class="kpis">
+      <div class="kpi"><b><em>30</em> kare/s</b><span>33 ms periyot, kartta ölçülen 30</span></div>
+      <div class="kpi"><b><em class="cy">2</em> tampon</b><span>adres VSYNC'te çevrilir, yırtılma yok</span></div>
+      <div class="kpi"><b>≤ <em>1 536</em> işlem</b><span>kare başına; en kötü sahne 966</span></div>
+      <div class="kpi"><b>C = <em>JS</em></b><span>25 sahnede piksel piksel (HT-SC-02)</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Bölümler"><div class="wrap" id="navWrap"></div></nav>
+
+<section class="band" id="hat" data-name="Boru hattı" style="--acc:var(--magenta);--acc-ink:var(--magenta-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">01</div>
+      <div><div class="eyebrow">A-18 · display.c, scene.c, gfx_ops.c</div><h2>Boru hattının durakları</h2></div>
+      <div class="goal"><strong>Kural:</strong> her durağın tek sahibi var. Sahneyi tx_task çözer, display_task çizer, aralarında tek öğelik posta kutusu durur. Kuyruk birikmez: ekran geride kalırsa eski sahne atlanır, en yenisi çizilir. Ön tampona hiçbir zaman yazılmaz.</div>
+    </div>
+    <div class="pipe">
+      <div><b>ctrl_task</b><span>20 Hz WorldView: robotlar, kaynaklar, engeller, sayaçlar</span></div>
+      <div><b>tx_task → display_feed</b><span>SCENE_R / S / P kodlanır, PC'ye gider, aynı baytlar çözülür; üçü aynı seq ise yayımlanır</span></div>
+      <div><b>scene_mb (1 öğe)</b><span>xQueueOverwrite: eskisinin üstüne yazılır</span></div>
+      <div><b>display_task (P1)</b><span>33 ms: peek, kurma, çizme, VSYNC bekleme</span></div>
+      <div><b>DMA2D + CPU</b><span>büyük FILL / COPY DMA2D'de, maske ve ≤ 256 piksel CPU'da</span></div>
+      <div><b>LTDC</b><span>ön tamponu 59,3 Hz'de okur; adres dikey boşlukta değişir</span></div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>Bir karenin adımları</h3>
+        <pre class="code"><span class="l">1  peek(scene_mb) → draw        // yoksa scene_default (PC bağlı değil)</span><span class="l">2  seis_overlay(draw)            // deprem paneli kartın kendi IMU'sundan</span><span class="l">3  scene_build(draw) → list      // FILL / COPY / MASK, kırpılmış, ≤ 1 536</span><span class="l">4  back = front ^ 1</span><span class="l">5  list_run(list, FB[back])      // ilk işlem tam ekran BG kopyası</span><span class="l">6  ltdc_show(FB[back])           // CFBAR, SRCR = VBR, 1 ms'de bir yokla</span><span class="l">7  front = back; frames++         // kare süresi = 3..6 arası</span><span class="l">8  vTaskDelayUntil(33 ms)</span></pre>
+      </div>
+      <div class="card">
+        <h3>Neden böyle</h3>
+        <div class="why"><b>Posta kutusu, kuyruk değil:</b> ekranın işi "şu anki durumu göstermek". Kuyrukta bekleyen eski sahneler gecikme olurdu. Tek öğe + üzerine yazma = her zaman en yeni sahne, bellek sabit.</div>
+        <div class="why"><b>peek, receive değil:</b> 30 kare/s, 20 sahne/s: üç karenin birinde yeni sahne yoktur. Kare aynı sahneyi yeniden çizer (sismograf ve deprem paneli kartın IMU'sundan her karede güncellenir).</div>
+        <div class="why"><b>CPU / DMA2D sınırı 256 piksel:</b> DMA2D'yi kurmak, kesmeyi almak ve task'ı uyandırmak birkaç on µs sürer (sayfanın modelinde 15 µs, tahmin); küçük işlemi CPU daha çabuk bitirir. Maskeler (yazı glifleri) her zaman CPU'da: değerleri yalnız 0 / 255, sonuç PC aynasıyla birebir.</div>
+        <div class="why"><b>VSYNC'te çevirme:</b> adres kare ortasında değişirse ekranın üstü eski, altı yeni kare olur (yırtılma). VBR yüklemesi bunu donanımda önler; task bu sırada uyur.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="lab" data-name="Laboratuvar" style="--acc:var(--cyan)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">02</div>
+      <div><div class="eyebrow">Canlı, kodla eşli</div><h2>Ekran boru hattı laboratuvarı</h2></div>
+      <div class="goal"><strong>Nasıl kullanılır:</strong> zaman çizelgesi son 100 ms'yi gösterir: yeşil çizgi yayımlanan sahne (kırmızı ✕ eksik üçlü), mor kurma, açık mavi maske (CPU), pembe / kırmızı DMA2D doldurma / kopya, gri VSYNC beklemesi, sarı dikey boşluk. Altta kartın iki kare tamponu: soldaki LCD'de görünen, sağdaki çizilmekte olan. <b>Adım</b> bir sonraki kod satırını, <b>Sonraki kare</b> bir sonraki tampon çevrilmesini gösterir.</div>
+    </div>
+    <div class="chips" id="scChips" role="group" aria-label="Senaryo"></div>
+    <p class="scnote" id="scNote"></p>
+    <div class="ctl">
+      <button class="btn pri" id="bPlay" type="button">Oynat</button>
+      <button class="btn" id="bStep" type="button">Adım</button>
+      <button class="btn" id="bNext" type="button">Sonraki kare</button>
+      <button class="btn" id="bReset" type="button">Sıfırla</button>
+      <span class="sep"></span>
+      <label class="mu" for="speed">Hız</label>
+      <select class="sel" id="speed"><option value="0.02">0,02×</option><option value="0.05" selected>0,05×</option><option value="0.2">0,2×</option><option value="1">1× (gerçek)</option></select>
+    </div>
+    <div class="lab split">
+      <div class="panel">
+        <div class="cvwrap"><canvas class="plot" id="cvTl" aria-label="Ekran boru hattının zaman çizelgesi"></canvas></div>
+        <div class="legend"><span><i style="background:#9DBF7E"></i>sahne</span><span><i style="background:#9B88FF"></i>kurma</span><span><i style="background:#6FB8CC"></i>maske (CPU)</span><span><i style="background:#88C9A8"></i>küçük işlem (CPU)</span><span><i style="background:#D88AAE"></i>DMA2D doldurma</span><span><i style="background:#E58A90"></i>DMA2D kopya</span><span><i style="background:#4A5368"></i>VSYNC bekleme</span><span><i style="background:#E2B65C"></i>dikey boşluk</span></div>
+        <div class="lcds">
+          <figure><canvas id="cvFront" width="480" height="272" aria-label="Ön tampon: LCD'de görünen kare"></canvas><figcaption id="lblFront">Ön tampon</figcaption></figure>
+          <figure><canvas id="cvBack" width="480" height="272" aria-label="Arka tampon: çizilmekte olan kare"></canvas><figcaption id="lblBack">Arka tampon</figcaption></figure>
+        </div>
+        <div class="readout">
+          <div class="ro"><b id="roT">0</b><span>zaman</span></div>
+          <div class="ro"><b id="roK">0</b><span>kare</span></div>
+          <div class="ro"><b id="roL">-</b><span>son kare</span></div>
+          <div class="ro"><b id="roM">-</b><span>en uzun kare</span></div>
+          <div class="ro"><b id="roO">0</b><span>işlem (son kare)</span></div>
+          <div class="ro"><b id="roC">0</b><span>CPU / DMA2D işlem</span></div>
+          <div class="ro"><b id="roS">0</b><span>yayımlanan sahne</span></div>
+          <div class="ro"><b id="roR">0</b><span>yeniden çizilen</span></div>
+        </div>
+        <h3 style="margin-top:14px">Olaylar</h3>
+        <ul class="evlog" id="evLog"></ul>
+      </div>
+      <div class="panel">
+        <h3>Kod: App/Display/display.c</h3>
+        <div class="codev" id="cvCode"></div>
+        <div id="cvVars"></div>
+      </div>
+    </div>
+    <div class="note warn"><b>Model:</b> sahneler, işlem listesi ve pikseller kartın kodunun JS eşinden gelir (<code>p7_kart.js</code>, C ile bayt bayt aynı, HT-SC-02); CPU / DMA2D kararı, periyot, posta kutusu ve VSYNC yoklaması kaynaktan denetlenir (HT-EK-01). <b>Süreler modeldir:</b> DMA2D hızları kartta ölçülen HW-05'ten (SDRAM 72 MHz: tam ekran doldurma 2 118 µs, kopya 6 016 µs), CPU 60 ns/piksel ve kurma süresi tahmin. Modelin sahnesi 245–295 işlem; kartın gerçek sahneleri 500–740 işlem olduğu için kartta kare daha uzundur (bölüm 03).</div>
+  </div>
+</section>
+
+<section class="band tint" id="olcum" data-name="Kartta" style="--acc:var(--amber);--acc-ink:var(--amber-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">03</div>
+      <div><div class="eyebrow">Ölçülen, model değil</div><h2>Kartta kare süresi ve CPU payı</h2></div>
+      <div class="goal"><strong>Kare süresi neyi kapsar:</strong> <code>display_task</code> ölçümü kurmadan VSYNC yüklemesinin görüldüğü ana kadardır: çizim + dikey boşluğu bekleme (0–16,9 ms) + 1 ms yoklama adımı. Bekleme sırasında task uyur; CPU başka task'lara gider.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Ölçüm</th><th>Değer</th><th>Kaynak</th></tr></thead>
+      <tbody>
+        <tr><td>En uzun kare (ürün Release -O2, 14 HIL; Debug -Og'de 26,1–27,0 ms)</td><td>24,05–24,98 ms</td><td>HEALTH B <code>display_frame_max_us</code>, 06.12.2026 öğlen tam HIL turu</td></tr>
+        <tr><td>Ortalama tur (ürün)</td><td>19,0–19,5 ms</td><td>TASKS, display satırı</td></tr>
+        <tr><td>Kare hızı</td><td>30 kare/s (bring-up LCD-D2: 30,6)</td><td>HEALTH A <code>fps</code>; LCD-D2</td></tr>
+        <tr><td>Ekranın CPU payı (Release; Debug'da %7,3–8,0)</td><td>~%2,9</td><td>TASKS (FreeRTOS çalışma süresi sayacı, TIM2)</td></tr>
+        <tr><td>Tam ekran DMA2D doldurma / kopya</td><td>2 118 µs / 6 016 µs</td><td>HW-05 (SDRAM 72 MHz); 108 MHz'de kopya ~4 ms</td></tr>
+        <tr><td>Düşen işlem, DMA2D hatası, VSYNC zaman aşımı</td><td>0 / 0 / 0</td><td>LCD-D2, ürün HIL</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>27 ms nereden geliyor</h3>
+        <div class="why">Ortalama tur 19 ms ≈ çizim + ortalama VSYNC beklemesi (16,9 / 2 ≈ 8,4 ms) + yoklama (~0,5 ms): çizim ≈ 10 ms. Bunun 6 ms'si tam ekran arka plan kopyası (SDRAM okuma + yazma), kalan ~4 ms sahnenin 500–740 işlemi.</div>
+        <div class="why">En kötü durumda çizim dikey boşluktan hemen sonra biter ve bir sonraki boşluğu 16,9 ms bekler: 10 + 16,9 + 1 ≈ 27 ms. Ölçülen 26,1 ve 27,0 ms'lik iki değer bu iki hizalanmadır.</div>
+      </div>
+      <div class="card">
+        <h3>PF-05 değerlendirmesi</h3>
+        <div class="why"><b>≥ 29 kare/s: geçti</b> (30). Her kare 33 ms'lik periyodunun içinde bitiyor, atlanan kare yok.</div>
+        <div class="why"><b>≤ 25 ms: ürün Release derlemesinde geçti</b> (24,98 ms, sınırın 16 µs altında; pay dar). Debug (-Og) derlemesinde kalıyordu (27,0 ms). Tasarım bütçesi (10_Ekran 4.2) VSYNC beklemesini dahil ediyordu ve SDRAM 108 MHz'e göre yazılmıştı; 06.12.2026'da veri sayfasının 100 MHz sınırı için SDRAM 72 MHz'e inince arka plan kopyası ~2 ms uzadı (108 MHz'de en uzun kare 25,0 ms ölçülmüştü). Ölçüt sessizce değiştirilmedi: raporda kaldı diye duruyor. Aynı kodun Release (-O2) derlemesinde en uzun kare 24,1 ms, ekranın CPU payı %2,9 (HIL-01): CPU'daki maske döngüsü -Og'de yavaş. Seçenekler <code>docs/12_Performans</code> 8'de.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="testler" data-name="Testler" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">04</div>
+      <div><div class="eyebrow">Önce koşullar, sonra kod</div><h2>Test koşulları ve sonuçlar</h2></div>
+      <div class="goal"><strong>Üç katman:</strong> C birim testleri (sahne kodlama, harita, yazı tipi, işlem sınırı), JS eşinin C ile piksel eşitliği, bu sayfanın modelinin kaynakla eşliği ve senaryoları; kartta LCD-D1 / D2 ve ürün HIL ölçümleri. Komut: <code>mingw32-make -C tests/host</code>.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>ID</th><th>Neyi doğrular</th><th>Girdi</th><th>Beklenen / ölçüt</th><th>Yöntem</th><th>Sonuç</th></tr></thead>
+      <tbody>
+        <tr><td class="id">HT-LY-01, HT-FNT-01</td><td>Harita ve yazı tipi atlası</td><td>üretilmiş tablolar</td><td>21 düğüm, 22 kenar, 63 kaynak; atlas C = JS</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-SC-01, 04, 05</td><td>Sahne kodlama / çözme, piksel denetimleri</td><td>R / S / P çerçeveleri, bozuk uzunluk</td><td>alanlar korunur, bozuk reddedilir; park eden gövde, yön, yük, raf stoğu, engel</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-SC-02</td><td>Sayfanın çizimi = kartın çizimi</td><td>25 sahne vektörü</td><td>JS çizimi C görüntüsüyle bayt bayt aynı</td><td>C vektör + Node</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-SC-03</td><td>İşlem sınırı</td><td>en kalabalık sahne</td><td>966 işlem &lt; 1 536, düşen 0</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-EK-01</td><td>Sayfa modeli = kaynak</td><td>display.c, app_config.h, gfx_ops.h</td><td>CPU_AREA_MAX 256 ve list_run kuralı, 33 ms periyot, 1 536 sınır, 1 ms VSYNC yoklaması, tek öğelik posta kutusu + peek</td><td>Node, kaynak okuma</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-EK-01..04</td><td>Senaryolar (model)</td><td>bölüm 02</td><td>30 ± 0,5 kare/s; 33 ms aşan kare yok; yayımlanan her sahne çizilir; ön tampona yazılmaz; varsayılan sahne 206 işlem; sarsıntıda kare uzar ama &lt; 33 ms; eksik üçlü = gönderilen / 5</td><td>Node</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">LCD-D1, D2</td><td>Kartta çizim</td><td>açılış sahnesi; 60 s akış</td><td>LCD tamponu host çizimiyle bayt bayt aynı (SWD); ≥ 20 kare/s, hata 0</td><td>gerçek donanım</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">PF-05</td><td>Kare süresi ve hızı</td><td>ürün HIL, 14 senaryo</td><td>≥ 29 kare/s; ≤ 25 ms</td><td>gerçek donanım</td><td><span class="b b-ok">GEÇTİ</span> Release: ≥ 29 kare/s ve ≤ 25 ms (24,98); Debug'da 27,0</td></tr>
+      </tbody>
+    </table></div>
+    <div class="lbl">Test çıktısı (make, bu sayfa üretilirken)</div>
+    <pre class="code">@@LOG:scene_test@@@@LOG:scene_js@@@@LOG:a18_sc@@</pre>
+  </div>
+</section>
+
+<section class="band tint" id="kod" data-name="Kod" style="--acc:var(--magenta);--acc-ink:var(--magenta-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">05</div>
+      <div><div class="eyebrow">Tam kaynak</div><h2>Kod</h2></div>
+      <div class="goal"><strong>Sayfa kodla birlikte üretilir:</strong> çapalar display.c'de aranır; kod değişip sayfa yeniden üretilmezse <code>make -C tests/host</code> geçmez.</div>
+    </div>
+    <details><summary><b>display.c</b> · A-18 boru hattı</summary>@@SRC:App/Display/display.c@@</details>
+    <details><summary><b>gfx_ops.h</b>, <b>gfx_ops.c</b> · işlem listesi ve kırpma</summary>@@SRC:App/Display/gfx_ops.h@@@@SRC:App/Display/gfx_ops.c@@</details>
+    <details><summary><b>scen.js</b> · zaman modeli ve dört senaryo</summary>@@SRC:tools/html/19_algo/a18_ekran/scen.js@@</details>
+    <details><summary><b>test_a18_sc.js</b> · model testi</summary>@@SRC:tests/host/test_a18_sc.js@@</details>
+  </div>
+</section>
+
+<footer class="band dark" style="--acc:var(--magenta)">
+  <div class="wrap">
+    <p><a href="../algoritmalar_dizini.html">19 · Algoritmalar dizini</a> · <a href="../../17_Yazilim/E1_ekran/ekran_modulu.html">E1 Ekran modülü</a> · <a href="../../22_Saat/saat_agaci.html">22 Saat ağacı (SDRAM 72 MHz)</a> · Tasarım kaynağı: <code>docs/10_Ekran</code> 4; <code>docs/07_Algoritmalar</code> A-18.</p>
+    <p class="mu">Bu dosya üretilmiştir: kaynak <code>tools/html/19_algo/a18_ekran/</code>. Elle düzenlemeyin.</p>
+  </div>
+</footer>
+
+<script>
+const CODE = @@CODE_JSON@@;
+@@JS:common/player.js@@
+@@JS:../15_mimari/p6_kart_gen.js@@
+@@JS:../15_mimari/p7_kart.js@@
+@@JS:a18_ekran/scen.js@@
+@@JS:a18_ekran/page.js@@
+</script>
+</body>
+</html>

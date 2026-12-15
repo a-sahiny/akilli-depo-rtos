@@ -1,0 +1,2736 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akıllı Depo · PC uygulaması</title>
+<style>
+/* Renkler 10_Ekran 2 paletiyle aynı: LCD, PC aynası ve bu sayfa tek kaynaktan. */
+:root {
+  --surface: #191919; --plane: #0b0b0b; --card: #212121; --card2: #262626;
+  --text: #efefef; --dim: #9c9c9c; --grid: #303030; --axis: #474747;
+  --r1: #338ced; --r2: #e76624; --r3: #00a888; --r4: #d28e05; --r5: #e24d8b; --r6: #0aac23; --yr: #9887ef;
+  --good: #0aac23; --warn: #fbb315; --serious: #f18a59; --crit: #dc3c3d; --rack: #6b4f2a;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--surface); color: var(--text); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif; }
+header { position: sticky; top: 0; z-index: 10; background: var(--plane); border-bottom: 1px solid var(--grid); }
+.hwrap { max-width: 1320px; margin: 0 auto; padding: 10px 16px 0; }
+h1 { font-size: 18px; margin: 0 0 2px; font-weight: 600; }
+.sub { color: var(--dim); font-size: 12.5px; margin-bottom: 8px; }
+nav { display: flex; flex-wrap: wrap; gap: 2px; }
+nav button { background: transparent; color: var(--dim); border: 0; border-bottom: 2px solid transparent; padding: 7px 11px; font: inherit; cursor: pointer; }
+nav button:hover { color: var(--text); }
+nav button.on { color: var(--text); border-bottom-color: var(--r1); }
+main { max-width: 1320px; margin: 0 auto; padding: 16px; }
+section { display: none; }
+section.on { display: block; }
+h2 { font-size: 17px; margin: 0 0 6px; font-weight: 600; }
+h3 { font-size: 14.5px; margin: 14px 0 6px; font-weight: 600; }
+p { margin: 0 0 8px; }
+.lead { color: var(--dim); max-width: 1000px; margin-bottom: 12px; }
+.src { color: var(--dim); font-size: 12px; }
+code, .mono { font-family: var(--mono); font-size: 12.5px; }
+.row { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.grow { flex: 1 1 520px; min-width: 0; }
+.side { flex: 0 1 380px; min-width: 300px; }
+.card { background: var(--card); border: 1px solid var(--grid); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+.card h3:first-child { margin-top: 0; }
+.ctl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 10px; }
+.ctl label { color: var(--dim); font-size: 12.5px; display: inline-flex; gap: 5px; align-items: center; }
+button.b { background: var(--card2); color: var(--text); border: 1px solid var(--axis); border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+button.b:hover { border-color: var(--dim); }
+button.b.on { border-color: var(--r1); box-shadow: inset 0 0 0 1px var(--r1); }
+button.b:disabled { opacity: .4; cursor: default; }
+button.b.warn { border-color: var(--warn); }
+button.b.crit { border-color: var(--crit); }
+select, input[type=range] { accent-color: var(--r1); }
+select { background: var(--card2); color: var(--text); border: 1px solid var(--axis); border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 13px; }
+svg text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif; }
+.svgbox { width: 100%; height: auto; display: block; background: var(--plane); border-radius: 8px; border: 1px solid var(--grid); }
+canvas { display: block; background: var(--plane); border-radius: 8px; border: 1px solid var(--grid); max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--dim); font-weight: 500; }
+tr.on td { background: #2b2b2b; }
+.log { font-family: var(--mono); font-size: 12px; background: var(--plane); border: 1px solid var(--grid); border-radius: 6px; padding: 6px 8px; height: 190px; overflow: auto; white-space: pre-wrap; color: var(--dim); }
+.log b { color: var(--text); font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--dim); margin: 6px 0; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; cursor: default; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.sw.line { height: 3px; border-radius: 2px; }
+.badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 12px; border: 1px solid var(--axis); color: var(--text); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 12.5px; }
+.kv div:nth-child(odd) { color: var(--dim); }
+.steppanel { min-height: 150px; }
+.steppanel .t { font-weight: 600; margin-bottom: 4px; }
+.steppanel .q { display: grid; grid-template-columns: 118px 1fr; gap: 3px 8px; font-size: 12.5px; }
+.steppanel .q div:nth-child(odd) { color: var(--dim); }
+.tooltip { position: fixed; z-index: 50; pointer-events: none; background: #0f0f0f; border: 1px solid var(--axis); border-radius: 6px; padding: 6px 8px; font-size: 12px; color: var(--text); max-width: 360px; display: none; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
+.tooltip .h { font-weight: 600; margin-bottom: 2px; }
+.tooltip .d { color: var(--dim); }
+.bars { display: grid; grid-template-columns: 92px 1fr 1fr 84px 70px; gap: 6px 10px; align-items: center; font-size: 12.5px; }
+.bars .hd { color: var(--dim); font-size: 12px; }
+.meter { position: relative; height: 16px; background: var(--plane); border: 1px solid var(--grid); border-radius: 4px; overflow: hidden; }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.meter b { position: absolute; right: 4px; top: 0; font-size: 11px; font-weight: 500; line-height: 16px; color: var(--text); }
+.meter u { position: absolute; top: -1px; bottom: -1px; width: 2px; background: var(--dim); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
+.tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.tcard { background: var(--card); border: 1px solid var(--grid); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; }
+.tcard .id { font-family: var(--mono); font-weight: 600; font-size: 13px; }
+.tcard .fl { display: grid; grid-template-columns: 74px 1fr; gap: 3px 8px; margin-top: 6px; }
+.tcard .fl div:nth-child(odd) { color: var(--dim); }
+.tcard .go { margin-top: 8px; }
+.bytes { display: flex; flex-wrap: wrap; gap: 3px; font-family: var(--mono); font-size: 12px; min-height: 30px; }
+.bytes span { padding: 3px 4px; border-radius: 4px; border: 1px solid var(--grid); background: var(--card2); min-width: 26px; text-align: center; }
+.bytes span.cur { outline: 2px solid var(--text); }
+.bytes span.done { opacity: .45; }
+.fsm { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 8px 0; font-size: 12.5px; }
+.fsm span { padding: 4px 9px; border-radius: 14px; border: 1px solid var(--axis); color: var(--dim); }
+.fsm span.on { color: var(--text); border-color: var(--r1); background: rgba(51,140,237,.18); }
+.fsm i { color: var(--axis); font-style: normal; }
+.note { border-left: 3px solid var(--axis); padding: 4px 10px; color: var(--dim); font-size: 12.5px; margin: 8px 0; }
+.ok { color: var(--good); } .wr { color: var(--warn); } .cr { color: var(--crit); }
+footer { max-width: 1320px; margin: 0 auto; padding: 8px 16px 30px; color: var(--dim); font-size: 12px; }
+#s-depo { display: block; }
+.app-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; justify-content: space-between; }
+.app-grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
+@media (min-width: 1100px) { .app-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.app-grid > * { min-width: 0; }
+#kart { width: 100%; aspect-ratio: 480 / 272; image-rendering: pixelated; background: #000; display: block; }
+.conn { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.conn .b { min-height: 44px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="app-top">
+      <h1>Akıllı Depo · PC uygulaması</h1>
+      <span class="sub">Depo simülasyonu + Kart Ekranı (kartın LCD'siyle piksel piksel aynı) + karta USB bağlantısı · <code>14_PC_Simulator</code>, <code>10_Ekran</code> 6</span>
+    </div>
+  </div>
+</header>
+<main>
+<section id="s-depo" class="on">
+  <p class="lead">Soldaki canlandırma PC'nin kendi depo dünyasıdır. Sağdaki "Kart Ekranı", her 50 ms'de bu dünyadan kurulan sahneyi kartın kullandığı çizim kodunun birebir JS karşılığıyla çizer; "Karta bağlan" ile aynı baytlar USB'den karta gider ve kartın LCD'si aynı pikselleri gösterir (LCD'de 180° döndürülmüş duruşta). Kart bağlıyken deprem seviyesi kartın IMU'sundan gelir: kartı sallayınca depo burada da tepki verir (A-21). Web Serial yalnız Chrome ve Edge'de çalışır; bağlıyken kartın portunu başka program (Python testleri) kullanamaz. Ayrıntı: <a href="../docs/17_Yazilim/E1_ekran/ekran_modulu.html" style="color:var(--text)">17 · E1 ekran modülü</a>. Kararları kartın verdiği mod (ürün firmware'i): <a href="pc_kart_modu.html" style="color:var(--text)">pc_kart_modu.html</a>.</p>
+  <div class="app-grid">
+    <div class="card">
+      <h3>PC dünyası (simülasyon)</h3>
+      <canvas id="lcd" style="width:100%;aspect-ratio:480/272"></canvas>
+      <div class="legend" id="lcd-legend"></div>
+    </div>
+    <div class="card" id="kart-card">
+      <h3>Kart Ekranı — LCD ile aynı</h3>
+      <canvas id="kart" width="480" height="272"></canvas>
+      <div class="conn"><button class="b" id="k-connect">Karta bağlan (Web Serial)</button><button class="b" id="k-stop" disabled>Bağlantıyı kes</button>
+        <span class="src" id="k-status">Bağlı değil. Kartın ST-LINK portunu seç (ör. COM6).</span></div>
+      <div class="conn"><button class="b" id="k-cal" disabled>IMU kalibrasyonu (CAL)</button><button class="b" id="k-full" disabled>A_FULL ölç</button>
+        <span class="src">CAL: kart masada dururken IMU sıfırlanır. A_FULL: istekten sonra LCD'de bant çıkınca kartı en güçlü sallayın.</span></div>
+      <div class="kv" id="k-imu"></div>
+      <div class="kv" id="k-stats"></div>
+    </div>
+  </div>
+  <div class="app-grid">
+    <div class="card">
+      <h3>Kontrol</h3>
+      <div class="ctl"><button class="b" id="d-run">❚❚ Duraklat</button><button class="b" id="d-reset">Sıfırla</button>
+        <label>Hız <select id="d-speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div>
+      <div class="ctl"><button class="b" id="d-job">+ İş</button><button class="b" id="d-urgent">+ Acil iş</button>
+        <label><input type="checkbox" id="d-auto" checked> otomatik iş</label></div>
+      <div class="ctl"><button class="b warn" id="d-quake">Deprem senaryosu (M 6,8)</button><button class="b" id="d-quake2">Orta deprem (M 4,5)</button></div>
+      <div class="ctl"><button class="b" id="d-dead">Kilitlenme deneyi (Z1–B2–Z2)</button>
+        <label><input type="checkbox" id="d-prevent" checked> önleme: dar bölge zinciri atomik</label></div>
+      <div class="ctl"><button class="b" id="d-r3">R3 sensörünü kes (FI-05)</button></div>
+      <div class="kv" id="d-stats"></div>
+    </div>
+    <div class="card"><h3>Olay izi (TRACE)</h3><div class="log" id="d-log"></div></div>
+  </div>
+</section>
+</main>
+<div class="tooltip" id="tip"></div>
+<script>
+'use strict';
+/* ===================== Ortak yardımcılar ===================== */
+const CSSV = getComputedStyle(document.documentElement);
+const COL = {};
+['surface', 'plane', 'card', 'card2', 'text', 'dim', 'grid', 'axis', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'yr',
+ 'good', 'warn', 'serious', 'crit', 'rack'].forEach(k => { COL[k] = CSSV.getPropertyValue('--' + k).trim(); });
+const ROBOT_COL = [null, COL.r1, COL.r2, COL.r3, COL.r4, COL.r5, COL.r6, COL.yr, COL.yr];   // 7, 8: yardımcı robotlar (kare)
+const $ = id => document.getElementById(id);
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+function svgEl(tag, attrs, parent, text) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) { e.setAttribute(k, attrs[k]); }
+  if (text !== undefined) { e.textContent = text; }
+  if (parent) { parent.appendChild(e); }
+  return e;
+}
+function htmlEl(tag, attrs, parent, html) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    if (k === 'cls') { e.className = attrs[k]; } else { e.setAttribute(k, attrs[k]); }
+  }
+  if (html !== undefined) { e.innerHTML = html; }
+  if (parent) { parent.appendChild(e); }
+  return e;
+}
+function button(parent, label, cls, onclick) {
+  const b = htmlEl('button', { cls: 'b' + (cls ? ' ' + cls : '') }, parent, label);
+  b.addEventListener('click', onclick);
+  return b;
+}
+const fmt = (n, d) => n.toFixed(d).replace('.', ',');
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/* Hi-DPI tuval: mantıksal w×h koordinatlarıyla çizilir. */
+function setupCanvas(cv, w, h) {
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  if (!cv.style.width) { cv.style.width = '100%'; }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+function canvasPos(cv, ev, w, h) {
+  const r = cv.getBoundingClientRect();
+  return { x: (ev.clientX - r.left) * w / r.width, y: (ev.clientY - r.top) * h / r.height };
+}
+const tipEl = $('tip');
+function showTip(ev, html) {
+  tipEl.innerHTML = html;
+  tipEl.style.display = 'block';
+  const w = tipEl.offsetWidth;
+  const h = tipEl.offsetHeight;
+  let x = ev.clientX + 14;
+  let y = ev.clientY + 14;
+  if (x + w > window.innerWidth - 6) { x = ev.clientX - w - 14; }
+  if (y + h > window.innerHeight - 6) { y = ev.clientY - h - 14; }
+  tipEl.style.left = x + 'px';
+  tipEl.style.top = y + 'px';
+}
+function hideTip() { tipEl.style.display = 'none'; }
+function logLine(box, html, max) {
+  const d = htmlEl('div', {}, null, html);
+  box.appendChild(d);
+  while (box.childNodes.length > (max || 200)) { box.removeChild(box.firstChild); }
+  box.scrollTop = box.scrollHeight;
+}
+function legendItem(parent, color, label, kind, tipHtml) {
+  const s = htmlEl('span', {}, parent, '<i class="sw' + (kind === 'line' ? ' line' : '') + '" style="background:' + color + '"></i>' + label);
+  if (tipHtml) {
+    s.addEventListener('mousemove', ev => showTip(ev, tipHtml));
+    s.addEventListener('mouseleave', hideTip);
+  }
+  return s;
+}
+
+/* Bölüm yöneticisi: yalnız görünen bölümün animasyonu çalışır. */
+const SECTIONS = {};
+let activeSection = 'mimari';
+function showSection(name) {
+  if (SECTIONS[activeSection] && SECTIONS[activeSection].leave) { SECTIONS[activeSection].leave(); }
+  activeSection = name;
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 's-' + name));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.s === name));
+  if (SECTIONS[name] && SECTIONS[name].enter) { SECTIONS[name].enter(); }
+  hideTip();
+}
+document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => showSection(b.dataset.s)));
+let lastFrame = 0;
+function mainLoop(t) {
+  const dt = lastFrame ? Math.min(0.05, (t - lastFrame) / 1000) : 0;
+  lastFrame = t;
+  const s = SECTIONS[activeSection];
+  if (s && s.tick) {
+    try { s.tick(dt); } catch (e) { console.error(e); }
+  }
+  requestAnimationFrame(mainLoop);
+}
+
+
+/* ===================== Ortak harita (04_Mimari 2, MAP_VER = 2: koridor = 2 araç şeridi + orta güvenlik şeridi; Z1/Z2 tek şeritli dar geçit) ===================== */
+const MAP = (function () {
+  const nodes = [
+    ['A0', 'Y1', 40, 34, 'load'], ['A1', '', 105, 34, 'corr'], ['A2', '', 170, 34, 'corr'], ['A3', '', 235, 34, 'corr'], ['A4', 'T1', 300, 34, 'drop'],
+    ['B0', '', 40, 116, 'corr'], ['B2', '', 170, 116, 'corr'], ['B4', '', 300, 116, 'corr'],
+    ['C0', 'Y2', 40, 198, 'load'], ['C1', '', 105, 198, 'corr'], ['C2', '', 170, 198, 'corr'], ['C3', '', 235, 198, 'corr'], ['C4', 'T2', 300, 198, 'drop'],
+    ['P1', '', 105, 9, 'park'], ['P2', '', 235, 9, 'park'], ['P3', '', 105, 223, 'park'], ['P4', '', 235, 223, 'park'], ['P5', '', 92, 116, 'park'], ['P6', '', 248, 116, 'park'],
+    ['BK1', '', 13, 116, 'base'], ['BK2', '', 327, 116, 'base'],
+  ].map((a, i) => ({ id: i, n: a[0], lab: a[1], x: a[2], y: a[3], type: a[4] }));
+  const HB = 9;     // kavşak kutusunun yarı boyu (px): kutu 18 × 18
+  const LO = 6;     // araç şeridinin yol ekseninden uzaklığı (px); güvenlik şeridi eksende (0)
+  /* 0..11 koridor (3 şerit: iki yön + orta güvenlik), 12..13 Z1/Z2 dar geçit (tek şerit, iki yönlü, güvenlik şeridi yok),
+     14..21 park/üs bağlantısı (tek şerit, yuvanın parçası) */
+  const edges = [[0, 1], [1, 2], [2, 3], [3, 4], [8, 9], [9, 10], [10, 11], [11, 12], [0, 5], [5, 8], [4, 7], [7, 12], [2, 6], [6, 10],
+    [1, 13], [3, 14], [9, 15], [11, 16], [5, 17], [7, 18], [5, 19], [7, 20]].map((p, i) => {
+    const A = nodes[p[0]];
+    const B = nodes[p[1]];
+    const len = Math.hypot(B.x - A.x, B.y - A.y);
+    const ux = (B.x - A.x) / len;
+    const uy = (B.y - A.y) / len;
+    // r: a→b yönünün sağı (ekran koordinatında y aşağı); sağdan trafik
+    return { id: i, a: p[0], b: p[1], len: len, ux: ux, uy: uy, rx: -uy, ry: ux, corr: i < 14, narrow: i === 12 || i === 13, special: i >= 14, ll: i < 14 ? len - 2 * HB : len - HB };
+  });
+  const adj = nodes.map(() => []);
+  edges.forEach(e => { adj[e.a].push({ e: e.id, to: e.b }); adj[e.b].push({ e: e.id, to: e.a }); });
+  // Düşme rafın dört yanındaki yollara (üst / alt sıra, servis koridoru e8–e11, Z1/Z2): 14 yolun hepsi; park/üs cepleri korumalı.
+  const racks = [
+    { n: 'RAF1', r: [52, 46, 158, 104], fall: [0, 1, 8, 12], restock: 1 },
+    { n: 'RAF2', r: [182, 46, 288, 104], fall: [2, 3, 10, 12], restock: 3 },
+    { n: 'RAF3', r: [52, 128, 158, 186], fall: [4, 5, 9, 13], restock: 9 },
+    { n: 'RAF4', r: [182, 128, 288, 186], fall: [6, 7, 11, 13], restock: 11 },
+  ];
+  const edgeBetween = (a, b) => { const q = adj[a].find(x => x.to === b); return q ? q.e : -1; };
+  // Kaynak kimlikleri: 0..20 kavşak kutusu / park / üs yuvası; 21 + 3·e + k koridor şeridi (k 0: a→b, 1: b→a, 2: güvenlik).
+  // Dar geçitte (e12, e13) yalnız k = 0 kullanılır: tek şerit, iki yön aynı kaynak.
+  const LR = (e, k) => 21 + 3 * e + k;
+  const LX = (e, d) => (e === 12 || e === 13 ? LR(e, 0) : LR(e, d));
+  const NR = 21 + 3 * 14;
+  const resName = x => (x < 21 ? nodes[x].n : (x === LR(12, 0) ? 'Z1' : (x === LR(13, 0) ? 'Z2' : 'e' + Math.floor((x - 21) / 3) + ['→', '←', 'G'][(x - 21) % 3])));
+  /* Koridor şeridi üzerinde nokta: d yön (0 a→b, 1 b→a), c şerit başından uzaklık (px), off yana kayma (LO araç, 0 güvenlik). */
+  function lanePt(e, d, c, off) {
+    const E = edges[e];
+    const A = nodes[E.a];
+    const B = nodes[E.b];
+    if (d === 0) { return [A.x + (HB + c) * E.ux + off * E.rx, A.y + (HB + c) * E.uy + off * E.ry]; }
+    return [B.x - (HB + c) * E.ux - off * E.rx, B.y - (HB + c) * E.uy - off * E.ry];
+  }
+  /* Park/üs bağlantısı: kavşak kutusunun kenarından yuvanın merkezine (tek şerit, eksende). */
+  const spurBoxPt = e => { const E = edges[e]; const A = nodes[E.a]; return [A.x + HB * E.ux, A.y + HB * E.uy]; };
+  // Raf düşmesinin bir şeridi kesme noktası, d yönündeki şerit koordinatında
+  const obsC = (e, d, pos) => (d === 0 ? pos : 1 - pos) * edges[e].len - HB;
+  return { nodes, edges, adj, racks, edgeBetween, LR, LX, NR, HB, LO, resName, lanePt, spurBoxPt, obsC,
+    PARKS: [13, 14, 15, 16, 17, 18], BASES: [19, 20], SERVICE: [8, 9, 10, 11], B2: 6, A1: 1, A2: 2, A3: 3, A4: 4, C2: 10 };
+})();
+/* Dijkstra (A-08): dizi tabanlı O(V²). cost(e) null dönerse kenar kullanılamaz. */
+function dijkstra(from, to, cost, nodeOk) {
+  const n = MAP.nodes.length;
+  const dist = new Array(n).fill(Infinity);
+  const prev = new Array(n).fill(-1);
+  const done = new Array(n).fill(false);
+  dist[from] = 0;
+  for (let it = 0; it < n; it++) {
+    let u = -1;
+    for (let i = 0; i < n; i++) { if (!done[i] && dist[i] < Infinity && (u < 0 || dist[i] < dist[u])) { u = i; } }
+    if (u < 0) { break; }
+    done[u] = true;
+    if (u === to) { break; }
+    for (const q of MAP.adj[u]) {
+      if (nodeOk && !nodeOk(q.to)) { continue; }
+      const c = cost(q.e, u, q.to);
+      if (c === null) { continue; }
+      if (dist[u] + c < dist[q.to]) { dist[q.to] = dist[u] + c; prev[q.to] = u; }
+    }
+  }
+  if (dist[to] === Infinity) { return null; }
+  const path = [];
+  for (let v = to; v >= 0; v = prev[v]) { path.unshift(v); }
+  return { path: path, d: dist[to] };
+}
+/* Park/üs kenarı yalnız uçlardan biri başlangıç ya da hedefse kullanılır (A-08). */
+function specialOk(e, from, to) {
+  const E = MAP.edges[e];
+  return !E.special || E.a === from || E.b === from || E.a === to || E.b === to;
+}
+
+
+/* ===================== 4 · Depo + LCD (şerit modeli: yön başına bir araç şeridi + orta güvenlik şeridi) ===================== */
+const DEPO = (function () {
+  const LW = 480;
+  const LH = 272;
+  const MAPY = 22;
+  const SPEED = 32;                 // px/s (canlandırma hızı)
+  const NR = MAP.NR;
+  const LR = MAP.LR;
+  const NROB = 8;                   // 1..6 taşıyıcı, 7 YR1 (BK1), 8 YR2 (BK2)
+  const HOLD_S = 1.0;               // kilitlenme için güvenlik şeridine çekilen robot en az 1 s orada kalır
+  const STALL_S = 30;               // engel varken bu kadar ilerleme yoksa operatör çağrılır (A-15)
+  const ZONE = [LR(12, 0), LR(13, 0), MAP.B2];   // Z1–B2–Z2 dar bölgesi: L2'de yeni girişe kapanır
+  const isNarrow = x => x === LR(12, 0) || x === LR(13, 0);
+  const isYR = r => r.id >= 7;
+  const rname = i => (i >= 7 ? 'YR' + (i - 6) : 'R' + i);
+  const laneEdge = x => Math.floor((x - 21) / 3);
+  const laneK = x => (x - 21) % 3;
+  const cv = $('lcd');
+  let ctx = null;
+  function fit() {
+    const w = cv.clientWidth || 960;
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const s = w / LW * dpr;
+    cv.width = Math.round(LW * s);
+    cv.height = Math.round(LH * s);
+    ctx = cv.getContext('2d');
+    ctx.setTransform(s, 0, 0, s, 0, 0);
+  }
+  let W = null;
+  let running = true;
+  let hoverR = 0;
+  const logBox = $('d-log');
+  function logT(msg, cls) {
+    logLine(logBox, '<b>' + fmt(W.t, 1) + ' s</b> ' + (cls ? '<span class="' + cls + '">' + msg + '</span>' : msg), 300);
+  }
+  function ticker(msg) { W.ticker = fmtClock(W.t) + ' ' + msg; }
+  function fmtClock(t) {
+    const m = Math.floor(t / 60);
+    const s = t - m * 60;
+    return String(m).padStart(2, '0') + ':' + s.toFixed(3).padStart(6, '0');
+  }
+  const prevent = () => $('d-prevent').checked;
+
+  function newWorld(opt) {
+    const w = {
+      t: 0, rng: mulberry32(opt.seed || 7), rs: new Array(NR).fill('FREE'), ro: new Array(NR).fill(0), rcl: new Array(NR).fill(false), eobs: new Array(MAP.edges.length).fill(0),
+      robots: [null], jobs: [], jobSeq: 1, obst: [], obsSeq: 1, yrTasks: [], level: 0, mHist: [], Mvis: 0, speedF: 1, quake: null,
+      stats: { done: 0, deadlocks: 0, unresolved: 0, stalls: 0, detours: 0, pulls: 0, backoffs: 0, yields: 0, viol: 0, obsTotal: 0, cleared: 0, grants: 0 }, dlSeen: {}, progT: 0,
+      parkClaim: {}, ticker: '', jobT: 0.5, dlT: 0, dpT: 0, bucketAcc: 0, fallAcc: 0, seis: new Array(128).fill(0), seisAcc: 0,
+      demo: !!opt.demo, act: { cmd: 0, tx: 0 }, q: { cmd: 0, sens: 0, tx: 0 }, hwm: { cmd: 0, sens: 0, tx: 0 }, violMsg: {}, saved: null,
+    };
+    for (let i = 1; i <= NROB; i++) {
+      const home = i <= 6 ? MAP.PARKS[i - 1] : MAP.BASES[i - 7];
+      w.robots[i] = {
+        id: i, carrier: i <= 6, state: i <= 6 ? 'PARKED' : 'BASE', pose: { k: 'node', n: home }, move: null, path: [], goal: home,
+        job: null, loaded: false, timer: 0, hold: 0, noRouteT: 0, resume: false, resumeT: 0, waitT: 0, waitOwner: 0, waitReason: '', waitNeed: null, lastReplan: -9,
+        park: i <= 6 ? home : -1, base: i <= 6 ? -1 : home, cut: false, cutT: -1, unknown: false, task: null, tabu: null, bin: [], noRoute: false, retryT: 0,
+        blockedAhead: false, pulled: null, yieldTo: 0,
+      };
+      w.rs[home] = 'OCCUPIED';
+      w.ro[home] = i;
+      if (i <= 6) { w.parkClaim[home] = i; }
+    }
+    return w;
+  }
+  /* ---------- Konum ---------- */
+  const ctr = n => [MAP.nodes[n].x, MAP.nodes[n].y];
+  const isSlot = n => MAP.nodes[n].type === 'park' || MAP.nodes[n].type === 'base';
+  const poseRes = p => (p.k === 'node' ? p.n : (p.k === 'lane' ? MAP.LX(p.e, p.d) : LR(p.e, 2)));
+  const laneOff = (e, safe) => (safe || MAP.edges[e].narrow ? 0 : MAP.LO);   // dar geçitte tek şerit eksende
+  const posePt = p => (p.k === 'node' ? ctr(p.n) : MAP.lanePt(p.e, p.d, p.c, laneOff(p.e, p.k === 'safe')));
+  // Karar düğümü: robotun bir sonraki kararını verdiği kavşak (şeritteyse şeridin sonundaki kutu).
+  function declOf(p) {
+    if (p.k === 'node') { return p.n; }
+    const E = MAP.edges[p.e];
+    return p.d === 0 ? E.b : E.a;
+  }
+  const routeFrom = r => declOf(r.move ? r.move.end : r.pose);
+  function posOf(r) {
+    const m = r.move;
+    if (!m) { return posePt(r.pose); }
+    const g = m.segs[m.i];
+    const f = g.len > 0 ? clamp((m.s - g.s0) / g.len, 0, 1) : 1;
+    return [g.a[0] + (g.b[0] - g.a[0]) * f, g.a[1] + (g.b[1] - g.a[1]) * f];
+  }
+  // Durma çizgisi: araç şeridinin ya da güvenlik şeridinin kavşağa değdiği uç (güvenlik şeridi de kavşağa açılır).
+  const atStopLine = r => !r.move && r.pose.k !== 'node' && r.pose.c >= MAP.edges[r.pose.e].ll - 0.01;
+  // Robotun duruyorken atacağı bir adım var mı: rotası ya da durma çizgisindeki hedef kutusu.
+  const hasStep = r => r.path.length > 0 || (atStopLine(r) && r.goal === declOf(r.pose));
+  const holdOf = r => (r.move ? r.move.segs[r.move.i].hold : [poseRes(r.pose)]);
+  /* ---------- A-08: planlayıcı (yönlü şeritler üzerinde Dijkstra) ---------- */
+  function passable(r, x) {
+    if (W.rcl[x] && W.ro[x] !== r.id) { return false; }
+    if (W.rs[x] === 'UNCERTAIN' && W.ro[x] !== r.id) { return false; }
+    return true;
+  }
+  /* maliyet = uzunluk × (1 + 2·dolu şerit + 1·ayrılmış şerit + 1·dolu kutu + 1·hedef olmayan yükleme/teslim) */
+  function plan(r, from, to, exRes) {
+    if (to < 0) { return null; }
+    const res = dijkstra(from, to, (e, u, v) => {
+      const E = MAP.edges[e];
+      if (!E.corr) {
+        // Park/üs bağlantısı yalnız uç yuvasıysa; üs yalnız kendi YR'sine, park yalnız taşıyıcıya.
+        const slot = E.b;
+        if (slot !== from && slot !== to) { return null; }
+        if (MAP.nodes[slot].type === 'base' && r.base !== slot) { return null; }
+        if (MAP.nodes[slot].type === 'park' && !r.carrier) { return null; }
+        if (exRes && exRes.includes(v)) { return null; }
+        return E.len;
+      }
+      const x = MAP.LX(e, E.a === u ? 0 : 1);
+      if (W.eobs[e]) { return null; }                                   // engel yolu keser (iki araç şeridi)
+      if (exRes && (exRes.includes(x) || exRes.includes(v))) { return null; }
+      if (!passable(r, x) || !passable(r, v)) { return null; }
+      const other = y => W.ro[y] !== 0 && W.ro[y] !== r.id;
+      let k = 1;
+      if (other(x)) { k += W.rs[x] === 'OCCUPIED' ? 2 : 1; }
+      if (other(v)) { k += 1; }
+      const tp = MAP.nodes[v].type;
+      if ((tp === 'load' || tp === 'drop') && v !== to) { k += 1; }
+      return E.len * k;
+    });
+    return res ? res.path : null;
+  }
+  function pathLen(p) {
+    let s = 0;
+    for (let i = 1; i < p.length; i++) { s += MAP.edges[MAP.edgeBetween(p[i - 1], p[i])].len; }
+    return s;
+  }
+  function goTo(r, goal, state, exRes) {
+    r.goal = goal;
+    r.state = state;
+    const from = routeFrom(r);
+    const p = from === goal ? [from] : plan(r, from, goal, exRes);
+    if (!p) { r.path = []; r.noRoute = true; r.retryT = 0; return false; }
+    r.noRoute = false;
+    r.noRouteT = 0;
+    r.path = p.slice(1);
+    r.lastReplan = W.t;
+    return true;
+  }
+  // YR görev rotası: engel kenarının yaklaşma ucu X'e kadar plan + son adım X → Y (engelli şerit, yalnız görevli YR'ye açık).
+  function yrRoute(r, exRes) {
+    const T = r.task;
+    const from = routeFrom(r);
+    const p = from === T.X ? [T.X] : plan(r, from, T.X, exRes);
+    if (!p) { r.path = []; r.noRoute = true; r.retryT = 0; return false; }
+    r.noRoute = false;
+    r.path = p.slice(1).concat([T.Y]);
+    r.lastReplan = W.t;
+    return true;
+  }
+  function replan(r, exRes) {
+    if (isYR(r) && r.task && r.task.phase === 'go') { return yrRoute(r, exRes); }
+    if (r.goal < 0) { return false; }
+    return goTo(r, r.goal, r.state, exRes);
+  }
+  function pathUses(r, e) {
+    const seq = [routeFrom(r)].concat(r.path);
+    for (let i = 1; i < seq.length; i++) { if (MAP.edgeBetween(seq[i - 1], seq[i]) === e) { return true; } }
+    return false;
+  }
+  /* ---------- A-06: rezervasyon (şerit modeli) ----------
+     Durma çizgisinde (araç ya da güvenlik şeridi) {kavşak, çıkış şeridi} atomik; kutudan {çıkış}; yuvadan {kavşak, çıkış}.
+     Dar bölge (Z1–B2–Z2): önleme açıkken bölgeye giren robot bütün zinciri ve bölgeden sonraki çıkış şeridini birlikte alır,
+     bölgenin içinde hiç beklemez. Önleme kapalıyken zincir parça parça alınır; robotlar B2'de karşılaşabilir (AT-04). */
+  function hopRes(u, v) {
+    const e = MAP.edgeBetween(u, v);
+    const E = MAP.edges[e];
+    if (E.corr) { return MAP.LX(e, E.a === u ? 0 : 1); }
+    return E.b === v ? v : null;    // bağlantı yuvanın parçası
+  }
+  // D kutusundan path boyunca: çıkış kaynağı; dar şeride giriliyorsa (önleme açık) bölge bitene kadar kutu + şerit eklenir.
+  function chain(D, path, withBox) {
+    const need = withBox ? [D] : [];
+    let cur = D;
+    for (let i = 0; i < path.length; i++) {
+      const X = hopRes(cur, path[i]);
+      need.push(X);
+      if (X === null || !(prevent() && isNarrow(X))) { break; }
+      need.push(path[i]);
+      cur = path[i];
+    }
+    return need;
+  }
+  function needOf(r, path) {
+    const p = r.pose;
+    const D = declOf(p);
+    if (p.k !== 'node') { return chain(D, path, true); }
+    if (isSlot(D)) { return path.length > 1 ? chain(path[0], path.slice(1), true) : [path[0]]; }
+    return chain(D, path, false);
+  }
+  // Araç şeridi engelli mi: düşen malzeme iki araç şeridini de keser; güvenlik şeridine çekilmeye izin vardır.
+  const laneBlocked = x => x >= 21 && laneK(x) !== 2 && W.eobs[laneEdge(x)] !== 0;
+  const yrAllowed = (r, x) => isYR(r) && r.task && r.task.phase === 'go' && x === MAP.LX(r.task.e, r.task.d);
+  function waitFor(r, reason, owner, need, dt) {
+    if (r.waitReason !== reason || r.waitOwner !== owner) { r.waitT = 0; }
+    r.waitT += dt;
+    r.waitReason = reason;
+    r.waitOwner = owner;
+    r.waitNeed = need;
+    const fast = reason !== 'OWNED';
+    if ((fast && r.waitT > 0.3 && W.t - r.lastReplan > 1) || (r.waitT > 2 && W.t - r.lastReplan > 2)) {
+      const before = r.path.join(',');
+      replan(r);
+      r.lastReplan = W.t;
+      if (r.path.join(',') !== before && r.path.length) {
+        W.stats.detours++;
+        logT(rname(r.id) + ' yeniden plan (' + (fast ? reason : '2 s bekleme') + ') → ROUTE DETOUR');
+      }
+    }
+  }
+  function grantTry(r, dt) {
+    const need = needOf(r, r.path);
+    const inside = W.rcl[poseRes(r.pose)];   // kapalı bölgenin içindeki robot çıkışa kadar sürer
+    for (const x of need) {
+      if (x === null || x === undefined) { r.path = []; return; }
+      if (W.rcl[x] && W.ro[x] !== r.id && !inside) { return waitFor(r, 'CLOSED', 0, need, dt); }
+      if (laneBlocked(x) && !yrAllowed(r, x)) { return waitFor(r, 'BLOCKED', 0, need, dt); }
+      if (W.rs[x] !== 'FREE' && W.ro[x] !== r.id) { return waitFor(r, W.rs[x] === 'UNCERTAIN' ? 'UNCERTAIN' : 'OWNED', W.ro[x], need, dt); }
+    }
+    for (const x of need) {
+      if (W.ro[x] !== r.id) { W.rs[x] = 'RESERVED'; W.ro[x] = r.id; }
+    }
+    startMove(r, buildMove(r, need));
+    r.waitT = 0;
+    r.waitReason = '';
+    r.waitOwner = 0;
+    r.waitNeed = null;
+    W.stats.grants++;
+    W.act.tx++;
+    ticker(rname(r.id) + ' GRANT ' + need.map(MAP.resName).join(' + '));
+  }
+  /* ---------- Hareket: segment listesi; her segment robotun fiziksel olarak içinde bulunduğu kaynakları (hold) taşır ---------- */
+  function seg(a, b, hold, lane) { return { a: a, b: b, len: Math.hypot(b[0] - a[0], b[1] - a[1]), hold: hold, lane: lane || null }; }
+  /* Kutu merkezinden başlayıp need listesindeki kaynaklar boyunca segmentler: yuva, şerit, (dar bölgede) kutu, şerit, ...
+     Bitiş: son kaynak şeritse durma çizgisi, kutuysa kutu merkezi, yuvaysa yuva. */
+  function walk(cur, rest, segs) {
+    let end = { k: 'node', n: cur };
+    for (let i = 0; i < rest.length; i++) {
+      const X = rest[i];
+      if (X < 21) {
+        const sb = MAP.spurBoxPt(MAP.edgeBetween(cur, X));
+        segs.push(seg(ctr(cur), sb, [cur, X]));
+        segs.push(seg(sb, ctr(X), [X]));
+        return { k: 'node', n: X };
+      }
+      const e = laneEdge(X);
+      const E = MAP.edges[e];
+      const d = E.a === cur ? 0 : 1;
+      const off = laneOff(e, false);
+      const p0 = MAP.lanePt(e, d, 0, off);
+      const p1 = MAP.lanePt(e, d, E.ll, off);
+      segs.push(seg(ctr(cur), p0, [cur, X]));
+      segs.push(seg(p0, p1, [X], { e: e, d: d, c0: 0, res: X, safe: false }));
+      end = { k: 'lane', e: e, d: d, c: E.ll };
+      const B = rest[i + 1];
+      if (B !== undefined && B < 21 && !isSlot(B)) {
+        segs.push(seg(p1, ctr(B), [X, B]));
+        cur = B;
+        end = { k: 'node', n: B };
+        i++;
+      }
+    }
+    return end;
+  }
+  function buildMove(r, need) {
+    const p = r.pose;
+    const R0 = poseRes(p);
+    const here = posePt(p);
+    const segs = [];
+    let end;
+    if (p.k !== 'node') {
+      segs.push(seg(here, ctr(need[0]), [R0, need[0]]));
+      end = walk(need[0], need.slice(1), segs);
+    } else if (isSlot(p.n)) {
+      const M = need[0];
+      const sb = MAP.spurBoxPt(MAP.edgeBetween(M, p.n));
+      segs.push(seg(here, sb, [R0]));
+      segs.push(seg(sb, ctr(M), [M]));
+      end = walk(M, need.slice(1), segs);
+    } else {
+      end = walk(p.n, need, segs);
+    }
+    return { segs: segs, end: end };
+  }
+  function occupy(r, x) { W.rs[x] = W.rs[x] === 'UNCERTAIN' ? 'UNCERTAIN' : 'OCCUPIED'; W.ro[x] = r.id; }
+  function release(r, x) { if (W.ro[x] === r.id) { W.rs[x] = 'FREE'; W.ro[x] = 0; } }
+  function startMove(r, m) {
+    let s = 0;
+    m.segs.forEach(g => { g.s0 = s; s += g.len; });
+    m.total = s;
+    m.i = 0;
+    m.s = 0;
+    m.segs[0].hold.forEach(x => occupy(r, x));
+    r.move = m;
+    r.blockedAhead = false;
+  }
+  function stepMove(r, dt) {
+    const m = r.move;
+    const v = SPEED * W.speedF * dt;
+    // Önündeki engelin 9 px gerisinde durur (görevli YR de: orada çalışır). Robot şeride tam girer, kutuda durmaz.
+    let lim = m.total;
+    m.segs.forEach(g => {
+      if (!g.lane || !W.eobs[g.lane.e]) { return; }
+      const o = W.obst.find(q => q.id === W.eobs[g.lane.e]);
+      const sObs = g.s0 + (MAP.obsC(g.lane.e, g.lane.d, o.pos) - g.lane.c0);
+      if (sObs > m.s && sObs <= g.s0 + g.len + 0.01) { lim = Math.min(lim, Math.max(m.s, g.s0, sObs - 9)); }
+    });
+    const ns = Math.min(m.s + v, lim);
+    while (m.i < m.segs.length - 1 && ns >= m.segs[m.i + 1].s0) {
+      const later = [];
+      for (let j = m.i + 1; j < m.segs.length; j++) { later.push.apply(later, m.segs[j].hold); }
+      m.segs[m.i].hold.forEach(x => { if (!later.includes(x)) { release(r, x); } });
+      m.i++;
+      m.segs[m.i].hold.forEach(x => occupy(r, x));
+      W.act.cmd++;
+    }
+    m.s = ns;
+    if (m.s >= m.total - 1e-6) { finishMove(r); return; }
+    if (ns >= lim && lim < m.total) { stopAtObstacle(r); }
+  }
+  function stopAtObstacle(r) {
+    const m = r.move;
+    const g = m.segs[m.i];
+    if (!g.lane) { return; }
+    // Yalnız içinde durduğu şerit kalır; bu ve sonraki segmentlerde ayrılmış ama girilmemiş kaynaklar (dar bölge zinciri) bırakılır.
+    const L = g.lane.res;
+    for (let j = m.i; j < m.segs.length; j++) { m.segs[j].hold.forEach(x => { if (x !== L) { release(r, x); } }); }
+    r.pose = { k: g.lane.safe ? 'safe' : 'lane', e: g.lane.e, d: g.lane.d, c: g.lane.c0 + (m.s - g.s0) };
+    r.move = null;
+    if (!r.blockedAhead && !(isYR(r) && r.task && r.task.e === g.lane.e)) {
+      logT(rname(r.id) + ' BLOCKED_AHEAD e' + g.lane.e + ': önünde düşen malzeme, şeritte durdu', 'wr');
+    }
+    r.blockedAhead = true;
+  }
+  function finishMove(r) {
+    const m = r.move;
+    const R = poseRes(m.end);
+    m.segs[m.segs.length - 1].hold.forEach(x => { if (x !== R) { release(r, x); } });
+    occupy(r, R);
+    r.pose = m.end;
+    r.move = null;
+    const D = declOf(r.pose);
+    const k = r.path.indexOf(D);
+    if (k >= 0) { r.path = r.path.slice(k + 1); }
+  }
+  function obstacleAhead(r) {
+    const id = W.eobs[r.pose.e];
+    if (!id) { return false; }
+    const o = W.obst.find(q => q.id === id);
+    return MAP.obsC(r.pose.e, r.pose.d, o.pos) > r.pose.c;
+  }
+  // Şerit ortasında duran robot (engel kalktı, YR işini bitirdi ya da güvenlik şeridinde bekleme bitti): aynı şeritte durma çizgisine devam.
+  function startContinue(r) {
+    const p = r.pose;
+    const ll = MAP.edges[p.e].ll;
+    const safe = p.k === 'safe';
+    const X = poseRes(p);
+    startMove(r, { segs: [seg(posePt(p), MAP.lanePt(p.e, p.d, ll, laneOff(p.e, safe)), [X], { e: p.e, d: p.d, c0: p.c, res: X, safe: safe })], end: { k: p.k, e: p.e, d: p.d, c: ll } });
+  }
+  /* ---------- Güvenlik şeridine çekilme (A-10 / A-15) ----------
+     Neden: YR'ye yol açmak ('YR'), kilitlenmeyi kırmak ('deadlock'), rotasız robotun şeridi kapatmaması ('noroute', 'yield').
+     Servis koridorlarının (e8–e11) güvenlik şeridi yalnız YR'ye yol açmak için kullanılır: YR çıkışı her zaman açık kalır. */
+  function tryPullOver(v, why, tag) {
+    if (v.move || v.cut || v.pose.k !== 'lane' || v.timer > 0 || MAP.edges[v.pose.e].narrow) { return false; }   // dar geçitte güvenlik şeridi yok
+    const e = v.pose.e;
+    const S = LR(e, 2);
+    if (MAP.SERVICE.includes(e) && why !== 'YR') { return false; }
+    if (W.rs[S] !== 'FREE') { return false; }
+    const ll = MAP.edges[e].ll;
+    const c1 = Math.min(v.pose.c + 4, ll);
+    W.rs[S] = 'RESERVED';
+    W.ro[S] = v.id;
+    startMove(v, { segs: [seg(posePt(v.pose), MAP.lanePt(e, v.pose.d, c1, 0), [LR(e, v.pose.d), S])], end: { k: 'safe', e: e, d: v.pose.d, c: c1 } });
+    v.pulled = { why: why, t: W.t };
+    v.hold = why === 'deadlock' ? HOLD_S : 0;
+    v.waitT = 0;
+    v.waitReason = '';
+    v.yieldTo = 0;
+    W.stats.pulls++;
+    const txt = { YR: 'YR\'ye yol açmak için', deadlock: 'kilitlenmeyi kırmak için', noroute: 'rotası yok, şeridi kapatmamak için', yield: 'bekleyene yol vermek için' }[why];
+    logT((tag || '') + rname(v.id) + ' güvenlik şeridine çekildi (e' + e + ', ' + txt + ')', 'ok');
+    return true;
+  }
+  /* Şeritte ya da güvenlik şeridinde durma çizgisinden önce duran robot: engel önündeyse bekler, değilse durma çizgisine ilerler.
+     Güvenlik şeridindeki robot kendi şeridine geri birleşmez: güvenlik şeridi de kavşağa açılır, oradan {kavşak, çıkış} ister. */
+  function midStep(r, dt) {
+    if (r.hold > 0) { r.hold -= dt; return; }
+    if (obstacleAhead(r)) {
+      if (r.pose.k === 'lane' && MAP.edges[r.pose.e].narrow) { reverseNarrow(r, 'önünde düşen malzeme'); return; }
+      if (r.pose.k === 'lane' && r.yieldTo) { tryPullOver(r, 'YR'); }
+      return;
+    }
+    r.blockedAhead = false;
+    startContinue(r);
+  }
+  /* Dar geçitte geri çekilme: tek şerit iki yönlü olduğundan robot aynı kaynakta yön değiştirir, geldiği uca döner,
+     orada bölge dışına çıkış için normal {kavşak, çıkış} ister. Rota çekişilen kaynaklar hariç yeniden planlanır. */
+  function reverseNarrow(r, why, exRes) {
+    const p = r.pose;
+    const ll = MAP.edges[p.e].ll;
+    r.pose = { k: 'lane', e: p.e, d: 1 - p.d, c: ll - p.c };
+    r.blockedAhead = false;
+    r.waitT = 0;
+    r.waitReason = '';
+    if (isYR(r) && r.task && r.task.phase === 'go' && r.task.e === p.e) { W.yrTasks.push(r.task.obs); r.task = null; r.goal = -1; r.path = []; }
+    else { replan(r, exRes); }
+    W.stats.backoffs++;
+    logT(rname(r.id) + ' BACKOFF: ' + MAP.resName(poseRes(r.pose)) + ' dar geçidinden geri çekiliyor (' + why + ')', 'ok');
+  }
+  /* ---------- Taşıyıcı ---------- */
+  function parkReturn(r) {
+    let best = null;
+    const from = routeFrom(r);
+    MAP.PARKS.forEach(p => {
+      const c = W.parkClaim[p];
+      if (c && c !== r.id) { return; }
+      if (W.rs[p] !== 'FREE' && W.ro[p] !== r.id) { return; }
+      const path = from === p ? [p] : plan(r, from, p);
+      if (path && (!best || pathLen(path) < best.d)) { best = { p: p, d: pathLen(path) }; }
+    });
+    if (!best) { r.state = 'TO_PARK'; r.noRoute = true; r.goal = -1; r.path = []; r.retryT = 0; return; }
+    if (r.park >= 0 && r.park !== best.p) { delete W.parkClaim[r.park]; }
+    W.parkClaim[best.p] = r.id;
+    r.park = best.p;
+    goTo(r, best.p, 'TO_PARK');
+  }
+  function onGoal(r) {
+    const n = r.pose.n;
+    switch (r.state) {
+      case 'TO_PICKUP': if (n === r.job.pickup) { r.state = 'LOADING'; r.timer = 1.0; } else { replan(r); } break;
+      case 'TO_DROP': if (n === r.job.drop) { r.state = 'UNLOADING'; r.timer = 1.0; } else { replan(r); } break;
+      case 'TO_PARK': if (r.park >= 0 && n === r.park) { r.state = 'PARKED'; } else { parkReturn(r); } break;   // kavşakta PARKED olunmaz
+      case 'DEMO': parkReturn(r); break;
+      default: break;
+    }
+  }
+  function onTimer(r) {
+    if (r.state === 'LOADING') {
+      r.loaded = true;
+      r.job.state = 'LOADED';
+      goTo(r, r.job.drop, 'TO_DROP');
+      ticker(rname(r.id) + ' LOADED J' + r.job.id);
+    } else if (r.state === 'UNLOADING') {
+      r.loaded = false;
+      const j = r.job;
+      j.state = 'DONE';
+      W.jobs = W.jobs.filter(x => x !== j);
+      W.stats.done++;
+      W.progT = W.t;
+      W.stats.lastWait = W.t - j.enq;
+      ticker(rname(r.id) + ' UNLOADED J' + j.id);
+      r.job = null;
+      parkReturn(r);
+    }
+  }
+  function stepCarrier(r, dt) {
+    if (r.cut) { return; }
+    if (r.move) { stepMove(r, dt); return; }
+    if (r.timer > 0) { r.timer -= dt; if (r.timer <= 0) { onTimer(r); } return; }
+    if (r.pose.k !== 'node' && !atStopLine(r)) { midStep(r, dt); return; }
+    if (r.hold > 0) { r.hold -= dt; return; }
+    if (hasStep(r)) { grantTry(r, dt); return; }
+    if (r.resume) {
+      r.resumeT += dt;
+      if (r.resumeT > 1) {
+        r.resumeT = 0;
+        if (plan(r, routeFrom(r), r.job.drop)) {
+          r.resume = false;
+          if (r.park >= 0) { delete W.parkClaim[r.park]; r.park = -1; }
+          goTo(r, r.job.drop, 'TO_DROP');
+          logT(rname(r.id) + ' teslim yolu açıldı → J' + r.job.id + ' devam');
+          return;
+        }
+      }
+    }
+    if (r.noRoute) {
+      r.retryT += dt;
+      r.noRouteT += dt;
+      if (r.noRouteT > 2 && r.job && !r.resume && (r.state === 'TO_PICKUP' || r.state === 'TO_DROP')) { stall(r); return; }
+      if (r.noRouteT > 2 && r.pose.k === 'lane') { tryPullOver(r, 'noroute'); }   // rotasız robot şeridi kapatmaz
+      if (r.retryT > 1) {
+        r.retryT = 0;
+        if (r.state === 'TO_PARK' && r.park < 0) { parkReturn(r); } else { replan(r); }
+      }
+      return;
+    }
+    if (r.pose.k === 'node') { onGoal(r); } else { replan(r); if (!r.path.length && r.goal !== declOf(r.pose)) { r.noRoute = true; } }
+  }
+  /* Yolsuz taşıyıcı koridoru tıkamaz (A-08): yüksüzse işi kuyruğa döner; yüklüyse parkta teslim yolunu bekler. */
+  function stall(r) {
+    r.noRouteT = 0;
+    const j = r.job;
+    if (!r.loaded) {
+      j.state = 'PENDING';
+      j.robot = 0;
+      r.job = null;
+      logT(rname(r.id) + ' 2 s yolsuz: J' + j.id + ' kuyruğa döndü, park yerine çekiliyor', 'wr');
+    } else {
+      r.resume = true;
+      r.resumeT = 0;
+      logT(rname(r.id) + ' yüklü, 2 s teslim yolu yok: park yerinde bekler (J' + j.id + ')', 'wr');
+    }
+    parkReturn(r);
+  }
+  /* ---------- Yardımcı robotlar (A-15, 11_IMU_Deprem 5.3) ---------- */
+  function yrEligible(o) {
+    if (o.kind === 'damage' && W.level > 0) { return false; }    // hasar denetimi deprem bittikten sonra
+    if (W.rcl[LR(o.e, 0)]) { return false; }
+    return true;
+  }
+  function yrNext(r) {
+    if (r.move && r.move.end.k !== 'lane') { return; }
+    const from = routeFrom(r);
+    let best = null;
+    W.yrTasks.forEach(id => {
+      const o = W.obst.find(q => q.id === id);
+      if (!o || !yrEligible(o) || (r.tabu && r.tabu.obs === id && W.t < r.tabu.until)) { return; }
+      if (o.kind === 'item' && r.bin.length >= 8) { return; }
+      const E = MAP.edges[o.e];
+      // Dar geçitteki engele YR yalnız bölgenin dış ucundan (A2 ya da C2) girer, işini bitirince geri çıkar.
+      (E.narrow ? [E.a === MAP.B2 ? 1 : 0] : [0, 1]).forEach(d => {
+        const X = d === 0 ? E.a : E.b;
+        const L = MAP.LX(o.e, d);
+        if (W.rs[L] === 'UNCERTAIN') { return; }
+        const h = W.ro[L] && W.ro[L] !== r.id ? W.robots[W.ro[L]] : null;
+        // Engelin önünde duran robot ancak güvenlik şeridi boşsa yol açabilir (dar geçitte kendiliğinden geri çekilir).
+        if (h && !E.narrow && !h.move && h.pose.k === 'lane' && h.pose.c < MAP.obsC(o.e, d, o.pos) && W.rs[LR(o.e, 2)] !== 'FREE') { return; }
+        const p = from === X ? [X] : plan(r, from, X);
+        if (!p) { return; }
+        const cost = pathLen(p) + (h ? 40 : 0);
+        if (!best || cost < best.cost) { best = { o: o, d: d, X: X, Y: d === 0 ? E.b : E.a, p: p, cost: cost, h: h }; }
+      });
+    });
+    if (best) {
+      W.yrTasks = W.yrTasks.filter(id => id !== best.o.id);
+      r.task = { obs: best.o.id, e: best.o.e, d: best.d, X: best.X, Y: best.Y, kind: best.o.kind, rack: best.o.rack, phase: 'go' };
+      r.goal = -1;
+      r.state = 'TO_SITE';
+      r.noRoute = false;
+      r.path = best.p.slice(1).concat([best.Y]);
+      r.lastReplan = W.t;
+      if (best.h) { best.h.yieldTo = r.id; }
+      logT(rname(r.id) + ' görev: ' + (best.o.kind === 'item' ? 'CLEAR' : 'INSPECT') + ' #' + best.o.id + ' (e' + best.o.e + ', ' + MAP.nodes[best.X].n + ' ucundan, ' +
+        MAP.resName(MAP.LX(best.o.e, best.d)) + ' şeridi' + (best.h ? '; ' + rname(best.h.id) + (MAP.edges[best.o.e].narrow ? ' geri çekilecek' : ' güvenlik şeridine çekilecek') : '') + ')');
+      return;
+    }
+    // Erişilebilir engel kalmadı: kutudaki malzemeler, yerine koyma düğümüne yolu olan rafa.
+    for (const k of Array.from(new Set(r.bin))) {
+      const n = MAP.racks[k].restock;
+      const p = from === n ? [n] : plan(r, from, n);
+      if (p) {
+        r.task = { kind: 'restock', rack: k, node: n, phase: 'rack' };
+        r.goal = n;
+        r.state = 'TO_RACK';
+        r.noRoute = false;
+        r.path = p.slice(1);
+        return;
+      }
+    }
+    if (from !== r.base) {
+      if (r.state !== 'TO_BASE' || r.noRoute) { goTo(r, r.base, 'TO_BASE'); }
+    } else if (!r.move && r.pose.k === 'node' && r.pose.n === r.base) {
+      r.state = 'BASE';
+    }
+  }
+  function clearObstacle(id, by) {
+    const o = W.obst.find(q => q.id === id);
+    if (!o) { return; }
+    W.eobs[o.e] = 0;
+    W.obst = W.obst.filter(q => q.id !== id);
+    W.yrTasks = W.yrTasks.filter(x => x !== id);
+    W.stats.cleared++;
+    W.progT = W.t;
+    for (let i = 1; i <= NROB; i++) {
+      const q = W.robots[i];
+      if (q.noRoute) { q.retryT = 1; }
+      if (q.yieldTo && W.robots[q.yieldTo].task && W.robots[q.yieldTo].task.obs === id) { q.yieldTo = 0; }
+      if (isYR(q) && q !== by && q.task && q.task.obs === id) { q.task = null; q.path = []; q.goal = -1; }
+    }
+  }
+  function yrTimer(r) {
+    const T = r.task;
+    if (r.state === 'CLEARING' || r.state === 'INSPECTING') {
+      clearObstacle(T.obs, r);
+      logT('EVENT OBSTACLE_CLEARED #' + T.obs + ' e' + T.e + ' (' + rname(r.id) + ') → yol açıldı; ' + rname(r.id) + (MAP.edges[T.e].narrow ? ' dar geçitten geri çıkar' : ' aynı şeritte ileri devam eder'), 'ok');
+      if (T.kind === 'item') { r.bin.push(T.rack); }      // malzeme YR kutusunda; raf sonra (yolu açıksa)
+      r.task = null;
+      r.goal = -1;
+      r.path = [];
+      r.state = 'TO_EXIT';
+      if (MAP.edges[T.e].narrow) {
+        // dar geçitte ileri gidilmez (bölge zinciri ayrılmadı): geldiği dış uca geri döner
+        const p = r.pose;
+        r.pose = { k: 'lane', e: p.e, d: 1 - p.d, c: MAP.edges[p.e].ll - p.c };
+      }
+      return;
+    }
+    if (r.state === 'RESTOCKING') {
+      const n = r.bin.filter(k => k === T.rack).length;
+      r.bin = r.bin.filter(k => k !== T.rack);
+      W.progT = W.t;
+      logT('EVENT RESTOCKED ' + MAP.racks[T.rack].n + ' (' + n + ' malzeme, ' + rname(r.id) + ')', 'ok');
+      r.task = null;
+      r.goal = -1;
+      r.state = 'IDLE';
+    }
+  }
+  function stepYR(r, dt) {
+    if (r.cut) { return; }
+    if (r.move) { stepMove(r, dt); return; }
+    const T = r.task;
+    if (r.timer > 0) { r.timer -= dt; if (r.timer <= 0) { yrTimer(r); } return; }
+    if (r.pose.k === 'lane' && !atStopLine(r)) {
+      if (T && T.phase === 'go' && T.e === r.pose.e && T.d === r.pose.d && W.eobs[T.e] === T.obs) {
+        T.phase = 'work';
+        r.timer = T.kind === 'item' ? 3 : 4;
+        r.state = T.kind === 'item' ? 'CLEARING' : 'INSPECTING';
+        ticker(rname(r.id) + (T.kind === 'item' ? ' CLEAR' : ' INSPECT') + ' #' + T.obs);
+        return;
+      }
+      midStep(r, dt);
+      return;
+    }
+    if (r.pose.k === 'safe' && !atStopLine(r)) { midStep(r, dt); return; }
+    if (r.hold > 0) { r.hold -= dt; return; }
+    if (hasStep(r)) {
+      if (T && T.phase === 'go' && r.waitT > 5) {
+        // 5 s ilerleyemedi: görev kuyruğa döner, engel 10 s bu YR için ertelenir, erişilebilen başka engel seçilir.
+        W.yrTasks.push(T.obs);
+        r.tabu = { obs: T.obs, until: W.t + 10 };
+        for (let i = 1; i <= 6; i++) { if (W.robots[i].yieldTo === r.id) { W.robots[i].yieldTo = 0; } }
+        r.task = null;
+        r.path = [];
+        r.waitT = 0;
+        logT(rname(r.id) + ' #' + T.obs + ' ucuna 5 s ilerleyemedi → başka görev');
+        yrNext(r);
+        return;
+      }
+      grantTry(r, dt);
+      return;
+    }
+    if (r.noRoute) {
+      r.retryT += dt;
+      if (r.retryT > 1) {
+        r.retryT = 0;
+        if (T && T.phase === 'go') { W.yrTasks.push(T.obs); }   // seçilen uca yol kalmadı: görev kuyruğa
+        r.task = null;
+        r.noRoute = false;
+        yrNext(r);
+      }
+      return;
+    }
+    if (T && T.phase === 'rack' && r.pose.k === 'node' && r.pose.n === T.node) {
+      r.state = 'RESTOCKING';
+      r.timer = 2 * r.bin.filter(k => k === T.rack).length;   // malzeme başına 2 s
+      return;
+    }
+    if (!T) { yrNext(r); }
+  }
+  /* ---------- Deprem: kova makinesi (11_IMU_Deprem 3.4) ve depo tepkisi (4) ---------- */
+  function quakeM(t) {
+    const q = W.quake;
+    if (!q) { return 0; }
+    const u = (t - q.t0) / q.dur;
+    if (u < 0 || u > 1) { if (u > 1.6) { W.quake = null; } return 0; }
+    return u < 1 / 3 ? q.peak * u * 3 : (u < 2 / 3 ? q.peak : q.peak * (1 - u) * 3);   // üçgen profil, üçte birler (11_IMU_Deprem 3.7)
+  }
+  function setClosed(on) {
+    ZONE.forEach(x => { W.rcl[x] = on; });
+    if (on) {
+      let n = 0;
+      for (let i = 1; i <= NROB; i++) {
+        const r = W.robots[i];
+        if (r.cut || (r.task && r.task.phase !== 'go')) { continue; }
+        const inside = W.rcl[poseRes(r.move ? r.move.end : r.pose)];
+        const uses = pathUses(r, 12) || pathUses(r, 13) || r.path.includes(MAP.B2);
+        if (!inside && uses) { replan(r); n++; }
+      }
+      W.stats.detours += n;
+      logT('Z1 (e12), Z2 (e13) ve B2 kavşağı yeni girişe kapalı; ' + n + ' robota ROUTE DETOUR', 'cr');
+    } else {
+      logT('Z1/Z2 yeniden açıldı');
+    }
+  }
+  /* Kart IMU'su (A-21): Web Serial ile SEIS gelirken (son 1 s) PC'nin sentetik deprem profili ve kova makinesi devre
+     dışı; M, seviye ve sismograf karttan gelir, depo tepkisi (hız, dar bölge, düşme, YR) aynı kurallarla uygulanır. */
+  function boardOn() { return !!W.board && (Date.now() - W.board.wall) < 1000; }
+  function applyLevel(L) {
+    const prev = W.level;
+    if (L === prev) { return; }
+    W.level = L;
+    W.speedF = [1, 0.6, 0.3][L];
+    if (L > prev) {
+      logT('Kart QUAKE LEVEL_UP L' + L + ' (M ' + fmt(W.Mvis, 1) + ') → SPEED ' + [100, 60, 30][L] + ' %', L >= 2 ? 'cr' : 'wr');
+    } else if (L > 0) {
+      logT('Kart QUAKE LEVEL_DOWN L' + L + ' → SPEED 60 %', 'wr');
+    } else {
+      logT('Kart QUAKE END → SPEED 100 %, SYNC_REQ(QUAKE) denetim senkronu', 'ok');
+    }
+    if (L === 2) { setClosed(true); }
+    if (prev === 2 && L < 2) { setClosed(false); }
+    if (L === 0) { for (let i = 7; i <= NROB; i++) { if (!W.robots[i].task) { yrNext(W.robots[i]); } } }
+  }
+  function boardSeis(s) {
+    const first = !boardOn();
+    W.board = { wall: Date.now(), m: s.m10 / 10 };
+    W.quake = null;                                  // sentetik profil karttan gelen ölçümle yarışmasın
+    W.Mvis = s.m10 / 10;
+    const n = W.boardSamples === undefined ? 1 : ((s.samples - W.boardSamples) & 255);
+    W.boardSamples = s.samples;
+    for (let k = Math.max(0, 4 - Math.min(n, 4)); k < 4; k++) {   // kaçan SEIS'lerin son dört örneği telafi edilir
+      W.seis.push(s.v[k] / 255 * (W.seis.length % 2 ? 1 : -1));
+      W.seis.shift();
+    }
+    if (first) { logT('Kart IMU bağlı: deprem seviyesi ve M artık karttan (SEIS 20 Hz)', 'ok'); }
+    applyLevel(s.level);
+  }
+  function boardQuake(q) {
+    if (q.event === 'ONSET') { logT('Kart QUAKE ONSET (M ' + fmt(q.m10 / 10, 1) + '): ölçüm başladı, karar yok'); }
+    if (q.event === 'FULL_DONE') { logT('Kart A_FULL ölçümü bitti: ' + q.pga + ' mg (yeni ölçek)', 'ok'); }
+  }
+  function quakeBucket() {
+    if (boardOn()) {
+      W.mHist.push(W.board.m);
+      if (W.mHist.length > 40) { W.mHist.shift(); }
+      return;                                        // seviye boardSeis'te, karttan
+    }
+    const base = 0.35 + W.rng() * 0.5;
+    const m = Math.max(base, quakeM(W.t) + (W.quake ? (W.rng() - 0.5) * 0.35 : 0));
+    W.mHist.push(m);
+    if (W.mHist.length > 40) { W.mHist.shift(); }
+    W.Mvis = Math.max.apply(null, W.mHist.slice(-10));
+    const last = k => W.mHist.length >= k && W.mHist.slice(-k);
+    const L = W.level;
+    if (L === 0 && last(3) && last(3).every(x => x >= 3.5)) {
+      W.level = 1; W.speedF = 0.6;
+      logT('QuakeEvent LEVEL_UP L1 (M ' + fmt(W.Mvis, 1) + ') → SPEED 60 %', 'wr');
+    } else if (L === 1 && last(3) && last(3).every(x => x >= 5.5)) {
+      W.level = 2; W.speedF = 0.3;
+      logT('QuakeEvent LEVEL_UP L2 (M ' + fmt(W.Mvis, 1) + ') → SPEED 30 %', 'cr');
+      setClosed(true);
+    } else if (L === 2 && last(10) && last(10).every(x => x < 4.5)) {
+      W.level = 1; W.speedF = 0.6;
+      logT('QuakeEvent LEVEL_DOWN L1 → SPEED 60 %', 'wr');
+      setClosed(false);
+    } else if (L === 1 && last(20) && last(20).every(x => x < 2.5)) {
+      W.level = 0; W.speedF = 1;
+      logT('QuakeEvent END → SPEED 100 %, SYNC_REQ(QUAKE) denetim senkronu: çelişki 0, mod READY kalır', 'ok');
+      for (let i = 7; i <= NROB; i++) { if (!W.robots[i].task) { yrNext(W.robots[i]); } }   // bekleyen hasar denetimleri
+    }
+  }
+  function addObstacle(e, kind, rack) {
+    if (W.obst.length >= 8 || W.eobs[e]) { return; }
+    const id = W.obsSeq++;
+    W.obst.push({ id: id, e: e, pos: 0.3 + 0.4 * W.rng(), kind: kind, rack: rack });
+    W.eobs[e] = id;
+    W.stats.obsTotal++;
+    W.yrTasks.push(id);
+    logT('EVENT OBSTACLE_SEEN(robot = 0) e' + e + ' ' + (kind === 'item' ? 'malzeme (' + MAP.racks[rack].n + ')' : 'hasar') + ' #' + id + ': iki araç şeridi kapandı', 'cr');
+    let n = 0;
+    for (let i = 1; i <= NROB; i++) {
+      const r = W.robots[i];
+      if (r.cut || (isYR(r) && r.task && r.task.phase !== 'rack')) { continue; }
+      if (pathUses(r, e)) { replan(r); n++; }
+    }
+    if (n) { W.stats.detours += n; logT(n + ' robota ROUTE DETOUR (e' + e + ' hariç)'); }
+    for (let i = 7; i <= NROB; i++) {
+      const r = W.robots[i];
+      if (r.cut || r.timer > 0) { continue; }
+      if (r.task && r.task.phase === 'rack') { r.task = null; }      // raf doldurmaya gidiyorsa önce yol açılır
+      if (!r.task) { yrNext(r); }
+    }
+  }
+  function falls() {
+    const M = W.Mvis;
+    const p = clamp((M - 5.5) / 1.5, 0, 1) * 0.15;
+    MAP.racks.forEach((rk, i) => {
+      if (p > 0 && W.rng() < p) {
+        const free = rk.fall.filter(e => !W.eobs[e]);
+        if (free.length) { addObstacle(free[Math.floor(W.rng() * free.length)], 'item', i); }
+      }
+    });
+    if (M >= 6.5) {
+      const pd = clamp((M - 6.5) / 0.5, 0, 1) * 0.25;
+      [12, 13].forEach(e => { if (W.rng() < pd) { addObstacle(e, 'damage', e === 12 ? 0 : 2); } });
+    }
+  }
+  /* ---------- A-09: iş dağıtıcı ---------- */
+  function dispatch() {
+    const idle = [];
+    for (let i = 1; i <= 6; i++) {
+      const r = W.robots[i];
+      if (!r.cut && !r.job && (r.state === 'PARKED' || r.state === 'TO_PARK')) { idle.push(r); }
+    }
+    const pend = W.jobs.filter(j => j.state === 'PENDING').sort((a, b) => (10 * b.prio + Math.min(W.t - b.enq, 60)) - (10 * a.prio + Math.min(W.t - a.enq, 60)) || a.id - b.id);
+    for (const j of pend) {
+      if (!idle.length) { break; }
+      if (!plan(idle[0], j.pickup, j.drop)) { continue; }   // alma→teslim yolu yoksa atanmaz (engel/kapalı bölge)
+      let best = null;
+      idle.forEach(r => {
+        const from = routeFrom(r);
+        const p = from === j.pickup ? [from] : plan(r, from, j.pickup);
+        if (p && (!best || pathLen(p) < best.d)) { best = { r: r, d: pathLen(p) }; }
+      });
+      if (!best) { break; }
+      const r = best.r;
+      j.state = 'ASSIGNED';
+      j.robot = r.id;
+      r.job = j;
+      r.resume = false;
+      if (r.park >= 0) { delete W.parkClaim[r.park]; r.park = -1; }
+      goTo(r, j.pickup, 'TO_PICKUP');
+      idle.splice(idle.indexOf(r), 1);
+      logT('ROUTE ' + rname(r.id) + ' PICKUP J' + j.id + ' ' + MAP.nodes[j.pickup].lab + '→' + MAP.nodes[j.drop].lab + (j.prio ? ' (acil)' : '') + ', bekleme ' + fmt(W.t - j.enq, 1) + ' s');
+    }
+  }
+  function addJob(prio) {
+    if (W.jobs.filter(j => j.state === 'PENDING').length >= 20) { return; }
+    const pickup = W.rng() < 0.5 ? 0 : 8;
+    const drop = W.rng() < 0.5 ? 4 : 12;
+    W.jobs.push({ id: W.jobSeq++, pickup: pickup, drop: drop, prio: prio, state: 'PENDING', enq: W.t });
+  }
+  /* ---------- A-10: wait-for grafiği, kurban, DETOUR / güvenlik şeridine çekilme ---------- */
+  function detectDeadlock() {
+    const wf = {};
+    for (let i = 1; i <= NROB; i++) {
+      const r = W.robots[i];
+      if (!r.cut && !r.move && r.waitReason === 'OWNED' && r.waitT > 0.5 && r.waitOwner && hasStep(r)) { wf[i] = r.waitOwner; }
+    }
+    // Her robotun tek bekleme oku var: döngüler ayrıktır, hepsi aynı turda ele alınır.
+    const cycles = [];
+    for (const s in wf) {
+      const seen = [];
+      let x = +s;
+      while (wf[x] && !seen.includes(x)) { seen.push(x); x = wf[x]; }
+      if (!seen.includes(x)) { continue; }
+      const cyc = seen.slice(seen.indexOf(x));
+      const key = cyc.slice().sort().join('-');
+      if (!cycles.some(c => c.key === key)) { cycles.push({ cyc: cyc, key: key }); }
+    }
+    cycles.forEach(c => resolve(c.cyc, c.key));
+    // Yol verme (1 s'den uzun bekleme): görevli YR'yi bekleten şeritteki robot ve rotasız duran robot güvenlik şeridine çekilir.
+    for (const s in wf) {
+      const w = W.robots[+s];
+      const h = W.robots[wf[s]];
+      if (w.waitT <= 1 || h.move || h.cut || h.timer > 0 || h.pose.k !== 'lane') { continue; }
+      if (isYR(w) && w.task) { if (tryPullOver(h, 'YR', 'yol ver: ')) { W.stats.yields++; } continue; }
+      if (!hasStep(h) && h.hold <= 0 && tryPullOver(h, 'yield', 'yol ver: ')) { W.stats.yields++; }
+    }
+  }
+  function tryDetour(v, tag) {
+    if (v.move || !v.waitNeed || (v.pose.k === 'lane' && MAP.edges[v.pose.e].narrow)) { return false; }
+    const D = declOf(v.pose);
+    const contested = v.waitNeed.filter(x => W.rs[x] !== 'FREE' && W.ro[x] !== v.id);
+    if (v.pose.k !== 'node' && contested.includes(D)) { return false; }   // önündeki kutu çekişmeli: başka çıkış yok
+    const ex = contested.filter(x => x !== D);
+    let p = null;
+    if (isYR(v) && v.task && v.task.phase === 'go') {
+      const q = v.task.X === D ? [D] : plan(v, D, v.task.X, ex);
+      p = q ? q.concat([v.task.Y]) : null;
+    } else if (v.goal >= 0) {
+      p = plan(v, D, v.goal, ex);
+    }
+    if (!p || p.length < 2) { return false; }
+    const path = p.slice(1);
+    const need = needOf(v, path);
+    const ok = need.every(x => x !== null && (W.rs[x] === 'FREE' || W.ro[x] === v.id) && !(W.rcl[x] && W.ro[x] !== v.id) && !(laneBlocked(x) && !yrAllowed(v, x)));
+    if (!ok) { return false; }
+    v.path = path;
+    v.waitT = 0;
+    v.lastReplan = W.t;
+    W.stats.detours++;
+    logT(tag + rname(v.id) + ' ROUTE DETOUR: ' + [D].concat(path).map(n => MAP.nodes[n].n).join('→'), 'ok');
+    return true;
+  }
+  function resolve(cyc, key) {
+    // Aynı döngü 100 ms'de bir yeniden görülür; yalnız ilk görülüşü sayılır.
+    const fresh = !(W.dlSeen[key] > W.t - 0.5);
+    W.dlSeen[key] = W.t;
+    const rs = cyc.map(i => W.robots[i]);
+    const prio = r => (r.job ? r.job.prio : 0);
+    // Aday sırası: görevli YR en sona; yüksüz > düşük öncelik > en yeni bekleyen; ilki kaçamazsa sıradaki denenir.
+    const yrLast = r => (isYR(r) && r.task ? 1 : 0);
+    const order = rs.slice().sort((a, b) => (yrLast(a) - yrLast(b)) || (a.loaded - b.loaded) || (prio(a) - prio(b)) || (a.waitT - b.waitT) || (b.id - a.id));
+    if (fresh) {
+      W.stats.deadlocks++;
+      logT('DEADLOCK ' + cyc.concat([cyc[0]]).map(rname).join(' → '), 'cr');
+    }
+    for (const v of order) {
+      const tag = 'kurban ' + (v === order[0] ? '' : '(önceki aday kaçamadı) ');
+      const narrowIn = !v.move && !v.cut && v.timer <= 0 && v.pose.k === 'lane' && MAP.edges[v.pose.e].narrow;
+      if (narrowIn) {
+        const contested = (v.waitNeed || []).filter(x => W.rs[x] !== 'FREE' && W.ro[x] !== v.id);
+        logT(tag + rname(v.id) + ' seçildi');
+        reverseNarrow(v, 'kilitlenmeyi kırmak için', contested);
+        delete W.dlSeen[key];
+        return;
+      }
+      if (tryDetour(v, tag) || tryPullOver(v, 'deadlock', tag)) {
+        delete W.dlSeen[key];
+        return;
+      }
+    }
+    if (fresh) { W.stats.unresolved++; logT('deadlock_unresolved: kaçış yok, 100 ms\'de bir yeniden denenir', 'wr'); }
+  }
+  /* ---------- FI-05: sensör kesilmesi ---------- */
+  function sensorCut() {
+    const r = W.robots[3];
+    if (!r.cut) {
+      r.cut = true;
+      r.cutT = W.t;
+      logT('PC: R3 SENSOR akışı kesildi (FI-05)', 'wr');
+      $('d-r3').textContent = 'R3 sensörünü geri ver';
+    } else {
+      r.cut = false;
+      if (r.unknown) {
+        for (const x in W.saved) { W.rs[x] = W.saved[x]; }
+        W.saved = null;
+        r.unknown = false;
+        logT('R3 SENSOR geri → doğrulama: konum inançla tutarlı, kaynaklar geri, R3 devam', 'ok');
+      }
+      $('d-r3').textContent = 'R3 sensörünü kes (FI-05)';
+    }
+  }
+  function checkUnknown() {
+    const r = W.robots[3];
+    if (r.cut && !r.unknown && W.t - r.cutT >= 0.4) {
+      r.unknown = true;
+      W.saved = {};
+      for (let x = 0; x < NR; x++) {
+        if (W.ro[x] === 3) { W.saved[x] = W.rs[x]; W.rs[x] = 'UNCERTAIN'; }
+      }
+      logT('R3 UNKNOWN (' + Math.round((W.t - r.cutT) * 1000) + ' ms ≤ 500): kaynakları UNCERTAIN, yeni giriş yok; diğerleri sürüyor', 'wr');
+    }
+  }
+  function viol(msg) {
+    W.stats.viol++;
+    if (!W.violMsg[msg] || W.t - W.violMsg[msg] > 1) { W.violMsg[msg] = W.t; logT('DEĞİŞMEZ İHLALİ: ' + msg, 'cr'); }
+  }
+  // I1–I4: robotun fiziksel olarak içinde bulunduğu her kaynak (kutu, şerit, güvenlik şeridi, yuva) yalnız ona ait.
+  function checkInv() {
+    const seen = {};
+    for (let i = 1; i <= NROB; i++) {
+      const r = W.robots[i];
+      for (const x of holdOf(r)) {
+        if (W.ro[x] !== i) { viol('I2/I4 ' + rname(i) + ' ' + MAP.resName(x) + ' kendine ait değil'); }
+        if (seen[x]) { viol('I1/I3 ' + MAP.resName(x) + ' iki robot'); }
+        seen[x] = i;
+      }
+    }
+  }
+  function stepWorld(dt) {
+    W.t += dt;
+    checkUnknown();
+    W.bucketAcc += dt;
+    while (W.bucketAcc >= 0.1) {
+      W.bucketAcc -= 0.1;
+      quakeBucket();
+      W.q.sens = Math.round(W.rng() * 2);
+      W.q.cmd = Math.max(0, Math.round(W.act.cmd * 0.8 + W.rng()));
+      W.q.tx = Math.min(32, Math.round(W.act.tx * 1.5 + W.rng() * 2));
+      W.act.cmd = 0;
+      W.act.tx = 0;
+      ['cmd', 'sens', 'tx'].forEach(k => { W.hwm[k] = Math.max(W.hwm[k], W.q[k]); });
+    }
+    W.seisAcc += dt;
+    while (!boardOn() && W.seisAcc >= 0.05) {
+      W.seisAcc -= 0.05;
+      const m = W.mHist.length ? W.mHist[W.mHist.length - 1] : 0;
+      W.seis.push(m / 7 * (0.55 + 0.45 * W.rng()) * (W.rng() < 0.5 ? -1 : 1));
+      W.seis.shift();
+    }
+    W.fallAcc += dt;
+    if (W.fallAcc >= 1) { W.fallAcc -= 1; if (W.quake || (boardOn() && W.level > 0)) { falls(); } }
+    if (!W.demo) {
+      W.jobT -= dt;
+      if (W.jobT <= 0 && $('d-auto').checked) { W.jobT = 5.5 + W.rng() * 2.5; addJob(W.rng() < 0.15 ? 1 : 0); }   // ≈ 9 iş/dk: 6 robotun kapasitesine yakın
+      W.dpT += dt;
+      if (W.dpT >= 0.1) { W.dpT = 0; dispatch(); }
+    }
+    for (let i = 1; i <= 6; i++) { stepCarrier(W.robots[i], dt); }
+    for (let i = 7; i <= NROB; i++) { stepYR(W.robots[i], dt); }
+    W.dlT += dt;
+    if (W.dlT >= 0.1) { W.dlT = 0; detectDeadlock(); }
+    if (W.obst.length && W.t - W.progT > STALL_S) { stallAlarm(); }
+    if (!W.obst.length) { W.progT = W.t; }
+    checkInv();
+  }
+  /* İlerleme denetimi: engel varken 30 s ne iş bitti, ne engel kalktı, ne raf dolduruldu.
+     Yerel kurallar her yoğun düzende çözüm garanti etmez; kart STALL bildirir, PC operatörü önerilen engeli elle kaldırır. */
+  function stallAlarm() {
+    W.progT = W.t;
+    W.stats.stalls++;
+    const yrs = [W.robots[7], W.robots[8]];
+    // Bir YR'nin üzerinde çalıştığı engele dokunulmaz; önce YR'lerin gidemediği (görev/ertelenmiş) engel kalkar.
+    const busy = yrs.filter(y => y.task && y.task.phase === 'work').map(y => y.task.obs);
+    const want = yrs.map(y => (y.task && y.task.phase === 'go' ? y.task.obs : (y.tabu && W.t < y.tabu.until ? y.tabu.obs : 0))).filter(x => x);
+    const o = W.obst.find(q => want.includes(q.id) && !busy.includes(q.id)) || W.obst.find(q => !busy.includes(q.id));
+    logT('STALL: 30 s ilerleme yok → HEALTH uyarısı, operatör çağrıldı', 'cr');
+    if (!o) { return; }
+    clearObstacle(o.id, null);
+    logT('EVENT OBSTACLE_CLEARED(robot = 0, operatör) #' + o.id + ' e' + o.e + ' → yol açıldı', 'ok');
+  }
+  function reset(opt) {
+    W = newWorld(opt || { seed: 7 });
+    logBox.innerHTML = '';
+    hoverR = 0;
+    $('d-r3').textContent = 'R3 sensörünü kes (FI-05)';
+    if (!W.demo) { for (let i = 0; i < 4; i++) { addJob(i === 3 ? 1 : 0); } }
+    logT('Açılış: BOOT → HELLO → SYNC → VALIDATE → READY (oturum 0x3C91)');
+  }
+  /* AT-04: R1 kuzeyden (A1→A2) güneye, R2 güneyden (C1→C2) kuzeye; ikisinin rotası da Z1–B2–Z2 dar bölgesinden geçer.
+     Önleme açıkken bölgeye giren bütün zinciri alır, öteki dışarıda bekler. Kapalıyken ikisi de girer, B2'de karşılaşır:
+     R1 Z2'yi, R2 Z1'i bekler → dairesel bekleme; kurban dar geçitten geri çekilir (BACKOFF) ve başka yoldan gider. */
+  function deadlockDemo() {
+    reset({ seed: 11, demo: true });
+    const place = (r, e, d, c, path, goal) => {
+      W.rs[r.pose.n] = 'FREE';
+      W.ro[r.pose.n] = 0;
+      r.pose = { k: 'lane', e: e, d: d, c: c };
+      W.rs[MAP.LX(e, d)] = 'OCCUPIED';
+      W.ro[MAP.LX(e, d)] = r.id;
+      r.state = 'DEMO';
+      r.goal = goal;
+      r.path = path;
+      if (r.park >= 0) { delete W.parkClaim[r.park]; r.park = -1; }
+    };
+    place(W.robots[1], 1, 0, 40, [6, 10, 9], 9);     // A1→A2 şeridinde; rota A2→Z1→B2→Z2→C2→C1
+    place(W.robots[2], 5, 0, 40, [6, 2, 1], 1);      // C1→C2 şeridinde; rota C2→Z2→B2→Z1→A2→A1
+    logT('AT-04 deneyi: R1 A2→C2, R2 C2→A2 (Z1–B2–Z2 dar bölgesi) · önleme ' + (prevent() ? 'AÇIK (bölge zinciri + çıkış şeridi atomik)' : 'KAPALI (zincir parça parça)'), 'wr');
+  }
+  /* ---------- Çizim (10_Ekran 2) ---------- */
+  const F = s => s + 'px ui-monospace, Menlo, Consolas, monospace';
+  function txt(s, x, y, col, size, align, bold) {
+    ctx.font = (bold ? 'bold ' : '') + F(size);
+    ctx.fillStyle = col;
+    ctx.textAlign = align || 'left';
+    ctx.fillText(s, x, y);
+  }
+  function line(a, b) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+  const STN = { PARKED: 'PARKED', TO_PICKUP: 'TO_PICK', LOADING: 'LOADING', TO_DROP: 'TO_DROP', UNLOADING: 'UNLOAD', TO_PARK: 'TO_PARK', DEMO: 'MOVING',
+    BASE: 'BASE', TO_SITE: 'TO_SITE', CLEARING: 'CLEAR', INSPECTING: 'INSPECT', TO_RACK: 'TO_RACK', RESTOCKING: 'RESTOCK', TO_BASE: 'TO_BASE', TO_EXIT: 'EXIT', IDLE: 'IDLE' };
+  function rState(r) {
+    if (r.unknown) { return 'UNKNOWN'; }
+    if (r.pose.k === 'safe' && !r.move) { return 'G.SERIT'; }
+    if (!r.move && hasStep(r) && r.waitT > 0.25) { return 'WAIT ' + ({ OWNED: rname(r.waitOwner), CLOSED: 'KAPALI', BLOCKED: 'ENGEL', UNCERTAIN: '?' }[r.waitReason] || ''); }
+    if (r.blockedAhead && !r.move) { return 'BLK_AHEAD'; }
+    return STN[r.state] || r.state;
+  }
+  function draw() {
+    if (!ctx) { fit(); }
+    const L = W.level;
+    ctx.fillStyle = COL.surface;
+    ctx.fillRect(0, 0, LW, LH);
+    const sh = clamp(Math.round((W.Mvis - 3.0) * 1.5), 0, 6);
+    const dx = sh ? Math.round((Math.random() * 2 - 1) * sh) : 0;
+    const dy = sh ? Math.round((Math.random() * 2 - 1) * sh) : 0;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, MAPY, 340, 232);
+    ctx.clip();
+    ctx.fillStyle = COL.plane;
+    ctx.fillRect(0, MAPY, 340, 232);
+    ctx.translate(dx, MAPY + dy);
+    ctx.fillStyle = COL.surface;
+    ctx.fillRect(0, 0, 340, 232);
+    MAP.racks.forEach(rk => {
+      ctx.fillStyle = COL.rack;
+      ctx.fillRect(rk.r[0], rk.r[1], rk.r[2] - rk.r[0], rk.r[3] - rk.r[1]);
+      txt(rk.n, (rk.r[0] + rk.r[2]) / 2, (rk.r[1] + rk.r[3]) / 2 + 3, '#d8c8b0', 8, 'center');
+    });
+    /* yollar: koridor = iki araç şeridi + ortada güvenlik şeridi (sarı kenar çizgili); park/üs bağlantısı tek şerit */
+    ctx.lineCap = 'butt';
+    MAP.edges.forEach(E => {
+      const a = ctr(E.a);
+      const b = ctr(E.b);
+      if (!E.corr) {
+        ctx.strokeStyle = '#2c2c2c';
+        ctx.lineWidth = 7;
+        line(MAP.spurBoxPt(E.id), b);
+        return;
+      }
+      if (E.narrow) {
+        // Z1/Z2 dar geçit: tek şerit, iki yönlü, güvenlik şeridi yok
+        ctx.strokeStyle = '#2c2c2c';
+        ctx.lineWidth = 9;
+        line(a, b);
+        if (W.rcl[LR(E.id, 0)]) { ctx.strokeStyle = COL.crit; ctx.setLineDash([3, 3]); ctx.lineWidth = 2; [-5.5, 5.5].forEach(o => line([a[0] + o * E.rx, a[1] + o * E.ry], [b[0] + o * E.rx, b[1] + o * E.ry])); ctx.setLineDash([]); }
+        const x = LR(E.id, 0);
+        if (W.rs[x] !== 'FREE') {
+          ctx.strokeStyle = W.rs[x] === 'UNCERTAIN' ? COL.warn : ROBOT_COL[W.ro[x]];
+          ctx.lineWidth = W.rs[x] === 'RESERVED' ? 1 : 2.4;
+          line(MAP.lanePt(E.id, 0, 0, 0), MAP.lanePt(E.id, 0, E.ll, 0));
+        }
+        return;
+      }
+      ctx.strokeStyle = '#2c2c2c';
+      ctx.lineWidth = 18;
+      line(a, b);
+      ctx.strokeStyle = '#1e1e1e';
+      ctx.lineWidth = 5;
+      line(a, b);
+      ctx.strokeStyle = 'rgba(251,179,21,0.38)';
+      ctx.lineWidth = 0.6;
+      [-2.8, 2.8].forEach(o => line([a[0] + o * E.rx, a[1] + o * E.ry], [b[0] + o * E.rx, b[1] + o * E.ry]));
+      if (W.rcl[LR(E.id, 0)]) {
+        ctx.strokeStyle = COL.crit;
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 2;
+        [-7, 7].forEach(o => line([a[0] + o * E.rx, a[1] + o * E.ry], [b[0] + o * E.rx, b[1] + o * E.ry]));
+        ctx.setLineDash([]);
+      }
+      for (let k = 0; k < 3; k++) {
+        const x = LR(E.id, k);
+        const st = W.rs[x];
+        if (st === 'FREE') { continue; }
+        const d = k === 1 ? 1 : 0;
+        const off = k === 2 ? 0 : MAP.LO;
+        ctx.strokeStyle = st === 'UNCERTAIN' ? COL.warn : ROBOT_COL[W.ro[x]];
+        ctx.lineWidth = st === 'RESERVED' ? 1 : 2.4;
+        line(MAP.lanePt(E.id, d, 0, off), MAP.lanePt(E.id, d, E.ll, off));
+      }
+    });
+    txt('Z1', 184, 76, COL.dim, 7);
+    txt('Z2', 184, 158, COL.dim, 7);
+    MAP.nodes.forEach(n => {
+      const slot = isSlot(n.id);
+      const h = slot ? 5.5 : MAP.HB;
+      ctx.fillStyle = slot ? COL.surface : '#2c2c2c';
+      ctx.fillRect(n.x - h, n.y - h, 2 * h, 2 * h);
+      ctx.strokeStyle = slot ? COL.axis : '#3a3a3a';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(n.x - h + 0.5, n.y - h + 0.5, 2 * h - 1, 2 * h - 1);
+      const st = W.rs[n.id];
+      let c = null;
+      if (W.rcl[n.id]) { c = COL.crit; }
+      if (st === 'RESERVED' || st === 'OCCUPIED') { c = ROBOT_COL[W.ro[n.id]]; }
+      if (st === 'UNCERTAIN') { c = COL.warn; }
+      if (c) {
+        ctx.strokeStyle = c;
+        ctx.lineWidth = st === 'RESERVED' ? 1 : 2;
+        ctx.strokeRect(n.x - h + 1.5, n.y - h + 1.5, 2 * h - 3, 2 * h - 3);
+      }
+      if (n.lab) { txt(n.lab, n.x + (n.x > 200 ? 12 : -12), n.y + (n.y < 100 ? -12 : 20), COL.text, 8, n.x > 200 ? 'left' : 'right'); }
+    });
+    txt('BK1', 13, 104, COL.dim, 6.5, 'center');
+    txt('BK2', 327, 104, COL.dim, 6.5, 'center');
+    W.obst.forEach(o => {
+      const E = MAP.edges[o.e];
+      const a = ctr(E.a);
+      const x = a[0] + E.ux * E.len * o.pos;
+      const y = a[1] + E.uy * E.len * o.pos;
+      const w = Math.abs(E.ux) > 0.5 ? 5 : 16;
+      const hh = Math.abs(E.ux) > 0.5 ? 16 : 5;
+      ctx.fillStyle = o.kind === 'item' ? COL.rack : COL.plane;
+      ctx.fillRect(x - w / 2, y - hh / 2, w, hh);
+      ctx.strokeStyle = COL.crit;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x - w / 2 - 0.5, y - hh / 2 - 0.5, w + 1, hh + 1);
+      if (o.kind !== 'item') { ctx.beginPath(); ctx.moveTo(x - w / 2, y - hh / 2); ctx.lineTo(x + w / 2, y + hh / 2); ctx.moveTo(x + w / 2, y - hh / 2); ctx.lineTo(x - w / 2, y + hh / 2); ctx.stroke(); }
+    });
+    if (hoverR) {
+      const r = W.robots[hoverR];
+      const seq = [posOf(r), ctr(routeFrom(r))].concat(r.path.map(ctr));
+      ctx.strokeStyle = ROBOT_COL[hoverR];
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      seq.forEach((p, i) => { if (i) { ctx.lineTo(p[0], p[1]); } else { ctx.moveTo(p[0], p[1]); } });
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    for (let i = 1; i <= NROB; i++) {
+      const r = W.robots[i];
+      const p = posOf(r);
+      const c = r.unknown ? '#6a6a6a' : ROBOT_COL[i];
+      ctx.fillStyle = c;
+      ctx.strokeStyle = COL.plane;
+      ctx.lineWidth = 1.2;
+      if (isYR(r)) {
+        ctx.fillRect(p[0] - 5, p[1] - 5, 10, 10);
+        ctx.strokeRect(p[0] - 5, p[1] - 5, 10, 10);
+      } else {
+        ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      txt(r.unknown ? '?' : String(isYR(r) ? i - 6 : i), p[0], p[1] + 2.5, COL.plane, 7, 'center', true);
+      if (r.loaded) { ctx.fillStyle = COL.text; ctx.fillRect(p[0] + 3, p[1] - 6, 3, 3); }
+      if (i === hoverR) { ctx.strokeStyle = COL.text; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(p[0], p[1], 8, 0, Math.PI * 2); ctx.stroke(); }
+    }
+    ctx.restore();
+    /* üst bant */
+    ctx.fillStyle = COL.plane;
+    ctx.fillRect(0, 0, LW, 22);
+    txt('AKILLI DEPO', 4, 14, COL.text, 9, 'left', true);
+    ctx.fillStyle = COL.good;
+    ctx.fillRect(76, 5, 40, 12);
+    txt('READY', 96, 14, COL.plane, 8, 'center', true);
+    txt('S:3C91', 122, 14, COL.dim, 8);
+    txt(fmtClock(W.t).slice(0, 7), 160, 14, COL.text, 8);
+    const blink = Math.floor(W.t * 8) % 2;
+    txt('RX', 208, 14, COL.dim, 8);
+    ctx.fillStyle = blink ? COL.good : COL.axis; ctx.beginPath(); ctx.arc(224, 11, 2.5, 0, 7); ctx.fill();
+    txt('TX', 230, 14, COL.dim, 8);
+    ctx.fillStyle = !blink ? COL.good : COL.axis; ctx.beginPath(); ctx.arc(246, 11, 2.5, 0, 7); ctx.fill();
+    txt('30fps', 254, 14, COL.dim, 8);
+    if (W.obst.length && W.t - W.progT > STALL_S - 10) { txt('STALL?', 300, 14, COL.serious, 8); }
+    if (L > 0) {
+      ctx.fillStyle = L === 2 ? COL.crit : COL.warn;
+      ctx.fillRect(400, 4, 76, 14);
+      txt('L' + L + ' M' + W.Mvis.toFixed(1), 438, 14, COL.plane, 9, 'center', true);
+    } else {
+      txt('L0 M' + W.Mvis.toFixed(1), 476, 14, COL.dim, 8, 'right');
+    }
+    /* sağ panel */
+    ctx.fillStyle = COL.plane;
+    ctx.fillRect(340, 22, 140, 232);
+    ctx.strokeStyle = COL.grid;
+    ctx.lineWidth = 1;
+    [22, 62, 140, 214, 254].forEach(y => { ctx.beginPath(); ctx.moveTo(340, y + 0.5); ctx.lineTo(480, y + 0.5); ctx.stroke(); });
+    ctx.beginPath(); ctx.moveTo(340.5, 22); ctx.lineTo(340.5, 254); ctx.stroke();
+    txt('SISTEM', 344, 31, COL.dim, 7);
+    txt('MOD READY', 344, 42, COL.text, 8);
+    const r3 = W.robots[3];
+    txt('IMU OK  EKRAN OK  ' + (r3.unknown ? 'R3 ?' : 'BAG OK'), 344, 51, r3.unknown ? COL.warn : COL.dim, 7);
+    const pend = W.jobs.filter(j => j.state === 'PENDING').length;
+    txt('IS bek ' + pend + ' bit ' + W.stats.done + ' DL ' + W.stats.deadlocks, 344, 60, COL.dim, 7);
+    txt('DEPREM', 344, 71, COL.dim, 7);
+    txt('M ' + W.Mvis.toFixed(1), 344, 90, COL.text, 16, 'left', true);
+    ctx.fillStyle = L === 2 ? COL.crit : (L === 1 ? COL.warn : COL.axis);
+    ctx.fillRect(410, 79, 22, 12);
+    txt('L' + L, 421, 88, L ? COL.plane : COL.text, 8, 'center', true);
+    const pga = Math.round(10 * (Math.pow(10, W.Mvis / 7 * Math.log10(1 + 400)) - 1));
+    txt(pga + ' mg', 476, 88, COL.dim, 7, 'right');
+    ctx.fillStyle = '#121212';
+    ctx.fillRect(346, 97, 128, 40);
+    ctx.strokeStyle = COL.grid;
+    ctx.beginPath(); ctx.moveTo(346, 117.5); ctx.lineTo(474, 117.5); ctx.stroke();
+    ctx.strokeStyle = L === 2 ? COL.crit : (L === 1 ? COL.warn : COL.r3);
+    ctx.beginPath();
+    W.seis.forEach((v, i) => { const x = 346.5 + i; ctx.moveTo(x, 117 - v * 19); ctx.lineTo(x, 117 + v * 19); });
+    ctx.stroke();
+    txt('ROBOTLAR', 344, 148, COL.dim, 7);
+    for (let i = 1; i <= NROB; i++) {
+      const r = W.robots[i];
+      const y = 148 + i * 7.9;
+      ctx.fillStyle = r.unknown ? '#6a6a6a' : ROBOT_COL[i];
+      if (isYR(r)) { ctx.fillRect(344, y - 5, 5, 5); } else { ctx.beginPath(); ctx.arc(346.5, y - 2.5, 2.6, 0, 7); ctx.fill(); }
+      txt(rname(i) + ' ' + rState(r), 352, y, r.unknown ? COL.warn : COL.text, 7);
+      const j = r.job ? 'J' + r.job.id + (r.job.prio ? '!' : '') : (r.task ? (r.task.kind === 'restock' ? 'RAF' + (r.task.rack + 1) : '#' + r.task.obs) : (r.bin.length ? 'k' + r.bin.length : ''));
+      txt(j, 476, y, COL.dim, 7, 'right');
+    }
+    txt('KUYRUK (model)', 344, 222, COL.dim, 7);
+    [['cmd_q', 'cmd', 16], ['sens_q', 'sens', 24], ['tx_q', 'tx', 32]].forEach((q, k) => {
+      const y = 227 + k * 8.5;
+      txt(q[0], 344, y + 5, COL.dim, 6.5);
+      ctx.fillStyle = '#121212';
+      ctx.fillRect(374, y, 100, 5);
+      ctx.fillStyle = COL.r1;
+      ctx.fillRect(374, y, 100 * W.q[q[1]] / q[2], 5);
+      ctx.fillStyle = COL.text;
+      ctx.fillRect(374 + 100 * W.hwm[q[1]] / q[2], y - 1, 1, 7);
+    });
+    ctx.fillStyle = COL.plane;
+    ctx.fillRect(0, 254, LW, 18);
+    txt(W.ticker, 4, 266, COL.text, 8);
+    renderStats();
+  }
+  function renderStats() {
+    const s = W.stats;
+    $('d-stats').innerHTML = '<div>Süre</div><div>' + fmt(W.t, 1) + ' s</div><div>Biten iş / bekleyen</div><div>' + s.done + ' / ' + W.jobs.filter(j => j.state === 'PENDING').length + '</div>' +
+      '<div>GRANT</div><div>' + s.grants + '</div><div>Kilitlenme (çözülen / çözümsüz)</div><div>' + s.deadlocks + ' / ' + s.unresolved + '</div>' +
+      '<div>DETOUR / güvenlik şeridi / BACKOFF</div><div>' + s.detours + ' / ' + s.pulls + ' / ' + s.backoffs + '</div>' +
+      '<div>Engel (aktif / toplam / temizlenen)</div><div>' + W.obst.length + ' / ' + s.obsTotal + ' / ' + s.cleared + '</div>' +
+      '<div>YR kutusu (YR1 / YR2) · STALL</div><div>' + W.robots[7].bin.length + ' / ' + W.robots[8].bin.length + ' · ' + s.stalls + '</div>' +
+      '<div>Değişmez ihlali (I1–I4)</div><div class="' + (s.viol ? 'cr' : 'ok') + '">' + s.viol + (s.viol ? '' : ' ✓') + '</div>';
+  }
+  const lg = $('lcd-legend');
+  for (let i = 1; i <= 6; i++) { legendItem(lg, ROBOT_COL[i], 'R' + i); }
+  legendItem(lg, COL.yr, 'YR1 / YR2 yardımcı (kare)');
+  legendItem(lg, COL.warn, 'orta şerit = güvenlik şeridi', 'line');
+  legendItem(lg, COL.dim, 'ince = RESERVED, kalın = OCCUPIED', 'line');
+  legendItem(lg, COL.crit, 'kapalı (L2, kesikli) / engel çerçevesi', 'line');
+  legendItem(lg, COL.rack, 'raf / düşen malzeme');
+  cv.addEventListener('mousemove', ev => {
+    const p = canvasPos(cv, ev, LW, LH);
+    hoverR = 0;
+    for (let i = 1; i <= NROB; i++) {
+      const q = posOf(W.robots[i]);
+      if (Math.hypot(q[0] - p.x, q[1] + MAPY - p.y) < 8) { hoverR = i; }
+    }
+    if (hoverR) {
+      const r = W.robots[hoverR];
+      const j = r.job;
+      const where = r.move ? 'hareket halinde' : (r.pose.k === 'node' ? MAP.nodes[r.pose.n].n : (r.pose.k === 'safe' ? 'güvenlik şeridi e' + r.pose.e : 'şerit ' + MAP.resName(poseRes(r.pose))));
+      showTip(ev, '<div class="h">' + rname(hoverR) + ' · ' + rState(r) + '</div><div>Konum: ' + where + '</div>' +
+        (j ? '<div>İş J' + j.id + ': ' + MAP.nodes[j.pickup].lab + ' → ' + MAP.nodes[j.drop].lab + (j.prio ? ' (acil)' : '') + (r.loaded ? ', yüklü' : '') + '</div>' : '') +
+        (r.task ? '<div>Görev ' + (r.task.kind === 'restock' ? 'RESTOCK ' + MAP.racks[r.task.rack].n : '#' + r.task.obs + ' e' + r.task.e + ' (' + (r.task.kind === 'item' ? 'CLEAR' : 'INSPECT') + ')') + '</div>' : '') +
+        (isYR(r) && r.bin.length ? '<div>Kutuda ' + r.bin.length + ' malzeme</div>' : '') +
+        '<div class="d">Rota: ' + ([routeFrom(r)].concat(r.path).map(v => MAP.nodes[v].n).join(' → ') || '—') + '</div>' +
+        (!r.move && hasStep(r) && r.waitT > 0.25 ? '<div class="d">Bekliyor: ' + r.waitReason + (r.waitOwner ? ' (sahibi ' + rname(r.waitOwner) + ')' : '') + ', ' + fmt(r.waitT, 1) + ' s</div>' : ''));
+    } else {
+      hideTip();
+    }
+  });
+  cv.addEventListener('mouseleave', () => { hoverR = 0; hideTip(); });
+  $('d-run').addEventListener('click', () => { running = !running; $('d-run').textContent = running ? '❚❚ Duraklat' : '▶ Devam'; });
+  $('d-reset').addEventListener('click', () => reset());
+  $('d-job').addEventListener('click', () => addJob(0));
+  $('d-urgent').addEventListener('click', () => addJob(1));
+  $('d-quake').addEventListener('click', () => { W.quake = { t0: W.t, peak: 6.8, dur: 12 }; logT('INJECT QUAKE m10 = 68, 12 s (sentetik üçgen profil, DT-04 ile aynı yol)', 'wr'); });
+  $('d-quake2').addEventListener('click', () => { W.quake = { t0: W.t, peak: 4.5, dur: 9 }; logT('INJECT QUAKE m10 = 45, 9 s (orta sallama, DT-02 benzeri)', 'wr'); });
+  $('d-dead').addEventListener('click', deadlockDemo);
+  $('d-r3').addEventListener('click', sensorCut);
+  window.addEventListener('resize', () => { if (activeSection === 'depo') { fit(); } });
+  reset();
+  let acc = 0;
+  SECTIONS.depo = {
+    enter() { fit(); draw(); },
+    tick(dt) {
+      if (running) {
+        acc += dt * parseFloat($('d-speed').value);
+        let n = 0;
+        while (acc >= 0.02 && n < 400) { acc -= 0.02; stepWorld(0.02); n++; }
+      }
+      draw();
+    },
+  };
+  return {
+    quake() { if (!running) { $('d-run').click(); } $('d-quake').click(); },
+    dead() { if (!running) { $('d-run').click(); } deadlockDemo(); },
+    r3() { if (!running) { $('d-run').click(); } if (!W.robots[3].cut) { sensorCut(); } },
+    world() { return W; },
+    step(n) { for (let i = 0; i < n; i++) { stepWorld(0.02); } },
+    posOf: posOf,
+    boardSeis: boardSeis,              // Kart Ekranı (p7_kart.js): karttan SEIS / QUAKE (A-21)
+    boardQuake: boardQuake,
+    boardOn: boardOn,
+    rState: rState,                    // Kart Ekranı (p7_kart.js) sahne kodlayıcısı için
+    stallS: STALL_S,
+  };
+})();
+/* ===================== ÜRETİLDİ: tools/gen_display.py <- tools/layout.json + 6x13 yazı tipi (10_Ekran 6). Elle değiştirme. ===================== */
+const KART_GEN = {"MAP_VER":2,"W":480,"H":272,"MAP":[0,22,340,232],"G":{"hb":9,"lo":6,"slot_half":5,"corr_half":9,"safe_half":2,"safe_line":3,"narrow_half":4,"spur_half":3},"nodes":[[40,34,0,"A0","Y1"],[105,34,1,"A1",""],[170,34,1,"A2",""],[235,34,1,"A3",""],[300,34,2,"A4","T1"],[40,116,1,"B0",""],[170,116,1,"B2",""],[300,116,1,"B4",""],[40,198,0,"C0","Y2"],[105,198,1,"C1",""],[170,198,1,"C2",""],[235,198,1,"C3",""],[300,198,2,"C4","T2"],[105,9,3,"P1",""],[235,9,3,"P2",""],[105,223,3,"P3",""],[235,223,3,"P4",""],[92,116,3,"P5",""],[248,116,3,"P6",""],[13,116,4,"BK1",""],[327,116,4,"BK2",""]],"edges":[[0,1,0,1,1,0,65,47],[1,2,0,1,1,0,65,47],[2,3,0,1,1,0,65,47],[3,4,0,1,1,0,65,47],[8,9,0,1,1,0,65,47],[9,10,0,1,1,0,65,47],[10,11,0,1,1,0,65,47],[11,12,0,1,1,0,65,47],[0,5,0,1,0,1,82,64],[5,8,0,1,0,1,82,64],[4,7,0,1,0,1,82,64],[7,12,0,1,0,1,82,64],[2,6,1,1,0,1,82,64],[6,10,1,1,0,1,82,64],[1,13,0,0,0,-1,25,16],[3,14,0,0,0,-1,25,16],[9,15,0,0,0,1,25,16],[11,16,0,0,0,1,25,16],[5,17,0,0,1,0,52,43],[7,18,0,0,-1,0,52,43],[5,19,0,0,-1,0,27,18],[7,20,0,0,1,0,27,18]],"racks":[[52,46,158,104,"RAF1"],[182,46,288,104,"RAF2"],[52,128,158,186,"RAF3"],[182,128,288,186,"RAF4"]],"C":{"SURFACE":2212,"PLANE":98,"CORRIDOR":2179,"SAFE":10763,"SAFE_LINE":15022,"BOX_EDGE":6537,"AXIS":10764,"GRID":8617,"RACK":6504,"RACK_TEXT":33973,"SEIS_BG":2245,"UNKNOWN":27601,"R1":28121,"R2":56405,"R3":58795,"R4":42203,"R5":30228,"R6":40431,"YR":52495,"YR2":36185,"GOOD":20116,"WARN":58795,"SERIOUS":60589,"CRIT":58320,"TEXT":55037,"DIM":33973,"BLUE":28121,"SAHA":4358,"MAP_GRID":4423,"ARROW":21395,"NARROW":4387,"HAZ":58795,"SHELF_LINE":17167,"SHELF_BAR":23474,"BOX":46154,"BOX_TOP":54606,"BOX_TAPE":31463,"EMPTY":4391,"ZONE":15829,"ZONE_BG":4455,"PARK":23474,"BASE":36185,"BODY":59230,"YR_BODY":54903,"WINDOW":6471,"EYE":10047,"CRACK":14564,"YR_STRIPE":27402},"modes":["BOOT","SYNC","VALIDATE","READY","SAFE","MAINT","FAULT","DEMO"],"mode_col":[33973,28121,28121,20116,58795,60589,58320,28121],"states":["PARKED","TO_PICK","LOADING","TO_DROP","UNLOAD","TO_PARK","MOVING","BASE","TO_SITE","CLEAR","INSPECT","TO_RACK","RESTOCK","TO_BASE","EXIT","IDLE","UNKNOWN","G.SERIT","WAIT","BLK_AHEAD","RESCUE","TOW","CARRIED","PASIF"],"queues":["CMD_Q","SENS_Q","TX_Q"],"pga":[0,1,2,3,4,5,7,8,10,12,14,16,18,20,23,26,29,33,37,41,45,50,56,62,68,75,83,91,100,110,121,132,145,159,174,190,208,228,249,272,297,325,355,387,423,461,504,550,600,654,713,778,849,925,1009,1100,1199,1307,1425,1553,1693,1845,2011,2192,2389,2603,2837,3092,3369,3671,4000,4358,4749,5175,5638,6143,6693,7292,7945,8656,9431,10275,11195,12196,13288,14476,15772,17182,18719,20394,22218,24205,26370,28728,31298,34097,37146,40468,44086,48029,52323],"font_cp":[32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,183,199,214,220,231,246,252,286,287,304,305,350,351,8592,8594],"big_cp":[32,45,46,48,49,50,51,52,53,54,55,56,57,76,77],"font_off":0,"big_off":8580,"spr":{"DISC12":[13260,12,12],"DISC10":[13404,10,10],"DOT5":[13504,5,5],"XH":[13529,16,5],"XV":[13609,5,16],"VEH_H":[13689,14,10],"VEH_V":[13829,10,14],"PILL9":[13969,9,11],"PILL15":[14068,15,11],"RING21":[14233,21,21],"ARR_E":[14674,5,5],"ARR_S":[14699,5,5],"ARR_W":[14724,5,5],"ARR_N":[14749,5,5],"DASH_H47":[14774,47,1],"DASH_V64":[14821,1,64],"DOT_H47":[14885,47,1],"DOT_V64":[14932,1,64],"PARK16":[14996,16,16],"CRACK":[15252,14,13]},"atlas_b64":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAAAAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8A/wAAAP8A/wAAAP8A/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8A/wAAAP8A/wAA//////8AAP8A/wAA//////8AAP8A/wAAAP8A/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAP////8A/wD/AAAA/wD/AAAAAP///wAAAAD/AP8AAAD/AP8A/////wAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAP8A/wD/AP8AAP8A/wAAAAAA/wAAAAD/AAAAAP8AAAAAAP8A/wAA/wD/AP8A/wAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAA/wD/AAAA/wD/AAAAAP8AAAAA/wD/AAAA/wAA//8A/wAA/wAAAP//AP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAAD/AAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAD/AAAAAAD/AAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAAD/AAAAAAD/AAAAAAAA/wAAAAAAAAAAAAAAAAAAAP8AAAAAAAD/AAAAAAD/AAAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAD/AAAAAAD/AAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAA/wD/AP8AAP///wAA/wD/AP8AAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAAD/AAAA//////8AAAD/AAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//wAAAAD/AAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAP///wAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAP8AAAAA/wAAAAAA/wAAAAD/AAAAAP8AAAAAAP8AAAAA/wAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAP8A/wAA/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8AAP8A/wAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAP//AAAA/wD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAA//////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8A/wAAAP8AAAAAAP8AAAAA/wAAAAD/AAAAAP8AAAAA/wAAAAAA//////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////8AAAAAAP8AAAAA/wAAAAD/AAAAAP///wAAAAAAAP8AAAAAAP8A/wAAAP8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAA/wAAAAD//wAAAP8A/wAAAP8A/wAA/wAA/wAA//////8AAAAA/wAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////8A/wAAAAAA/wAAAAAA/wD//wAA//8AAP8AAAAAAP8AAAAAAP8A/wAAAP8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8A/wAAAAAA/wAAAAAA/////wAA/wAAAP8A/wAAAP8A/wAAAP8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////8AAAAAAP8AAAAA/wAAAAAA/wAAAAD/AAAAAAD/AAAAAP8AAAAAAP8AAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8A/wAAAP8A/wAAAP8AAP///wAA/wAAAP8A/wAAAP8A/wAAAP8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8A/wAAAP8A/wAAAP8AAP////8AAAAAAP8AAAAAAP8A/wAAAP8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAP///wAAAAD/AAAAAAAAAAAAAAAAAAAAAAD/AAAAAP///wAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAP///wAAAAD/AAAAAAAAAAAAAAAAAAAAAAD//wAAAAD/AAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAA/wAAAAD/AAAAAP8AAAAA/wAAAAAAAP8AAAAAAAD/AAAAAAAA/wAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////8AAAAAAAAAAAAAAAAA//////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAAAP8AAAAAAAD/AAAAAAAA/wAAAAAAAP8AAAAA/wAAAAD/AAAAAP8AAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8A/wAAAP8AAAAAAP8AAAAA/wAAAAD/AAAAAAD/AAAAAAAAAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8A/wAAAP8A/wAA//8A/wD/AP8A/wD/AP8A/wD//wAA/wAAAAAAAP////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAP8A/wAA/wAAAP8A/wAAAP8A/wAAAP8A//////8A/wAAAP8A/wAAAP8A/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////wAAAP8AAP8AAP8AAP8AAP8AAP8AAP///wAAAP8AAP8AAP8AAP8AAP8AAP8A/////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8A/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAP8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////wAAAP8AAP8AAP8AAP8AAP8AAP8AAP8AAP8AAP8AAP8AAP8AAP8AAP8AAP8A/////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////8A/wAAAAAA/wAAAAAA/wAAAAAA/////wAA/wAAAAAA/wAAAAAA/wAAAAAA//////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////8A/wAAAAAA/wAAAAAA/wAAAAAA/////wAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8A/wAAAAAA/wAAAAAA/wAAAAAA/wAA//8A/wAAAP8A/wAAAP8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8A//////8A/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///8AAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAA/wAA/wAAAP//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAP8A/wAAAP8A/wAA/wAA/wD/AAAA//8AAAAA/wD/AAAA/wAA/wAA/wAAAP8A/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA//////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAP8A/wAAAP8A//8A//8A/wD/AP8A/wD/AP8A/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAP8A//8AAP8A//8AAP8A/wD/AP8A/wD/AP8A/wAA//8A/wAA//8A/wAAAP8A/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////wAA/wAAAP8A/wAAAP8A/wAAAP8A/////wAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8A/wD/AP8AAP///wAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAA/////wAA/wAAAP8A/wAAAP8A/wAAAP8A/////wAA/wD/AAAA/wAA/wAA/wAAAP8A/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8A/wAAAAAA/wAAAAAAAP///wAAAAAAAP8AAAAAAP8A/wAAAP8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////8AAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8AAP8A/wAAAP8A/wAAAP8A/wAAAAD/AAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8AAP8A/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAP8A/wAAAP8AAP8A/wAAAP8A/wAAAAD/AAAAAP8A/wAAAP8A/wAA/wAAAP8A/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAP8A/wAAAP8AAP8A/wAAAP8A/wAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////8AAAAAAP8AAAAA/wAAAAAA/wAAAAD/AAAAAP8AAAAAAP8AAAAA/wAAAAAA//////8AAAAAAAAAAAAAAAAAAAAAAAAAAP///wAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAP///wAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAA/wAAAAAAAP8AAAAAAP8AAAAAAAD/AAAAAAAA/wAAAAAA/wAAAAAAAP8AAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAP///wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAP8A/wAA/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////8AAAAAAAAAAAAAAAAAAAD/AAAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAAAAAAAP8AAP////8A/wAAAP8A/wAA//8AAP//AP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/////wAA/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8A/////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8A/wAAAAAA/wAAAAAA/wAAAP8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAP8AAAAAAP8AAP////8A/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8AAP////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8A//////8A/wAAAAAA/wAAAP8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//wAAAP8AAP8AAP8AAAAAAP8AAAAA/////wAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8A/wAAAP8A/wAAAP8AAP////8AAAAAAP8A/wAAAP8AAP///wAAAAAAAAAAAAAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wD//wAA//8AAP8A/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAAAAAAAAAP//AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAAAAAAAAD//wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAA/wAA/wAA/wAA/wAAAP//AAAAAAAAAAAAAAAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAA/wAA/wD/AAAA//8AAAAA/wD/AAAA/wAA/wAA/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8A/wAA/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wD//wAA//8AAP8A/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////wAA/wAAAP8A/wAAAP8A/wAAAP8A/////wAA/wAAAAAA/wAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////8A/wAAAP8A/wAAAP8A/wAAAP8AAP////8AAAAAAP8AAAAAAP8AAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wD//wAA//8AAP8A/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8AAP//AAAAAAAA/wAA/wAAAP8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAP8AAAAA/////wAAAP8AAAAAAP8AAAAAAP8AAAAAAP8AAP8AAAD//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8A/wAA//8AAP//AP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAP8A/wAAAP8A/wAAAP8AAP8A/wAAAP8A/wAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAP8A/wAAAP8A/wD/AP8A/wD/AP8A/wD/AP8AAP8A/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAP8AAP8A/wAAAAD/AAAAAAD/AAAAAP8A/wAA/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAP8A/wAAAP8A/wAAAP8A/wAA//8AAP//AP8AAAAAAP8A/wAAAP8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////8AAAAA/wAAAAD/AAAAAP8AAAAA/wAAAAAA//////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8AAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAA//8AAAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAAA//8AAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAA//8AAAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAAA//8AAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAA//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAP8A/wD/AP8A/wAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8A/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAAAA/wAAAP8AAP///wAAAAD/AAAAAP8AAAAAAAAAAAAAAP8A/wAAAP8A/wAAAAAAAAAAAP///wAA/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAP8A/wAAAP8A/wAAAAAAAAAA/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8A/wAAAAAA/wAAAAAA/wAAAP8AAP///wAAAAD/AAAAAP8AAAAAAAAAAAAAAAAAAAAAAP8A/wAAAP8A/wAAAAAAAAAAAP///wAA/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8A/wAAAP8A/wAAAAAAAAAA/wAAAP8A/wAAAP8A/wAAAP8A/wAAAP8A/wAA//8AAP//AP8AAAAAAAAAAAAAAAAAAAAAAAAA/wAAAP8AAP///wAAAAAAAAAAAP///wAA/wAAAP8A/wAAAAAA/wAAAAAA/wAA//8A/wAAAP8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAP8AAP///wAAAAAAAAAAAP///wAA/wAAAP8A/wAAAP8A/wAAAP8AAP////8AAAAAAP8A/wAAAP8AAP///wAAAAAAAAAAAAD/AAAAAAD/AAAAAAAAAAAAAP///wAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//AAAAAAD/AAAAAAD/AAAAAAD/AAAAAAD/AAAAAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8A/wAAAAAA/wAAAAAAAP///wAAAAAAAP8AAAAAAP8A/wAAAP8AAP///wAAAAD/AAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAA/wAAAP8AAP//AAAAAAAA/wAA/wAAAP8AAP///wAAAAD/AAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAP8AAAAA//////8AAP8AAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAAAA/wAA//////8AAAAA/wAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////wAA/////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//AAAAAAAAAAAAAP//AAAAAAAAAAD///////8AAAAAAAD///////8AAAAAAAAAAP//AAAAAAAAAAAAAP//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//AAAAAAAAAAAAAP//AAAAAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAAAAP//AAAAAAAAAAAAAP//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//AAAAAAAAAAAAAP//AAAAAAAAAAD/////AAAAAAAAAAD/////AAAAAAAA//8AAP//AAAAAAAA//8AAP//AAAAAAAAAAAAAP//AAAAAAAAAAAAAP//AAAAAAAAAAAAAP//AAAAAAAAAAAAAP//AAAAAAAAAAAAAP//AAAAAAAAAAAAAP//AAAAAAAAAAAAAP//AAAAAAAAAAAAAP//AAAAAAAAAAAAAP//AAAAAAAAAAAAAP//AAAAAAAA/////////////wAA/////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////8AAAAAAAD///////8AAAAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAAAAAAAAAAAAD//wAAAAAAAAAAAAD//wAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAP//AAAAAAAAAAAAAP//AAAAAAAAAAD//wAAAAAAAAAAAAD//wAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA/////////////wAA/////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////wAA/////////////wAAAAAAAAAAAAD//wAAAAAAAAAAAAD//wAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAP//AAAAAAAAAAAAAP//AAAAAAAAAAD///////8AAAAAAAD///////8AAAAAAAAAAAAAAAD//wAAAAAAAAAAAAD//wAAAAAAAAAAAAD//wAAAAAAAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAAAAD///////8AAAAAAAD///////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAP////8AAAAAAAAAAP////8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAA//8AAAAA//8AAAAA//8AAAAA//8AAAAA/////////////wAA/////////////wAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////wAA/////////////wAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAP////8AAAAA//8AAP////8AAAAA/////wAAAAD//wAA/////wAAAAD//wAAAAAAAAAAAAD//wAAAAAAAAAAAAD//wAAAAAAAAAAAAD//wAAAAAAAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAAAAD///////8AAAAAAAD///////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////8AAAAAAAD///////8AAAAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//////////8AAAAA//////////8AAAAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAAAAD///////8AAAAAAAD///////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////wAA/////////////wAAAAAAAAAAAAD//wAAAAAAAAAAAAD//wAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAP//AAAAAAAAAAAAAP//AAAAAAAAAAAAAP//AAAAAAAAAAAAAP//AAAAAAAAAAD//wAAAAAAAAAAAAD//wAAAAAAAAAAAAD//wAAAAAAAAAAAAD//wAAAAAAAAAAAAD//wAAAAAAAAAAAAD//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////8AAAAAAAD///////8AAAAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAAAAD///////8AAAAAAAD///////8AAAAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAAAAD///////8AAAAAAAD///////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////8AAAAAAAD///////8AAAAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAAAAD//////////wAAAAD//////////wAAAAAAAAAAAAD//wAAAAAAAAAAAAD//wAAAAAAAAAAAAD//wAAAAAAAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAAAAD///////8AAAAAAAD///////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAAAAAAAAAAAA/////////////wAA/////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA/////wAA/////wAA/////wAA/////wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAA//8AAAAAAAD//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////8AAAAAAAD//////////wAAAP////////////8AAP////////////8A////////////////////////////////////////////////////////////////AP////////////8AAP////////////8AAAD//////////wAAAAAAAP////8AAAAAAAAA/////wAAAAD//////////wAA//////////8A/////////////////////////////////////////////////////wD//////////wAA//////////8AAAAA/////wAAAAD///8A////////////////////AP///wD//wAAAAAAAAAAAAAAAP//AAD/////AAAAAP////8AAAAAAAAAAP////8AAAAAAAAAAP////8AAAAA/////wAA//8AAAAAAAAAAAAAAAD///8AAAD//wAAAP8A/wD/AAD/AP8AAP8A/wAA/wD/AAAA/wAAAAD/AAAAAP8AAAAA/wAAAP8A/wAA/wD/AAD/AP8AAP8A/wD/AAAA//8AAAD/AP///////////////wD/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////AP///////////////wAA//////////8A////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////AP//////////AAD/////////AP///////////////////////////////////////////////////////////////////////////////////////////////////////////wD/////////AAD/////////////////AP///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wD/////////////////AAAAAAAAAAAAAAD/////AAAAAAAAAAAAAAAA//8AAAAAAAAAAAAAAAAAAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAD/AP8AAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAA/wD/AAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAA//8AAAAAAAAAAAAAAAD/////AAAAAAAAAAAAAP8AAAAA////AAD//////////wAA/wAAAAD//////wD///8AAP///wAAAP8AAAAA/wAAAAAAAP8AAP//////////AAD///8AAAAA/wAA/wAAAAD/AAAA////AAD///8A//////////8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAAD///8AAP///wAAAP///wAAAP///wAAAP///wAAAP///wAAAP///wAAAP///wAAAP///wAAAP///wAAAP///wAAAP///wD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD//wAA//8AAP//AAD//wAA/wAAAAAAAAAAAAAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAAAAAAAAAAAAAA//8AAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAP//AAAAAAAAAAAAAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAAAAAAAAAAAAAAD//wAAAAAAAAAAAAAAAAAA/wAAAAAAAAAAAAAAAAAAAAAA/wAA//8AAP//AAD//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAAAAAAAAD///8AAP8AAAAAAAAA/wAAAAAAAP//AAAA//8AAAAAAAAAAAD/AP8AAAAAAAAAAAAAAAD/AAAAAAAAAAAAAAAA/wAAAAAAAAAAAAAAAAD/AAAAAAAAAAAAAAAA//8AAAAAAAAAAAAAAAAAAP//AAAA////AAAAAAAAAAD///8AAAAAAAAAAAAAAAAAAAAAAAA=","robot_col":[0,28121,56405,58795,42203,30228,40431,52495,36185],"carriers":4};
+if (typeof module !== 'undefined') { module.exports = KART_GEN; }
+/* ===================== 7 · Kart Ekranı: LCD ile piksel piksel aynı ayna (10_Ekran 6) =====================
+   Çekirdek (KART): App/Display/gfx_ops.c ve scene.c'nin satır satır karşılığı; aynı sahne aynı RGB565 baytlarını verir
+   (HT-SC-02, tests/host/test_scene_js.js). Arayüz: simülasyondan SCENE_R/S + panel çerçevesi kurar, kendi kanvasına
+   çizer ve Web Serial ile karta gönderir (bring-up demo: 0x0D/0x0E/0x0F). Node'da yalnız çekirdek yüklenir. */
+const KART = (function (G) {
+  const W = G.W;
+  const H = G.H;
+  const OPS_MAX = 1536;
+  const FILL = 1;
+  const COPY = 2;
+  const MASK = 3;
+  const C = G.C;
+  const GM = G.G;
+  const HB = GM.hb;
+  const LO = GM.lo;
+  const NNODES = G.nodes.length;
+  const NEDGES = G.edges.length;
+  const NRACKS = G.racks.length;
+  const NRES = NNODES + 3 * 14;
+  const R_LEN = 86;                                  // 83 + raf stoğu 2 + YR kutusu 1 (06.12.2026)
+  const S_MAX_N = 32;
+  const P_HDR = 23;
+  const TICKER_MAX = 60;
+  const SEIS_N = 128;
+  const PROG_MAX = 250;
+  const RF_LOADED = 0x01;
+  const RF_WAIT = 0x02;
+  const RF_UNKNOWN = 0x04;
+  const RF_STOPPED = 0x08;
+  const RF_ABSENT = 0x20;                       // filoda yok (app_config.h APP_CARRIERS): çizilmez
+  const RF_CARRIED = 0x40;                      // kurtarıcının platformunda (K-24): ayrı çizilmez
+  const RACK_TOP = 14;
+  const RACK_ROWH = 21;
+  const RACK_CW = 23;
+  const BOX_W = 19;
+  const BOX_H = 16;
+  const LANE_H = 47;
+  const LANE_V = 64;
+  const ST_BLOCKED = 19;
+  const ST_WORK = 0x1614;
+  const OV_IMU_LOST = 0x04;
+  const OV_LINK_DEGRADED = 0x10;
+  const OV_STALL = 0x20;
+  const MAP_OY = G.MAP[1];
+  const FONT_GLYPH = 6 * 13;
+  const BIG_GLYPH = 12 * 26;
+  const TOP_Y = 4;
+  const PX = 344;
+  const PR = 476;
+  const PITCH = 11;
+  const SYS_Y = 25;
+  const BIG_Y = 60;
+  const SEIS_X = 346;
+  const SEIS_Y = 84;
+  const SEIS_H = 36;
+  const SEIS_MID = 101;
+  const SEIS_AMP = 17;
+  const ROW0 = 123;
+  const QLBL_Y = 214;
+  const QBAR_X = 386;
+  const QBAR_W = 90;
+  const node = n => ({ x: G.nodes[n][0], y: G.nodes[n][1], type: G.nodes[n][2], name: G.nodes[n][3], label: G.nodes[n][4] });
+  const NODES = G.nodes.map((_, i) => node(i));
+  const EDGES = G.edges.map(e => ({ a: e[0], b: e[1], narrow: e[2], corr: e[3], ux: e[4], uy: e[5], len: e[6], ll: e[7] }));
+  const RACKS = G.racks.map(r => ({ x0: r[0], y0: r[1], x1: r[2], y1: r[3], name: r[4] }));
+  const div = (a, b) => Math.floor(a / b);           // C'deki bölmeler hep negatif olmayan sayılarla
+  const ATLAS = (function () {
+    const bin = (typeof atob === 'function') ? atob(G.atlas_b64) : Buffer.from(G.atlas_b64, 'base64').toString('binary');
+    const a = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) { a[i] = bin.charCodeAt(i); }
+    return a;
+  })();
+  const FONT_IX = new Map(G.font_cp.map((cp, i) => [cp, i]));
+  const BIG_IX = new Map(G.big_cp.map((cp, i) => [cp, i]));
+  const enc = new TextEncoder();
+  const T_SLOT = [3, 4];
+
+  /* ---------- işlem listesi (gfx_ops.c) ---------- */
+  function newList() {
+    return { op: [], n: 0, dropped: 0, cx0: 0, cy0: 0, cx1: W, cy1: H };
+  }
+  function reset(l) { l.op.length = 0; l.n = 0; l.dropped = 0; clip(l, 0, 0, W, H); }
+  function clip(l, x, y, w, h) {
+    l.cx0 = Math.max(x, 0); l.cy0 = Math.max(y, 0); l.cx1 = Math.min(x + w, W); l.cy1 = Math.min(y + h, H);
+  }
+  function clipRect(l, x, y, w, h) {
+    const x0 = Math.max(x, l.cx0);
+    const y0 = Math.max(y, l.cy0);
+    const x1 = Math.min(x + w, l.cx1);
+    const y1 = Math.min(y + h, l.cy1);
+    if (x1 <= x0 || y1 <= y0) { return null; }
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, dx: x0 - x, dy: y0 - y };
+  }
+  function push(l, o) {
+    if (l.n >= OPS_MAX) { l.dropped++; return; }
+    l.op.push(o); l.n++;
+  }
+  function fill(l, x, y, w, h, color) {
+    const r = clipRect(l, x, y, w, h);
+    if (!r) { return; }
+    push(l, { kind: FILL, color: color, x: r.x, y: r.y, w: r.w, h: r.h, src: 0, stride: 0 });
+  }
+  function copy(l, x, y, sx, sy, w, h) {
+    const r = clipRect(l, x, y, w, h);
+    if (!r) { return; }
+    sx += r.dx; sy += r.dy;
+    if (sx < 0 || sy < 0 || sx + r.w > W || sy + r.h > H) { return; }
+    push(l, { kind: COPY, color: 0, x: r.x, y: r.y, w: r.w, h: r.h, src: sy * W + sx, stride: W });
+  }
+  function mask(l, off, mw, mh, x, y, color) {
+    const r = clipRect(l, x, y, mw, mh);
+    if (!r) { return; }
+    push(l, { kind: MASK, color: color, x: r.x, y: r.y, w: r.w, h: r.h, src: off + r.dy * mw + r.dx, stride: mw });
+  }
+  /* Yazılım yürütücüsü: kartın DMA2D + CPU yürütücüsüyle aynı anlam. */
+  function run(l, dst, bg) {
+    for (let i = 0; i < l.n; i++) {
+      const o = l.op[i];
+      for (let r = 0; r < o.h; r++) {
+        const row = (o.y + r) * W + o.x;
+        for (let c = 0; c < o.w; c++) {
+          if (o.kind === FILL) { dst[row + c] = o.color; }
+          else if (o.kind === COPY) { dst[row + c] = bg[o.src + r * o.stride + c]; }
+          else if (ATLAS[o.src + r * o.stride + c] !== 0) { dst[row + c] = o.color; }
+        }
+      }
+    }
+  }
+
+  /* ---------- yazı ---------- */
+  function utf8Next(b, len, st) {
+    const c = b[st.i];
+    if (c < 0x80) { st.i += 1; return c; }
+    if ((c & 0xE0) === 0xC0 && st.i + 1 < len) { const cp = ((c & 0x1F) << 6) | (b[st.i + 1] & 0x3F); st.i += 2; return cp; }
+    if ((c & 0xF0) === 0xE0 && st.i + 2 < len) { const cp = ((c & 0x0F) << 12) | ((b[st.i + 1] & 0x3F) << 6) | (b[st.i + 2] & 0x3F); st.i += 3; return cp; }
+    st.i += 1;
+    return 0x3F;
+  }
+  const bytesOf = s => (typeof s === 'string' ? enc.encode(s) : s);
+  function textLen(b, len, l, x, y, color) {
+    const st = { i: 0 };
+    let cx = x;
+    while (st.i < len) {
+      const cp = utf8Next(b, len, st);
+      if (cp !== 0x20) {
+        let g = FONT_IX.has(cp) ? FONT_IX.get(cp) : -1;
+        if (g < 0) { g = FONT_IX.get(0x3F); }
+        mask(l, G.font_off + g * FONT_GLYPH, 6, 13, cx, y, color);
+      }
+      cx += 6;
+    }
+    return cx - x;
+  }
+  function text(l, x, y, s, color) { const b = bytesOf(s); return textLen(b, b.length, l, x, y, color); }
+  function textW(b, len) { const st = { i: 0 }; let n = 0; while (st.i < len) { utf8Next(b, len, st); n++; } return n * 6; }
+  function textRight(l, xr, y, s, color) { const b = bytesOf(s); textLen(b, b.length, l, xr - textW(b, b.length), y, color); }
+  function bigText(l, x, y, s, color) {
+    const b = bytesOf(s);
+    const st = { i: 0 };
+    let cx = x;
+    while (st.i < b.length) {
+      const cp = utf8Next(b, b.length, st);
+      const g = BIG_IX.has(cp) ? BIG_IX.get(cp) : -1;
+      if (cp !== 0x20 && g >= 0) { mask(l, G.big_off + g * BIG_GLYPH, 12, 26, cx, y, color); }
+      cx += 12;
+    }
+  }
+  function frame(l, x, y, w, h, t, color) {
+    fill(l, x, y, w, t, color);
+    fill(l, x, y + h - t, w, t, color);
+    fill(l, x, y + t, t, h - 2 * t, color);
+    fill(l, x + w - t, y + t, t, h - 2 * t, color);
+  }
+  const isSlot = n => T_SLOT.includes(NODES[n].type);
+  function axisFill(l, e, a0, a1, o0, o1, ox, oy, color) {
+    const E = EDGES[e];
+    const A = NODES[E.a];
+    const lo = Math.min(a0, a1);
+    const hi = Math.max(a0, a1);
+    if (E.uy === 0) { fill(l, lo + ox, A.y + o0 + oy, hi - lo + 1, o1 - o0 + 1, color); }
+    else { fill(l, A.x + o0 + ox, lo + oy, o1 - o0 + 1, hi - lo + 1, color); }
+  }
+  function axisAt(e, s) { const E = EDGES[e]; const A = NODES[E.a]; return E.uy === 0 ? A.x + E.ux * s : A.y + E.uy * s; }
+  function axisDash(l, e, a0, a1, o0, o1, ox, oy, color) {
+    const lo = Math.min(a0, a1);
+    const hi = Math.max(a0, a1);
+    const E = EDGES[e];
+    for (let p = lo; p <= hi; p += 6) {
+      const q = p + 2 < hi ? p + 2 : hi;
+      if (E.uy === 0) { fill(l, p + ox, NODES[E.a].y + o0 + oy, q - p + 1, o1 - o0 + 1, color); }
+      else { fill(l, NODES[E.a].x + o0 + ox, p + oy, o1 - o0 + 1, q - p + 1, color); }
+    }
+  }
+
+  /* Araç yerel dikdörtgeni -> ekran: u ileri, v sağa (uçlar dahil); h 0 doğu, 1 güney, 2 batı, 3 kuzey. */
+  const HX = [1, 0, -1, 0];
+  const HY = [0, 1, 0, -1];
+  function vrect(l, x, y, h, u0, u1, v0, v1, color) {
+    const hx = HX[h];
+    const hy = HY[h];
+    const xa = x + u0 * hx - v0 * hy;
+    const ya = y + u0 * hy + v0 * hx;
+    const xb = x + u1 * hx - v1 * hy;
+    const yb = y + u1 * hy + v1 * hx;
+    const x0 = Math.min(xa, xb);
+    const y0 = Math.min(ya, yb);
+    fill(l, x0, y0, Math.max(xa, xb) - x0 + 1, Math.max(ya, yb) - y0 + 1, color);
+  }
+  function textV(l, x, y, str, color) { for (let i = 0; i < str.length; i++) { text(l, x, y + 10 * i, str[i], color); } }
+  function rackBox(i, k) { const r = RACKS[i]; return [r.x0 + 9 + RACK_CW * (k % 4), r.y0 + RACK_TOP + 1 + RACK_ROWH * div(k, 4)]; }
+  const dirOf = (ux, uy) => (ux > 0 ? 0 : (uy > 0 ? 1 : (ux < 0 ? 2 : 3)));
+  /* Araç yönü (alıcı durumu), scene.c heading_update ile aynı. */
+  function headingUpdate(s, i) {
+    const r = s.robot[i];
+    const loc = r.loc;
+    if (loc >= NNODES) {
+      const e = div(loc - 21, 3);
+      const k = (loc - 21) % 3;
+      const E = EDGES[e];
+      const fw = dirOf(E.ux, E.uy);
+      const bk = dirOf(-E.ux, -E.uy);
+      if (E.narrow) { s.hd[i] = r.toward === E.b ? fw : bk; }
+      else if (k === 2) { s.hd[i] = s.hd[i] === bk ? bk : fw; }
+      else { s.hd[i] = k === 1 ? bk : fw; }
+    } else if (isSlot(loc)) {
+      for (let e = 14; e < NEDGES; e++) {
+        const E = EDGES[e];
+        if (E.b !== loc) { continue; }
+        const inn = dirOf(E.ux, E.uy);
+        const out = dirOf(-E.ux, -E.uy);
+        if (s.hd_loc[i] !== loc) { s.hd[i] = s.hd_loc[i] === E.a ? inn : out; }
+        else if (r.progress > s.hd_prog[i]) { s.hd[i] = inn; }
+        else if (r.progress < s.hd_prog[i]) { s.hd[i] = out; }
+      }
+    } else if (s.hd_loc[i] === 0xFF) {
+      s.hd[i] = 0;
+    }
+    s.hd_loc[i] = loc;
+    s.hd_prog[i] = r.progress;
+  }
+
+  /* ---------- sahne verisi (scene.c) ---------- */
+  function newScene() {
+    const s = {
+      seq: 0, mode: 0, quake: 0, m10: 0, shake_px: 0, seis_seq: 0, seis_val: 0,
+      robot: [], obs_count: 0, obs: [], overlay: 0, s_seq: 0, res: new Uint8Array(NRES),
+      p_seq: 0, session: 0, t_ds: 0, jobs_pending: 0, jobs_done: 0, deadlocks: 0,
+      q_level: [0, 0, 0], q_cap: [0, 0, 0], q_hwm: [0, 0, 0], ticker_len: 0, ticker: new Uint8Array(TICKER_MAX),
+      seis: new Uint8Array(SEIS_N), seis_last: 0, seis_valid: 0,
+      stock: [0, 0, 0, 0], yr_bin: [0, 0], hd: new Uint8Array(8), hd_loc: new Uint8Array(8), hd_prog: new Uint8Array(8),
+    };
+    for (let i = 0; i < 8; i++) { s.robot.push({ loc: 0, progress: 0, toward: 0, state: 0, job_low: 0, flags: 0 }); }
+    for (let i = 0; i < 8; i++) { s.obs.push({ edge: 0, kind_rack: 0, pos: 0 }); }
+    return s;
+  }
+  function sceneDefault() {
+    const s = newScene();
+    s.mode = 7;
+    for (let i = 0; i < 8; i++) {
+      const r = s.robot[i];
+      r.loc = i < 6 ? 13 + i : 19 + i - 6;
+      r.progress = PROG_MAX;
+      r.toward = r.loc;
+      r.state = i < 6 ? 0 : 7;
+      r.flags = i >= G.carriers && i < 6 ? RF_ABSENT : 0;   // R5, R6 filoda yok
+    }
+    const m = enc.encode('PC BAĞLI DEĞİL: STATİK GÖRÜNÜM');
+    s.ticker.set(m);
+    s.ticker_len = m.length;
+    s.q_cap = [16, 24, 32];
+    s.stock = [8, 8, 8, 8];
+    s.hd_loc.fill(0xFF);
+    for (let i = 0; i < 8; i++) { headingUpdate(s, i); }
+    return s;
+  }
+  const g16 = (p, o) => (p[o] << 8) | p[o + 1];
+  const g32 = (p, o) => ((p[o] << 24) >>> 0) + (p[o + 1] << 16) + (p[o + 2] << 8) + p[o + 3];
+  function seisPush(s, v) { s.seis.copyWithin(0, 1); s.seis[SEIS_N - 1] = v; }
+  function decodeR(s, p, len) {
+    if (len !== R_LEN || p[2] >= G.modes.length || p[5] > 6 || p[57] > 8) { return 0; }
+    for (let i = 83; i <= 85; i++) { if ((p[i] >> 4) > 8 || (p[i] & 15) > 8) { return 0; } }
+    for (let i = 0; i < 8; i++) {
+      const o = 9 + 6 * i;
+      if (p[o] >= NRES || p[o + 1] > PROG_MAX || p[o + 2] >= NNODES || p[o + 3] >= G.states.length) { return 0; }
+    }
+    for (let i = 0; i < p[57]; i++) {
+      const o = 58 + 3 * i;
+      if (p[o] >= 14 || (p[o + 1] & 0x7F) >= NRACKS) { return 0; }
+    }
+    s.seq = g16(p, 0); s.mode = p[2]; s.quake = p[3]; s.m10 = p[4]; s.shake_px = p[5];
+    s.seis_seq = g16(p, 6); s.seis_val = p[8];
+    for (let i = 0; i < 8; i++) {
+      const o = 9 + 6 * i;
+      const r = s.robot[i];
+      r.loc = p[o]; r.progress = p[o + 1]; r.toward = p[o + 2]; r.state = p[o + 3]; r.job_low = p[o + 4]; r.flags = p[o + 5];
+    }
+    s.obs_count = p[57];
+    for (let i = 0; i < 8; i++) { s.obs[i] = { edge: 0, kind_rack: 0, pos: 0 }; }
+    for (let i = 0; i < s.obs_count; i++) { s.obs[i] = { edge: p[58 + 3 * i], kind_rack: p[59 + 3 * i], pos: p[60 + 3 * i] }; }
+    s.overlay = p[82];
+    s.stock = [p[83] >> 4, p[83] & 15, p[84] >> 4, p[84] & 15];
+    s.yr_bin = [p[85] >> 4, p[85] & 15];
+    for (let i = 0; i < 8; i++) { headingUpdate(s, i); }
+    if (!s.seis_valid) { seisPush(s, s.seis_val); s.seis_valid = 1; }
+    else {
+      const gap = (s.seis_seq - s.seis_last) & 0xFFFF;
+      if (gap > SEIS_N) { s.seis.fill(0); seisPush(s, s.seis_val); }
+      else if (gap > 0) { for (let k = 1; k < gap; k++) { seisPush(s, 0); } seisPush(s, s.seis_val); }
+    }
+    s.seis_last = s.seis_seq;
+    return 1;
+  }
+  function decodeS(s, p, len) {
+    if (len < 3 || p[2] > S_MAX_N || len !== 3 + 2 * p[2]) { return 0; }
+    for (let i = 0; i < p[2]; i++) {
+      const id = p[3 + 2 * i];
+      const st = p[4 + 2 * i];
+      if (id >= NRES || ((st & 3) === 0 && (st & 0x80) === 0) || ((st >> 2) & 15) > 8 || (st & 0x40) !== 0) { return 0; }
+    }
+    s.s_seq = g16(p, 0);
+    s.res.fill(0);
+    for (let i = 0; i < p[2]; i++) { s.res[p[3 + 2 * i]] = p[4 + 2 * i]; }
+    return 1;
+  }
+  function decodeP(s, p, len) {
+    if (len < P_HDR || p[22] > TICKER_MAX || len !== P_HDR + p[22]) { return 0; }
+    s.p_seq = g16(p, 0); s.session = g16(p, 2); s.t_ds = g32(p, 4); s.jobs_pending = p[8];
+    s.jobs_done = g16(p, 9); s.deadlocks = g16(p, 11);
+    for (let q = 0; q < 3; q++) { s.q_level[q] = p[13 + q]; s.q_cap[q] = p[16 + q]; s.q_hwm[q] = p[19 + q]; }
+    s.ticker_len = p[22];
+    s.ticker.set(p.subarray(23, 23 + p[22]));
+    return 1;
+  }
+  function p16(o, i, v) { o[i] = (v >> 8) & 255; o[i + 1] = v & 255; }
+  function encodeR(s) {
+    const o = new Uint8Array(R_LEN);
+    p16(o, 0, s.seq); o[2] = s.mode; o[3] = s.quake; o[4] = s.m10; o[5] = s.shake_px; p16(o, 6, s.seis_seq); o[8] = s.seis_val;
+    for (let i = 0; i < 8; i++) {
+      const r = s.robot[i];
+      const b = 9 + 6 * i;
+      o[b] = r.loc; o[b + 1] = r.progress; o[b + 2] = r.toward; o[b + 3] = r.state; o[b + 4] = r.job_low; o[b + 5] = r.flags;
+    }
+    o[57] = s.obs_count;
+    for (let i = 0; i < s.obs_count; i++) { o[58 + 3 * i] = s.obs[i].edge; o[59 + 3 * i] = s.obs[i].kind_rack; o[60 + 3 * i] = s.obs[i].pos; }
+    o[82] = s.overlay;
+    o[83] = (s.stock[0] << 4) | s.stock[1];
+    o[84] = (s.stock[2] << 4) | s.stock[3];
+    o[85] = (s.yr_bin[0] << 4) | s.yr_bin[1];
+    return o;
+  }
+  function encodeS(s) {
+    const ids = [];
+    for (let i = 0; i < NRES && ids.length < S_MAX_N; i++) { if (s.res[i]) { ids.push(i); } }
+    const o = new Uint8Array(3 + 2 * ids.length);
+    p16(o, 0, s.seq); o[2] = ids.length;
+    ids.forEach((id, k) => { o[3 + 2 * k] = id; o[4 + 2 * k] = s.res[id]; });
+    return o;
+  }
+  function encodeP(s) {
+    const o = new Uint8Array(P_HDR + s.ticker_len);
+    p16(o, 0, s.seq); p16(o, 2, s.session);
+    o[4] = (s.t_ds >>> 24) & 255; o[5] = (s.t_ds >>> 16) & 255; o[6] = (s.t_ds >>> 8) & 255; o[7] = s.t_ds & 255;
+    o[8] = s.jobs_pending; p16(o, 9, s.jobs_done); p16(o, 11, s.deadlocks);
+    for (let q = 0; q < 3; q++) { o[13 + q] = s.q_level[q]; o[16 + q] = s.q_cap[q]; o[19 + q] = s.q_hwm[q]; }
+    o[22] = s.ticker_len;
+    o.set(s.ticker.subarray(0, s.ticker_len), 23);
+    return o;
+  }
+
+  /* ---------- konumlar ---------- */
+  function robotXY(s, i) {
+    const r = s.robot[i];
+    const loc = r.loc;
+    if (loc < NNODES) {
+      let x = NODES[loc].x;
+      let y = NODES[loc].y;
+      if (isSlot(loc) && r.progress < PROG_MAX) {
+        for (let e = 14; e < NEDGES; e++) {
+          if (EDGES[e].b === loc) {
+            const E = EDGES[e];
+            const sd = HB + div(E.ll * r.progress, PROG_MAX);
+            x = NODES[E.a].x + E.ux * sd;
+            y = NODES[E.a].y + E.uy * sd;
+          }
+        }
+      }
+      return [x, y];
+    }
+    const e = div(loc - 21, 3);
+    const k = (loc - 21) % 3;
+    const E = EDGES[e];
+    let d;
+    let off;
+    if (E.narrow) { d = r.toward === E.b ? 0 : 1; off = 0; } else { d = k === 1 ? 1 : 0; off = k === 2 ? 0 : LO; }
+    const c = HB + div(E.ll * r.progress, PROG_MAX);
+    const rx = -E.uy;
+    const ry = E.ux;
+    if (d === 0) { return [NODES[E.a].x + c * E.ux + off * rx, NODES[E.a].y + c * E.uy + off * ry]; }
+    return [NODES[E.b].x - c * E.ux - off * rx, NODES[E.b].y - c * E.uy - off * ry];
+  }
+  function shakeOf(seq, px) {
+    if (px === 0) { return [0, 0]; }
+    let v = (seq * 40503 + 12345) & 0xFFFF;
+    v ^= v >> 7;
+    v ^= (v << 9) & 0xFFFF;
+    v ^= v >> 13;
+    const span = 2 * px + 1;
+    return [(v % span) - px, ((v >> 8) % span) - px];
+  }
+
+  /* ---------- statik arka plan ---------- */
+  function buildBg(l) {
+    reset(l);
+    fill(l, 0, 0, W, H, C.SURFACE);
+    fill(l, 0, 0, W, 22, C.PLANE);
+    text(l, 4, TOP_Y, 'AKILLI DEPO', C.TEXT);
+    clip(l, G.MAP[0], G.MAP[1], G.MAP[2], G.MAP[3]);
+    fill(l, G.MAP[0], G.MAP[1], G.MAP[2], G.MAP[3], C.SAHA);
+    for (let x = 10; x < G.MAP[2]; x += 20) { fill(l, G.MAP[0] + x, G.MAP[1], 1, G.MAP[3], C.MAP_GRID); }
+    for (let y = 10; y < G.MAP[3]; y += 20) { fill(l, G.MAP[0], G.MAP[1] + y, G.MAP[2], 1, C.MAP_GRID); }
+    RACKS.forEach((r, i) => {
+      const y0 = r.y0 + MAP_OY;
+      fill(l, r.x0, y0, r.x1 - r.x0, r.y1 - r.y0, C.RACK);
+      frame(l, r.x0, y0, r.x1 - r.x0, r.y1 - r.y0, 1, C.SHELF_LINE);
+      text(l, r.x0 + 4, y0 + 1, r.name, C.RACK_TEXT);
+      for (let row = 0; row < 2; row++) { fill(l, r.x0 + 4, y0 + RACK_TOP + RACK_ROWH * row + RACK_ROWH - 1, r.x1 - r.x0 - 8, 1, C.SHELF_BAR); }
+      for (let k = 0; k < 8; k++) {
+        const [bx, by0] = rackBox(i, k);
+        const by = by0 + MAP_OY;
+        fill(l, bx, by, BOX_W, BOX_H, C.BOX);
+        fill(l, bx + 1, by + 1, BOX_W - 2, 2, C.BOX_TOP);
+        fill(l, bx + div(BOX_W, 2), by, 1, BOX_H, C.BOX_TAPE);
+      }
+    });
+    for (let e = 0; e < NEDGES; e++) {
+      const E = EDGES[e];
+      const A = NODES[E.a];
+      const a0 = axisAt(e, 0);
+      const a1 = axisAt(e, E.len);
+      if (!E.corr) { axisFill(l, e, axisAt(e, HB), a1, -GM.spur_half, GM.spur_half, 0, MAP_OY, C.CORRIDOR); continue; }
+      const horiz = E.uy === 0;
+      const sx = horiz ? A.x + HB : A.x;
+      const sy = (horiz ? A.y : A.y + HB) + MAP_OY;
+      if (E.narrow) {
+        axisFill(l, e, a0, a1, -6, 6, 0, MAP_OY, C.NARROW);
+        mask(l, G.spr.DASH_V64[0], 1, LANE_V, sx - 6, sy, C.HAZ);
+        mask(l, G.spr.DASH_V64[0], 1, LANE_V, sx + 6, sy, C.HAZ);
+        mask(l, G.spr.DOT_V64[0], 1, LANE_V, sx, sy, C.SAFE_LINE);
+        continue;
+      }
+      axisFill(l, e, a0, a1, -GM.corr_half, GM.corr_half - 1, 0, MAP_OY, C.CORRIDOR);
+      if (horiz) {
+        mask(l, G.spr.DASH_H47[0], LANE_H, 1, sx, sy - LO, C.SAFE_LINE);
+        mask(l, G.spr.DASH_H47[0], LANE_H, 1, sx, sy + LO, C.SAFE_LINE);
+        mask(l, G.spr.DOT_H47[0], LANE_H, 1, sx, sy, C.SAFE);
+        mask(l, G.spr.ARR_E[0], 5, 5, sx + div(LANE_H, 2) - 2, sy + LO - 2, C.ARROW);
+        mask(l, G.spr.ARR_W[0], 5, 5, sx + div(LANE_H, 2) - 2, sy - LO - 2, C.ARROW);
+      } else {
+        mask(l, G.spr.DASH_V64[0], 1, LANE_V, sx - LO, sy, C.SAFE_LINE);
+        mask(l, G.spr.DASH_V64[0], 1, LANE_V, sx + LO, sy, C.SAFE_LINE);
+        mask(l, G.spr.DOT_V64[0], 1, LANE_V, sx, sy, C.SAFE);
+        mask(l, G.spr.ARR_S[0], 5, 5, sx - LO - 2, sy + div(LANE_V, 2) - 2, C.ARROW);
+        mask(l, G.spr.ARR_N[0], 5, 5, sx + LO - 2, sy + div(LANE_V, 2) - 2, C.ARROW);
+      }
+    }
+    for (let n = 0; n < NNODES; n++) {
+      const N = NODES[n];
+      const x = N.x;
+      const y = N.y + MAP_OY;
+      if (N.type === 3) {
+        fill(l, x - 8, y - 8, 16, 16, C.CORRIDOR);
+        mask(l, G.spr.PARK16[0], 16, 16, x - 8, y - 8, C.PARK);
+      } else if (N.type === 4) {
+        fill(l, x - 9, y - 9, 18, 18, C.CORRIDOR);
+        frame(l, x - 9, y - 9, 18, 18, 1, C.BASE);
+      } else if (N.type === 0 || N.type === 2) {
+        fill(l, x - 13, y - 13, 26, 26, C.ZONE_BG);
+        frame(l, x - 13, y - 13, 26, 26, 1, C.ZONE);
+        for (let k = -1; k <= 1; k++) { fill(l, x + 3 * k, y - 11, 1, 4, C.ZONE); }
+        const b = bytesOf((N.type === 0 ? 'YÜKLEME ' : 'TESLİM ') + N.label);
+        const tw = textW(b, b.length);
+        const ly = N.y < 100 ? y - 21 : y + 21;
+        fill(l, x - div(tw, 2) - 3, ly - 6, tw + 6, 13, C.SURFACE);
+        frame(l, x - div(tw, 2) - 3, ly - 6, tw + 6, 13, 1, C.ZONE);
+        textLen(b, b.length, l, x - div(tw, 2), ly - 7, C.ZONE);
+      } else {
+        fill(l, x - HB, y - HB, 2 * HB, 2 * HB, C.CORRIDOR);
+      }
+    }
+    textV(l, 168, 63 + MAP_OY, 'Z1', C.HAZ);
+    textV(l, 168, 145 + MAP_OY, 'Z2', C.HAZ);
+    text(l, 4, 127 + MAP_OY, 'YR1', C.BASE);
+    text(l, 318, 127 + MAP_OY, 'YR2', C.BASE);
+    clip(l, 0, 0, W, H);
+    fill(l, 340, 22, 140, 232, C.PLANE);
+    fill(l, 340, 22, 1, 232, C.GRID);
+    fill(l, 340, 22, 140, 1, C.GRID);
+    fill(l, 340, 59, 140, 1, C.GRID);
+    fill(l, 340, 122, 140, 1, C.GRID);
+    fill(l, 340, 212, 140, 1, C.GRID);
+    fill(l, SEIS_X, SEIS_Y, SEIS_N, SEIS_H, C.SEIS_BG);
+    fill(l, SEIS_X, SEIS_MID, SEIS_N, 1, C.GRID);
+    for (let q = 0; q < 3; q++) {
+      text(l, PX, QLBL_Y + PITCH * q, G.queues[q], C.DIM);
+      fill(l, QBAR_X, QLBL_Y + PITCH * q + 4, QBAR_W, 5, C.SEIS_BG);
+    }
+    fill(l, 0, 254, W, 18, C.PLANE);
+  }
+
+  /* ---------- dinamik sahne ---------- */
+  const resColor = st => ((st & 3) === 3 ? C.WARN : G.robot_col[(st >> 2) & 15]);
+  function lanes(s, l, ox, oy) {
+    for (let e = 0; e < 14; e++) {
+      const E = EDGES[e];
+      if ((s.res[21 + 3 * e] & 0x80) === 0) { continue; }
+      const a0 = axisAt(e, 0);
+      const a1 = axisAt(e, E.len);
+      if (E.narrow) { axisDash(l, e, a0, a1, -6, -5, ox, oy, C.CRIT); axisDash(l, e, a0, a1, 5, 6, ox, oy, C.CRIT); }
+      else { axisDash(l, e, a0, a1, -9, -8, ox, oy, C.CRIT); axisDash(l, e, a0, a1, 7, 8, ox, oy, C.CRIT); }
+    }
+    for (let e = 0; e < 14; e++) {
+      const E = EDGES[e];
+      const b0 = axisAt(e, HB);
+      const b1 = axisAt(e, E.len - HB - 1);
+      for (let k = 0; k < 3; k++) {
+        const st = s.res[21 + 3 * e + k];
+        if ((st & 3) === 0 || (E.narrow && k !== 0)) { continue; }
+        const side = E.uy === 0 ? E.ux : -E.uy;
+        let o = 0;
+        if (!E.narrow && k !== 2) { o = k === 0 ? LO * side : -LO * side; }
+        const t = (st & 3) === 1 ? 0 : 1;
+        axisFill(l, e, b0, b1, o - t, o + t, ox, oy, resColor(st));
+      }
+    }
+    for (let n = 0; n < NNODES; n++) {
+      const st = s.res[n];
+      if (st === 0) { continue; }
+      let c = C.CRIT;
+      let t = 1;
+      if ((st & 3) !== 0) { c = resColor(st); t = (st & 3) === 1 ? 1 : 2; }
+      const N = NODES[n];
+      const sh = GM.slot_half;
+      if (isSlot(n)) { frame(l, N.x - sh + 1 + ox, N.y - sh + 1 + oy, 2 * sh - 1, 2 * sh - 1, t, c); }
+      else { frame(l, N.x - HB + 1 + ox, N.y - HB + 1 + oy, 2 * HB - 2, 2 * HB - 2, t, c); }
+    }
+  }
+  function zoneClosed(s, l, ox, oy) {
+    for (let z = 0; z < 2; z++) {
+      if ((s.res[21 + 3 * (12 + z)] & 0x80) === 0) { continue; }
+      const y0 = z === 0 ? 43 : 125;
+      fill(l, 165 + ox, y0 + oy, 11, LANE_V, C.NARROW);
+      textV(l, 168 + ox, y0 + oy, 'KAPALI', C.CRIT);
+    }
+  }
+  function racksDyn(s, l, ox, oy) {
+    RACKS.forEach((r, i) => {
+      const st = s.stock[i];
+      for (let k = st; k < 8; k++) { const [bx, by] = rackBox(i, k); fill(l, bx + ox, by + oy, BOX_W, BOX_H, C.EMPTY); }
+      textRight(l, r.x1 - 4 + ox, r.y0 + 1 + oy, st + '/8', st < 8 ? C.WARN : C.RACK_TEXT);
+    });
+  }
+  const OBX = [-5, 0, -3];
+  const OBY = [-5, -1, 2];
+  function obstacles(s, l, ox, oy) {
+    for (let i = 0; i < s.obs_count; i++) {
+      const o = s.obs[i];
+      const E = EDGES[o.edge];
+      const d = div(E.len * o.pos + 127, 255);
+      const px = NODES[E.a].x + E.ux * d + ox;
+      const py = NODES[E.a].y + E.uy * d + oy;
+      const damage = (o.kind_rack & 0x80) !== 0;
+      if (damage) {
+        fill(l, px - 7, py - 6, 14, 13, C.CRACK);
+        mask(l, G.spr.CRACK[0], 14, 13, px - 7, py - 6, C.CRIT);
+      } else {
+        for (let k = 0; k < 3; k++) {
+          fill(l, px + OBX[k], py + OBY[k], 5, 5, C.BOX);
+          fill(l, px + OBX[k], py + OBY[k], 5, 1, C.BOX_TOP);
+        }
+      }
+      mask(l, G.spr.RING21[0], 21, 21, px - 10, py - 10, damage ? C.CRIT : C.WARN);
+    }
+  }
+  function robots(s, l, ox, oy) {
+    for (let i = 0; i < 8; i++) {
+      const r = s.robot[i];
+      if ((r.flags & (RF_ABSENT | RF_CARRIED)) !== 0) { continue; }
+      let [x, y] = robotXY(s, i);
+      const top = y < 20;
+      x += ox;
+      y += oy;
+      const unk = (r.flags & RF_UNKNOWN) !== 0;
+      const yr = i >= 6;
+      const h = s.hd[i];
+      const horiz = (h & 1) === 0;
+      const hw = horiz ? 7 : 5;
+      const hh = horiz ? 5 : 7;
+      const col = unk ? C.UNKNOWN : G.robot_col[i + 1];
+      let ring = 0;
+      let rt = 1;
+      if (r.flags & RF_STOPPED) { ring = C.CRIT; rt = 2; }
+      else if (r.state === ST_BLOCKED) { ring = C.WARN; }
+      else if ((ST_WORK >> r.state) & 1) { ring = C.GOOD; }
+      else if (r.flags & RF_WAIT) { ring = C.TEXT; }
+      if (ring !== 0) { frame(l, x - hw - 2, y - hh - 2, 2 * hw + 4, 2 * hh + 4, rt, ring); }
+      mask(l, horiz ? G.spr.VEH_H[0] : G.spr.VEH_V[0], 2 * hw, 2 * hh, x - hw, y - hh, unk ? C.UNKNOWN : (yr ? C.YR_BODY : C.BODY));
+      vrect(l, x, y, h, -6, -5, -4, 3, col);
+      vrect(l, x, y, h, 3, 4, -3, 2, C.WINDOW);
+      vrect(l, x, y, h, 5, 5, -1, 0, C.EYE);
+      if (yr) {
+        for (let k = -3; k <= 1; k += 2) { vrect(l, x, y, h, k, k, -3, 3, C.YR_STRIPE); }
+        if (s.yr_bin[i - 6] > 0) { vrect(l, x, y, h, -3, 1, -3, 2, C.BOX); vrect(l, x, y, h, -3, 1, -3, -3, C.BOX_TOP); }
+      } else if (r.flags & RF_LOADED) {
+        vrect(l, x, y, h, -3, 2, -3, 2, C.BOX);
+        vrect(l, x, y, h, -3, 2, -3, -3, C.BOX_TOP);
+        vrect(l, x, y, h, -1, -1, -3, 2, C.BOX_TAPE);
+      }
+      const ty = top ? y + 8 : y - 18;
+      if (yr) {
+        mask(l, G.spr.PILL15[0], 15, 11, x - 7, ty, col);
+        text(l, x - 6, ty - 1, 'Y' + (unk ? '?' : String.fromCharCode(0x31 + i - 6)), C.PLANE);
+      } else {
+        mask(l, G.spr.PILL9[0], 9, 11, x - 4, ty, col);
+        text(l, x - 3, ty - 1, unk ? '?' : String.fromCharCode(0x31 + i), C.PLANE);
+      }
+    }
+  }
+  const pad = (v, w) => String(v).padStart(w, '0');
+  function topBand(s, l) {
+    const mname = G.modes[s.mode];
+    const mb = bytesOf(mname);
+    fill(l, 74, 5, 50, 12, G.mode_col[s.mode]);
+    text(l, 74 + div(50 - textW(mb, mb.length), 2), TOP_Y, mname, C.PLANE);
+    text(l, 128, TOP_Y, 'S:' + (s.session === 0 ? '----' : s.session.toString(16).toUpperCase().padStart(4, '0')), C.DIM);
+    const ds = s.t_ds;
+    text(l, 168, TOP_Y, pad(div(ds, 600) % 100, 2) + ':' + pad(div(ds, 10) % 60, 2) + '.' + (ds % 10), C.TEXT);
+    text(l, 216, TOP_Y, 'RX', C.DIM);
+    mask(l, G.spr.DOT5[0], 5, 5, 229, 8, (s.seq & 1) !== 0 ? C.GOOD : C.AXIS);
+    text(l, 237, TOP_Y, 'TX', C.DIM);
+    mask(l, G.spr.DOT5[0], 5, 5, 250, 8, (s.seq & 1) === 0 ? C.GOOD : C.AXIS);
+    text(l, 260, TOP_Y, 'DEMO', C.DIM);
+    if (s.overlay & OV_STALL) { text(l, 290, TOP_Y, 'STALL', C.SERIOUS); }
+    const lv = s.quake & 3;
+    const b = 'L' + lv + ' M' + div(s.m10, 10) + '.' + (s.m10 % 10);
+    if (lv > 0) {
+      fill(l, 400, 4, 76, 14, lv >= 2 ? C.CRIT : C.WARN);
+      const bb = bytesOf(b);
+      text(l, 400 + div(76 - textW(bb, bb.length), 2), TOP_Y, b, C.PLANE);
+    } else {
+      textRight(l, 476, TOP_Y, b, C.DIM);
+    }
+  }
+  function panel(s, l) {
+    text(l, PX, SYS_Y, 'MOD ' + G.modes[s.mode], C.TEXT);
+    text(l, PX, SYS_Y + PITCH, 'İŞ B' + s.jobs_pending + ' T' + s.jobs_done + ' DL' + s.deadlocks, C.DIM);
+    const imuLost = (s.overlay & OV_IMU_LOST) !== 0;
+    const linkBad = (s.overlay & OV_LINK_DEGRADED) !== 0;
+    text(l, PX, SYS_Y + 2 * PITCH, (imuLost ? 'IMU YOK' : 'IMU OK') + (linkBad ? ' BAĞ ZAYIF' : ' BAĞ OK'), imuLost || linkBad ? C.WARN : C.DIM);
+    const lv = s.quake & 3;
+    bigText(l, PX, BIG_Y, 'M ' + div(s.m10, 10) + '.' + (s.m10 % 10), C.TEXT);
+    fill(l, 412, 66, 22, 12, lv >= 2 ? C.CRIT : (lv === 1 ? C.WARN : C.AXIS));
+    text(l, 417, 65, 'L' + lv, lv > 0 ? C.PLANE : C.TEXT);
+    textRight(l, PR, 65, String(G.pga[s.m10 < G.pga.length ? s.m10 : G.pga.length - 1]), C.DIM);
+    const sc = lv >= 2 ? C.CRIT : (lv === 1 ? C.WARN : C.R3);
+    for (let i = 0; i < SEIS_N; i++) {
+      const a = div(s.seis[i] * SEIS_AMP + 127, 255);
+      if (a > 0) { fill(l, SEIS_X + i, SEIS_MID - a, 1, 2 * a + 1, sc); }
+    }
+    let row = 0;
+    for (let i = 0; i < 8; i++) {
+      const r = s.robot[i];
+      if ((r.flags & RF_ABSENT) !== 0) { continue; }
+      const y = ROW0 + PITCH * row;
+      row++;
+      const unk = (r.flags & RF_UNKNOWN) !== 0;
+      const c = unk ? C.UNKNOWN : G.robot_col[i + 1];
+      if (i >= 6) { fill(l, PX, y + 4, 5, 5, c); } else { mask(l, G.spr.DOT5[0], 5, 5, PX, y + 4, c); }
+      const nm = i >= 6 ? 'YR' + (i - 5) : 'R' + (i + 1);
+      text(l, PX + 7, y, nm + ' ' + (unk ? 'UNKNOWN' : G.states[r.state]), unk ? C.WARN : C.TEXT);
+      if (r.job_low !== 0) { textRight(l, PR, y, 'J' + r.job_low, C.DIM); }
+    }
+    for (let q = 0; q < 3; q++) {
+      const y = QLBL_Y + PITCH * q + 4;
+      const cap = s.q_cap[q];
+      if (cap === 0) { continue; }
+      const lvl = s.q_level[q] > cap ? cap : s.q_level[q];
+      const hw = s.q_hwm[q] > cap ? cap : s.q_hwm[q];
+      const w = div(QBAR_W * lvl, cap);
+      if (w > 0) { fill(l, QBAR_X, y, w, 5, C.BLUE); }
+      const hx = div(QBAR_W * hw, cap);
+      fill(l, QBAR_X + (hx > QBAR_W - 1 ? QBAR_W - 1 : hx), y - 1, 1, 7, C.TEXT);
+    }
+    textLen(s.ticker, s.ticker_len, l, 4, 256, C.TEXT);
+  }
+  function build(s, l) {
+    reset(l);
+    copy(l, 0, 0, 0, 0, W, H);
+    const [dx, dy] = shakeOf(s.seq, s.shake_px);
+    clip(l, G.MAP[0], G.MAP[1], G.MAP[2], G.MAP[3]);
+    if (dx !== 0 || dy !== 0) {
+      fill(l, G.MAP[0], G.MAP[1], G.MAP[2], G.MAP[3], C.PLANE);
+      const sx = G.MAP[0] + (dx < 0 ? -dx : 0);
+      const sy = G.MAP[1] + (dy < 0 ? -dy : 0);
+      const w = G.MAP[2] - Math.abs(dx);
+      const h = G.MAP[3] - Math.abs(dy);
+      copy(l, sx + dx, sy + dy, sx, sy, w, h);
+    }
+    zoneClosed(s, l, dx, dy + MAP_OY);
+    lanes(s, l, dx, dy + MAP_OY);
+    racksDyn(s, l, dx, dy + MAP_OY);
+    obstacles(s, l, dx, dy + MAP_OY);
+    robots(s, l, dx, dy + MAP_OY);
+    clip(l, 0, 0, W, H);
+    topBand(s, l);
+    panel(s, l);
+  }
+
+  /* Tek tampon çizici: BG bir kez, sonra her sahne. */
+  function renderer() {
+    const l = newList();
+    const bg = new Uint16Array(W * H);
+    const fb = new Uint16Array(W * H);
+    buildBg(l);
+    run(l, bg, bg);
+    return {
+      fb: fb,
+      render(s) { build(s, l); fb.fill(0); run(l, fb, bg); return l.n; },
+    };
+  }
+
+  return { W, H, NRES, NNODES, NODES, EDGES, HB, LO, PROG_MAX, TICKER_MAX, ATLAS, newScene, sceneDefault, decodeR, decodeS, decodeP,
+    encodeR, encodeS, encodeP, buildBg, build, run, newList, renderer, robotXY };
+})(typeof KART_GEN !== 'undefined' ? KART_GEN : require('./p6_kart_gen.js'));
+if (typeof module !== 'undefined') { module.exports = KART; }
+
+/* ---------- Sayfa: simülasyondan sahne, kanvas, Web Serial (yalnız tarayıcıda) ---------- */
+if (typeof document !== 'undefined' && typeof DEPO !== 'undefined' && document.getElementById('kart')) {
+  (function () {
+    const G = KART_GEN;
+    const cv = $('kart');
+    const ctx = cv.getContext('2d');
+    const img = ctx.createImageData(KART.W, KART.H);
+    const R = KART.renderer();
+    const rx = KART.sceneDefault();            // ayna da kart gibi alıcı sahnesine çözer
+    const toward = new Array(9).fill(-1);
+    const enc = new TextEncoder();
+    let seq = 0;
+    let port = null;
+    let writer = null;
+    let reader = null;
+    let session = 0;
+    let txSeq = 0;
+    let sendChain = Promise.resolve();
+    let lastHello = 0;
+    let lastStats = 0;
+    let rxCount = 0;
+
+    function paint() {
+      const fb = R.fb;
+      const d = img.data;
+      for (let i = 0; i < fb.length; i++) {
+        const v = fb[i];
+        const r = (v >> 11) & 31;
+        const g = (v >> 5) & 63;
+        const b = v & 31;
+        d[4 * i] = (r << 3) | (r >> 2);
+        d[4 * i + 1] = (g << 2) | (g >> 4);
+        d[4 * i + 2] = (b << 3) | (b >> 2);
+        d[4 * i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+    /* Simülasyondaki sürekli konumu protokolün (kaynak, ilerleme, yön) alanlarına çevirir (geometrik). */
+    function locate(i, r) {
+      const p = DEPO.posOf(r);
+      const px = p[0];
+      const py = p[1];
+      for (let n = 0; n < KART.NNODES; n++) {
+        const N = KART.NODES[n];
+        const h = (N.type === 3 || N.type === 4) ? G.G.slot_half : KART.HB;
+        if (Math.abs(px - N.x) <= h && Math.abs(py - N.y) <= h) { return { loc: n, progress: 250, toward: n, safe: 0 }; }
+      }
+      let best = null;
+      for (let e = 0; e < KART.EDGES.length; e++) {
+        const E = KART.EDGES[e];
+        const A = KART.NODES[E.a];
+        const s = E.uy === 0 ? (px - A.x) * E.ux : (py - A.y) * E.uy;       // a'dan eksen boyunca
+        const oR = E.uy === 0 ? (py - A.y) * E.ux : (px - A.x) * -E.uy;     // a->b'nin sağına dik ofset
+        const half = e < 14 ? (E.narrow ? 5 : 9) : 4;
+        if (s < 0 || s > E.len || Math.abs(oR) > half) { continue; }
+        const dist = Math.abs(oR);
+        if (best && best.dist <= dist) { continue; }
+        if (e >= 14) {
+          best = { dist: dist, loc: E.b, progress: clamp(Math.round((s - KART.HB) * 250 / E.ll), 0, 249), toward: E.b, safe: 0 };
+          continue;
+        }
+        let k = 0;
+        let tw;
+        if (E.narrow) {
+          let dir = 0;
+          if (r.move) { const g = r.move.segs[r.move.i]; dir = E.uy === 0 ? (g.b[0] - g.a[0]) * E.ux : (g.b[1] - g.a[1]) * E.uy; }
+          tw = dir > 0 ? E.b : (dir < 0 ? E.a : (toward[i] === E.a || toward[i] === E.b ? toward[i] : E.b));
+        } else {
+          k = oR >= 3 ? 0 : (oR <= -3 ? 1 : 2);
+          tw = k === 1 ? E.a : E.b;
+        }
+        const d = E.narrow ? (tw === E.b ? 0 : 1) : (k === 1 ? 1 : 0);
+        const c = d === 0 ? s - KART.HB : E.len - KART.HB - s;
+        best = { dist: dist, loc: 21 + 3 * e + k, progress: clamp(Math.round(c * 250 / E.ll), 0, 250), toward: tw, safe: k === 2 ? 1 : 0 };
+      }
+      if (best) { return best; }
+      let nn = 0;
+      let nd = 1e9;
+      KART.NODES.forEach((N, n) => { const dd = Math.hypot(px - N.x, py - N.y); if (dd < nd) { nd = dd; nn = n; } });
+      return { loc: nn, progress: 250, toward: nn, safe: 0 };
+    }
+    const RS = { FREE: 0, RESERVED: 1, OCCUPIED: 2, UNCERTAIN: 3 };
+    function utf8Cut(str, max) {
+      let out = enc.encode(str);
+      while (out.length > max) { str = str.slice(0, -1); out = enc.encode(str); }
+      return out;
+    }
+    function sceneFromWorld(W) {
+      const s = KART.newScene();
+      s.seq = seq;
+      s.mode = 3;                                   // READY
+      s.quake = W.level & 3;
+      s.m10 = clamp(Math.round(W.Mvis * 10), 0, 255);
+      s.shake_px = clamp(Math.round((W.Mvis - 3.0) * 1.5), 0, 6);
+      s.seis_seq = Math.floor(W.t / 0.05) & 0xFFFF;
+      s.seis_val = clamp(Math.round(Math.abs(W.seis[W.seis.length - 1]) * 255), 0, 255);
+      for (let i = 1; i <= 8; i++) {
+        const r = W.robots[i];
+        const L = locate(i, r);
+        toward[i] = L.toward;
+        const name = DEPO.rState(r);
+        let st = G.states.indexOf(name.startsWith('WAIT') ? 'WAIT' : name);
+        if (st < 0) { st = G.states.indexOf('MOVING'); }
+        const rr = s.robot[i - 1];
+        rr.loc = L.loc; rr.progress = L.progress; rr.toward = L.toward; rr.state = st;
+        rr.job_low = r.job ? (r.job.id & 255) : 0;
+        rr.flags = (r.loaded ? 1 : 0) | (name.startsWith('WAIT') ? 2 : 0) | (r.unknown ? 4 : 0) | (L.safe ? 16 : 0);
+      }
+      const obs = W.obst.filter(o => o.e < 14).slice(0, 8);
+      s.obs_count = obs.length;
+      obs.forEach((o, k) => { s.obs[k] = { edge: o.e, kind_rack: (o.kind === 'item' ? 0 : 0x80) | ((o.rack | 0) & 3), pos: clamp(Math.round(o.pos * 255), 0, 255) }; });
+      /* raf stoğu kartla aynı kuralla: 8 - yerdeki malzeme - YR kutusundaki (telemetry.c scene_r_encode) */
+      for (let k = 0; k < 4; k++) {
+        const miss = W.obst.filter(o => o.kind === 'item' && (o.rack | 0) === k).length + W.robots[7].bin.filter(b => b === k).length + W.robots[8].bin.filter(b => b === k).length;
+        s.stock[k] = clamp(8 - miss, 0, 8);
+      }
+      s.yr_bin = [Math.min(8, W.robots[7].bin.length), Math.min(8, W.robots[8].bin.length)];
+      s.overlay = (W.obst.length && W.t - W.progT > DEPO.stallS - 10 ? 0x20 : 0) | (W.robots[3].cut ? 0x10 : 0);
+      for (let x = 0; x < KART.NRES; x++) {
+        const c = RS[W.rs[x]] || 0;
+        s.res[x] = (c ? (c | ((W.ro[x] & 15) << 2)) : 0) | (W.rcl[x] ? 0x80 : 0);
+      }
+      s.session = session;
+      s.t_ds = Math.floor(W.t * 10) >>> 0;
+      s.jobs_pending = W.jobs.filter(j => j.state === 'PENDING').length & 255;
+      s.jobs_done = W.stats.done & 0xFFFF;
+      s.deadlocks = W.stats.deadlocks & 0xFFFF;
+      s.q_cap = [16, 24, 32];
+      s.q_level = [Math.round(W.q.cmd), Math.round(W.q.sens), Math.round(W.q.tx)].map((v, q) => clamp(v, 0, s.q_cap[q]));
+      s.q_hwm = [Math.round(W.hwm.cmd), Math.round(W.hwm.sens), Math.round(W.hwm.tx)].map((v, q) => clamp(v, 0, s.q_cap[q]));
+      const t = utf8Cut(W.ticker || '', KART.TICKER_MAX);
+      s.ticker.set(t);
+      s.ticker_len = t.length;
+      return s;
+    }
+
+    /* ---------- çerçeve (08_Protokol 2): A5 5A | VER TYPE LEN SESSION SEQ | yük | CRC-16/CCITT-FALSE (VER..yük) ---------- */
+    function crc16(b) {
+      let c = 0xFFFF;
+      for (let i = 0; i < b.length; i++) {
+        c ^= b[i] << 8;
+        for (let k = 0; k < 8; k++) { c = (c & 0x8000) ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; }
+      }
+      return c;
+    }
+    function frameOf(type, sess, payload) {
+      txSeq = (txSeq + 1) & 0xFFFF;
+      const body = new Uint8Array(7 + payload.length);
+      body[0] = 1; body[1] = type; body[2] = payload.length;
+      body[3] = (sess >> 8) & 255; body[4] = sess & 255; body[5] = (txSeq >> 8) & 255; body[6] = txSeq & 255;
+      body.set(payload, 7);
+      const c = crc16(body);
+      const out = new Uint8Array(2 + body.length + 2);
+      out[0] = 0xA5; out[1] = 0x5A; out.set(body, 2); out[out.length - 2] = c >> 8; out[out.length - 1] = c & 255;
+      return out;
+    }
+    function send(type, sess, payload) {
+      if (!writer) { return; }
+      const f = frameOf(type, sess, payload);
+      sendChain = sendChain.then(() => writer.write(f)).catch(err => { status('Yazma hatası: ' + err.message); });
+    }
+    function status(t) { $('k-status').textContent = t; }
+    /* Kartın IMU özeti (SEIS, 20 Hz): seviye, M, PGA, A_FULL ve CAL durumu. Panel yoksa (15. sayfa) yazılmaz. */
+    function imuPanel(s) {
+      const box = $('k-imu');
+      if (!box) { return; }
+      const calTxt = (s.cal & 1) ? 'sürüyor %' + s.calPct + ', vazgeçmeye ' + (s.calLeft / 10).toFixed(1).replace('.', ',') + ' s'
+        : (s.cal & 4) ? 'olmadı (kart durmadı)' : (s.cal & 2) ? 'tamam' : 'yapılmadı';
+      box.innerHTML = '<div>Kart IMU seviyesi</div><div><b>L' + s.level + '</b> · M ' + (s.m10 / 10).toFixed(1).replace('.', ',') +
+        ' · PGA ' + s.pga + ' mg</div><div>A_FULL</div><div>' + s.full + ' mg' + (s.fullLeft ? ' · ölçülüyor ' + (s.fullLeft / 10).toFixed(1).replace('.', ',') + ' s' : '') +
+        '</div><div>Kalibrasyon</div><div>' + calTxt + ((s.cal & 8) ? ' · jiro hazır' : '') + '</div>';
+    }
+    function stats(d) {
+      $('k-stats').innerHTML = '<div>Karttaki kare / sahne</div><div>' + d.frames + ' / ' + d.scenes + '</div>' +
+        '<div>Kart kare/s</div><div>' + (d.fps10 / 10).toFixed(1) + '</div>' +
+        '<div>Çözme hatası / eşleşmeyen</div><div>' + d.decode + ' / ' + d.pair + '</div>' +
+        '<div>Gönderilen sahne</div><div>' + rxCount + '</div>';
+    }
+    function onFrame(type, sess, p) {
+      if (type === 0x81) {
+        if (session !== sess) { session = sess; status('Bağlı: oturum ' + sess.toString(16).toUpperCase().padStart(4, '0') + ', sahne gönderiliyor (20 Hz)'); }
+      } else if (type === 0x90 && p.length === 19) {
+        const s = { level: p[0], m10: p[1], pga: (p[2] << 8) | p[3], full: (p[8] << 8) | p[9], fullLeft: p[10], cal: p[11],
+                    calPct: p[12], calLeft: p[13], samples: p[14], v: [p[15], p[16], p[17], p[18]] };
+        DEPO.boardSeis(s);
+        imuPanel(s);
+      } else if (type === 0x8B && p.length === 8) {
+        DEPO.boardQuake({ event: ['', 'ONSET', 'LEVEL_UP', 'LEVEL_DOWN', 'END', 'FULL_DONE'][p[0]] || String(p[0]), level: p[1],
+                          m10: p[2], pga: (p[3] << 8) | p[4], dur: (p[5] << 8) | p[6] });
+      } else if (type === 0x8F && p[0] === 10 && p[1] <= 1 && p.length >= 3) {
+        const what = p[1] === 0 ? 'Kalibrasyon (CAL)' : 'A_FULL ölçümü';
+        const st = { 5: 'başladı: ' + (p[1] === 0 ? 'kartı masada sabit tutun' : 'LCD\'de bant çıkınca en güçlü sallayın'),
+                     3: 'başlamadı: deprem sürüyor, kart sakinleşince yeniden deneyin', 4: 'başlamadı: IMU yok' }[p[2]] || ('durum ' + p[2]);
+        status(what + ' ' + st);
+      } else if (type === 0x8F && p[0] === 9 && p[1] === 0 && p[2] === 0 && p.length >= 3 + 40) {
+        const u32 = o => ((p[o] << 24) >>> 0) + (p[o + 1] << 16) + (p[o + 2] << 8) + p[o + 3];
+        stats({ frames: u32(3), scenes: u32(7), decode: u32(11), pair: u32(15), fps10: (p[31] << 8) | p[32] });
+      }
+    }
+    async function readLoop() {
+      let buf = new Uint8Array(0);
+      reader = port.readable.getReader();
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) { break; }
+          const nb = new Uint8Array(buf.length + value.length);
+          nb.set(buf); nb.set(value, buf.length);
+          buf = nb;
+          for (;;) {
+            let i = 0;
+            while (i + 1 < buf.length && !(buf[i] === 0xA5 && buf[i + 1] === 0x5A)) { i++; }
+            buf = buf.slice(i);
+            if (buf.length < 9) { break; }
+            const n = buf[4];
+            if (n > 117) { buf = buf.slice(1); continue; }
+            if (buf.length < 9 + n + 2) { break; }
+            const body = buf.slice(2, 9 + n);
+            if (crc16(body) !== ((buf[9 + n] << 8) | buf[10 + n])) { buf = buf.slice(1); continue; }
+            onFrame(body[1], (body[3] << 8) | body[4], body.slice(7));
+            buf = buf.slice(11 + n);
+          }
+        }
+      } catch (err) {
+        status('Okuma bitti: ' + err.message);
+      } finally {
+        reader.releaseLock();
+      }
+    }
+    async function connect() {
+      if (!('serial' in navigator)) { status('Bu tarayıcıda Web Serial yok: sayfayı Chrome ya da Edge ile aç.'); return; }
+      try {
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 1000000 });
+        writer = port.writable.getWriter();
+        session = 0;
+        status('Port açık, HELLO gönderiliyor…');
+        $('k-connect').disabled = true;
+        $('k-stop').disabled = false;
+        if ($('k-cal')) { $('k-cal').disabled = false; $('k-full').disabled = false; }
+        readLoop();
+      } catch (err) {
+        status('Bağlanamadı: ' + err.message);
+      }
+    }
+    async function disconnect() {
+      try {
+        if (reader) { await reader.cancel(); }
+        if (writer) { await sendChain; writer.releaseLock(); }
+        if (port) { await port.close(); }
+      } catch (err) {
+        status('Kapatma: ' + err.message);
+      }
+      writer = null; reader = null; port = null; session = 0;
+      status('Bağlı değil.');
+      $('k-connect').disabled = false;
+      $('k-stop').disabled = true;
+      if ($('k-cal')) { $('k-cal').disabled = true; $('k-full').disabled = true; }
+    }
+    $('k-connect').addEventListener('click', connect);
+    if ($('k-cal')) {
+      $('k-cal').addEventListener('click', () => { if (session) { send(0x0C, session, new Uint8Array([10, 0])); } });
+      $('k-full').addEventListener('click', () => { if (session) { send(0x0C, session, new Uint8Array([10, 1])); } });
+    }
+    $('k-stop').addEventListener('click', disconnect);
+
+    function tick() {
+      if (activeSection !== 'depo') { return; }
+      seq = (seq + 1) & 0xFFFF;
+      const s = sceneFromWorld(DEPO.world());
+      const r = KART.encodeR(s);
+      const ss = KART.encodeS(s);
+      const pp = KART.encodeP(s);
+      KART.decodeR(rx, r, r.length);
+      KART.decodeS(rx, ss, ss.length);
+      KART.decodeP(rx, pp, pp.length);
+      R.render(rx);
+      paint();
+      const now = performance.now();
+      if (writer) {
+        if (session === 0 || now - lastHello > 2000) { send(0x01, 0, new Uint8Array([0x50, 1, 0])); lastHello = now; }
+        if (session !== 0) {
+          send(0x0D, session, r);
+          send(0x0E, session, ss);
+          send(0x0F, session, pp);
+          rxCount++;
+          if (now - lastStats > 1000) { send(0x0C, session, new Uint8Array([9, 0])); lastStats = now; }
+        }
+      }
+    }
+    R.render(rx);
+    paint();
+    KART.mirror = rx;                          // inceleme için: aynanın en son çözdüğü sahne (yalnız okunur)
+    setInterval(tick, 50);
+  })();
+}
+/* ===================== PC uygulaması: yalnız depo bölümü çalışır (15. sayfanın bölüm yöneticisi tek bölümle) ===================== */
+activeSection = 'depo';
+if (SECTIONS.depo && SECTIONS.depo.enter) { SECTIONS.depo.enter(); }
+requestAnimationFrame(mainLoop);
+</script>
+</body>
+</html>

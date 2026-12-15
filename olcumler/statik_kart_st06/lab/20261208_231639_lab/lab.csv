@@ -1,0 +1,7 @@
+tekrar,kip,high_wait_ms,low_effective
+1,BINARY,162,2
+1,MUTEX,42,5
+2,BINARY,162,2
+2,MUTEX,42,5
+3,BINARY,162,2
+3,MUTEX,42,5

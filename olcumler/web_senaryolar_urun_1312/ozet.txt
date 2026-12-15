@@ -1,0 +1,17 @@
+kimlik  senaryo     sonuc dosya    ctrl %    IDLE % overflow   bil   aralik  kart sayaçları (sonda)
+SVS-01  normal      PASS      0      None      None        0     0      0ms  None
+SVS-02  yogun       PASS      0      None      None        0     0      0ms  None
+SVS-03  deprem68    PASS      0      None      None        0     0      0ms  None
+SVS-04  deprem70    PASS      0      None      None        0     0      0ms  None
+SVS-05  kilit       PASS      0      None      None        0     0      0ms  None
+SVS-06  stop        PASS      0      None      None        0     0      0ms  None
+SVS-07  secim       PASS      0      None      None        0     0      0ms  None
+SVS-08  kopma       PASS      0      None      None        0     0      0ms  None
+SVS-09  txstall     PASS      0      None      None        0     0      0ms  None
+SVS-10  ctrlhang    PASS      0      None      None        0     0      0ms  None
+SVS-11  parserhang  PASS      0      None      None        0     0      0ms  None
+SVS-12  cpuhog      PASS      0      None      None        0     0      0ms  None
+SVS-13  wd_ctrl     PASS      0      None      None        0     0      0ms  None
+SVS-14  wd_irq      PASS      0      None      None        0     0      0ms  None
+SVS-15  wd_hf       PASS      0      None      None        0     0      0ms  None
+SVS-16  wd_assert   PASS      0      None      None        0     0      0ms  None

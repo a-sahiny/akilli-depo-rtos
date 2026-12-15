@@ -1,0 +1,1144 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · A-01..A-05 Komut yolu: UART'tan ctrl'a</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Stil: kullanıcının HTML belge kuralı (bant ritmi, bölüm vurgu renkleri); 17 F1 sayfasıyla aynı token'lar. */
+:root{
+  --ink:#0B0F1A; --ink-2:#131B2C; --ink-line:#26324A;
+  --paper:#FAFAF7; --paper-2:#F0F1EA; --paper-line:#DFE2D8;
+  --text:#14171F; --muted:#565E6E; --text-d:#EEF2F8; --muted-d:#A6B1C4;
+  --lime:#9DBF7E; --cyan:#6FB8CC; --magenta:#D88AAE; --amber:#E2B65C; --violet:#A398DC; --mint:#74C2A4; --red:#E07A80;
+  --lime-band:#E2EBD3;
+  --lime-ink:#456428; --cyan-ink:#2C6878; --magenta-ink:#93406A; --amber-ink:#7A561C; --violet-ink:#5246A6; --mint-ink:#2F6B55;
+  --code-bg:#070A12; --code-text:#E6EDF3;
+  --sans:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",Consolas,"Cascadia Mono",monospace;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;font:16px/1.65 var(--sans);background:var(--paper);color:var(--text)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+@media (min-width:760px){.wrap{padding:0 32px}}
+.band{--bg:var(--paper);--fg:var(--text);--mu:var(--muted);--card:#fff;--card-line:var(--paper-line);--chip:var(--paper-2);
+  background:var(--bg);color:var(--fg);padding:56px 0;position:relative}
+.band.dark{--bg:var(--ink);--fg:var(--text-d);--mu:var(--muted-d);--card:var(--ink-2);--card-line:var(--ink-line);--chip:rgba(255,255,255,.08)}
+.band.dark::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--acc,var(--lime))}
+.band.tint{--bg:#F6F2FF;--card:#fff;--card-line:#E3DBFA;--chip:#ECE6FD}
+.band.neon{--bg:var(--lime-band);--fg:#0B0F1A;--mu:#36421C;--card:rgba(255,255,255,.55);--card-line:rgba(11,15,26,.18);--chip:rgba(11,15,26,.08)}
+.band.amber{--bg:#EDD7A4;--fg:#0B0F1A;--mu:#4A3500;--card:rgba(255,255,255,.6);--card-line:rgba(11,15,26,.2);--chip:rgba(11,15,26,.08)}
+.band a{color:var(--acc-ink,var(--lime-ink))}
+.band.dark a{color:var(--acc,var(--lime))}
+.band.neon a,.band.amber a{color:#0B0F1A;text-decoration-thickness:2px}
+.mu{color:var(--mu)}
+h1,h2,h3{line-height:1.2;margin:0;letter-spacing:-.01em;overflow-wrap:anywhere}
+h1{font-size:clamp(30px,6vw,54px);font-weight:700}
+h2{font-size:clamp(24px,3.6vw,34px);font-weight:700}
+h3{font-size:18px;font-weight:600}
+.eyebrow{font:600 12px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc-ink,var(--lime-ink));margin-bottom:12px}
+.dark .eyebrow{color:var(--acc,var(--lime))}
+.neon .eyebrow,.amber .eyebrow{color:#0B0F1A}
+p{margin:10px 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--chip);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+pre{background:var(--code-bg);color:var(--code-text);border-left:3px solid var(--acc,var(--lime));border-radius:8px;padding:12px 14px;margin:10px 0;overflow-x:auto;font:13.5px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+pre code{background:none;padding:0;font-size:inherit}
+pre .c{color:#8B97AB}
+.hero{--acc:var(--lime);padding:72px 0 56px;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -10% -40% auto;width:620px;height:620px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(216,138,174,.14),rgba(111,184,204,.10) 55%,transparent);pointer-events:none}
+.hero .lead{font-size:18px;max-width:760px;color:var(--muted-d)}
+.hero h1 span{background:linear-gradient(90deg,var(--lime),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpis{display:grid;gap:12px;margin-top:28px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{border:1px solid var(--ink-line);border-radius:var(--r);padding:16px 18px;background:rgba(255,255,255,.03);position:relative;z-index:1;min-width:0}
+.kpi b{display:block;font:800 24px/1.2 var(--mono);color:#fff}
+.kpi b em{font-style:normal;color:var(--lime)}
+.kpi b em.no{color:var(--amber)}
+.kpi b em.cy{color:var(--cyan)}
+.kpi span{color:var(--muted-d);font-size:14px}
+.b{display:inline-block;font:700 11.5px/1.5 var(--mono);letter-spacing:.04em;padding:1px 8px;border-radius:999px;color:#0B0F1A;white-space:nowrap;vertical-align:1px}
+.b-ok{background:var(--lime)} .b-no{background:var(--amber)} .b-dev{background:var(--cyan)} .b-gn{background:#D5D9E0} .b-red{background:#EBA3A8}
+.band.neon .b-ok{background:#0B0F1A;color:var(--lime)}
+.band.amber .b-no{background:#0B0F1A;color:var(--amber)}
+.topnav{position:sticky;top:0;z-index:20;background:rgba(11,15,26,.94);backdrop-filter:saturate(1.4) blur(8px);-webkit-backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--ink-line)}
+.topnav .wrap{display:flex;align-items:center;gap:10px;min-height:56px;overflow-x:auto;scrollbar-width:none}
+.topnav .wrap::-webkit-scrollbar{display:none}
+.pill{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--ink-line);color:var(--text-d);text-decoration:none;font:600 13px/1 var(--mono);transition:border-color .2s,background-color .2s}
+.pill:hover,.pill:focus-visible{border-color:var(--c);background:rgba(255,255,255,.05)}
+.pill i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.pill small{color:var(--muted-d);font-weight:400}
+.grid{display:grid;gap:16px;margin-top:24px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.grid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid>*{min-width:0}
+.card{background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);padding:20px 22px;min-width:0}
+.card.stripe{border-left:5px solid var(--sc,var(--lime))}
+.src{font-size:13.5px;color:var(--mu);margin-top:12px;line-height:1.7}
+.phase-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;align-items:end}
+.num{font:800 clamp(56px,10vw,108px)/.8 var(--mono);color:transparent;-webkit-text-stroke:2px var(--acc-ink,var(--lime-ink));letter-spacing:-.04em}
+.dark .num{-webkit-text-stroke-color:var(--acc);text-shadow:0 0 28px color-mix(in srgb,var(--acc) 35%,transparent)}
+.neon .num,.amber .num{-webkit-text-stroke-color:#0B0F1A}
+.goal{grid-column:1/-1;margin-top:14px;padding:12px 16px;border-radius:10px;background:var(--chip);font-size:15px}
+.goal strong{color:var(--acc-ink)}
+.dark .goal strong{color:var(--acc)}
+.neon .goal strong,.amber .goal strong{color:#0B0F1A}
+.why{border-left:4px solid var(--acc,var(--lime));background:var(--chip);border-radius:0 10px 10px 0;padding:10px 14px;margin:10px 0}
+.why b:first-child{color:var(--acc-ink,var(--lime-ink))}
+.dark .why b:first-child{color:var(--acc)}
+.lbl{font:700 11.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin-top:16px}
+.note{border-radius:10px;padding:12px 16px;margin:12px 0;border:1px solid}
+.note.warn{background:#FFF6D9;border-color:#F3D27A;color:#3E2C00}
+.note.danger{background:#FFE5E8;border-color:#FFB3BC;color:#5A0A14}
+.dark .note.warn{background:rgba(226,182,92,.1);border-color:rgba(226,182,92,.45);color:#EBD9AE}
+.dark .note.danger{background:rgba(224,122,128,.1);border-color:rgba(224,122,128,.5);color:#FFD3D8}
+.tbl{overflow-x:auto;margin-top:16px;border-radius:var(--r);border:1px solid var(--card-line);background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:640px}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--card-line)}
+tr:last-child td{border-bottom:0}
+th{font:700 11.5px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+td code{white-space:normal}
+td.id{font:700 13px/1.4 var(--mono);white-space:nowrap}
+.steps{display:grid;gap:14px;margin-top:22px;grid-template-columns:minmax(0,1fr)}
+.step{background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);padding:18px 20px;min-width:0}
+.step h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.step h3 span{font:700 13px/1.4 var(--mono);color:var(--acc-ink,var(--lime-ink))}
+.dark .step h3 span{color:var(--acc)}
+dl.bnc{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 16px;margin:12px 0 0}
+@media (min-width:640px){dl.bnc{grid-template-columns:110px minmax(0,1fr)}}
+dl.bnc dt{font:700 12px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mu);padding-top:2px}
+dl.bnc dd{margin:0 0 8px}
+.regs{display:grid;gap:10px;margin-top:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.regs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.reg{border:1px solid var(--card-line);border-radius:12px;padding:12px 14px;background:var(--card);min-width:0}
+.reg b{display:block;font:800 18px/1.3 var(--mono);overflow-wrap:anywhere}
+.reg span{font-size:14px;color:var(--mu)}
+footer.band{padding:40px 0;font-size:14px}
+.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease-out,transform .5s ease-out}
+.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}}
+@media print{
+  .topnav,.hero::after{display:none}
+  .band,.band.dark,.band.neon,.band.amber,.band.tint{background:#fff!important;color:#000!important;padding:20px 0;--fg:#000;--mu:#333;--card:#fff;--card-line:#bbb;--chip:#eee}
+  .band.dark::before{display:none}
+  .num{-webkit-text-stroke-color:#000!important;text-shadow:none!important}
+  .js .reveal{opacity:1;transform:none}
+  .kpi b{color:#000}
+  pre{border:1px solid #999;background:#f4f4f4;color:#000}
+  .step,.card,.reg{break-inside:avoid}
+}
+/* 19_Algoritmalar: oynatıcı bileşenleri (laboratuvar, kod görünümü, değişkenler, olay günlüğü). Bant stili 18 sayfasından. */
+.lab{display:grid;gap:16px;margin-top:24px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1000px){.lab.split{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.lab>*{min-width:0}
+.panel{background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);padding:14px 16px;min-width:0}
+.panel h3{font-size:15px;margin-bottom:8px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.ctl .sep{flex:1 1 auto}
+.btn{min-height:44px;min-width:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--card-line);background:var(--chip);color:var(--fg);
+  font:600 14px/1.2 var(--sans);cursor:pointer;transition:background-color .15s,border-color .15s}
+.btn:hover,.btn:focus-visible{border-color:var(--acc,var(--lime))}
+.btn:focus-visible,.chip:focus-visible,.tab:focus-visible{outline:2px solid var(--acc,var(--lime));outline-offset:2px}
+.btn.pri{background:var(--acc,var(--lime));border-color:var(--acc,var(--lime));color:#0B0F1A}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--card-line);background:transparent;color:var(--fg);
+  font:600 13.5px/1.2 var(--sans);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--acc,var(--lime));border-color:var(--acc,var(--lime));color:#0B0F1A}
+.scnote{margin-top:10px;font-size:14.5px;color:var(--mu)}
+select.sel{min-height:44px;border-radius:10px;border:1px solid var(--card-line);background:var(--chip);color:var(--fg);font:600 14px var(--sans);padding:0 10px}
+canvas.plot{display:block;width:100%;height:auto;border-radius:10px;background:#070A12;touch-action:pan-y}
+.readout{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+@media (min-width:640px){.readout{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ro{border:1px solid var(--card-line);border-radius:10px;padding:8px 10px;min-width:0;background:var(--chip)}
+.ro b{display:block;font:800 20px/1.25 var(--mono);overflow-wrap:anywhere}
+.ro span{font-size:12.5px;color:var(--mu)}
+.lv0{color:#9FB0C8}.lv1{color:var(--amber)}.lv2{color:#E58A90}
+.codev{display:flex;flex-direction:column;min-width:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tab{min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--card-line);background:transparent;color:var(--fg);font:600 12.5px var(--mono);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--acc,var(--lime));color:#0B0F1A;border-color:var(--acc,var(--lime))}
+.codepre{position:relative;margin:0;max-height:420px;overflow:auto;white-space:pre;overflow-wrap:normal;font:12.5px/1.55 var(--mono);padding:8px 0;border-left-width:4px;scroll-behavior:auto}
+.codepre .ln{display:block;padding:0 12px 0 0;border-left:3px solid transparent;transition:background-color .25s}
+.codepre .ln i{display:inline-block;width:3.2em;padding-right:10px;text-align:right;color:#56627A;font-style:normal;user-select:none}
+.codepre .ln.seen{background:rgba(157,191,126,.10)}
+.codepre .ln.hit{background:rgba(226,182,92,.28);border-left-color:var(--amber)}
+.codepre .c{color:#8B97AB}
+.codefile{font:12px var(--mono);color:var(--mu);margin-top:6px;overflow-wrap:anywhere}
+.vars{font:12.5px/1.5 var(--mono);margin-top:10px;border-collapse:collapse;width:100%;min-width:0}
+.vars td{padding:3px 8px;border-bottom:1px solid var(--card-line);vertical-align:top;overflow-wrap:anywhere}
+.vars td:first-child{color:var(--mu);white-space:nowrap;width:1%}
+.stepinfo{font:13px/1.5 var(--mono);margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--chip);overflow-wrap:anywhere}
+.evlog{list-style:none;margin:10px 0 0;padding:0;max-height:180px;overflow:auto;font:12.5px/1.6 var(--mono)}
+.evlog li{padding:2px 0;border-bottom:1px dashed var(--card-line)}
+.evlog li b{display:inline-block;min-width:92px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mu);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.pipe{display:grid;gap:10px;margin-top:22px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.pipe{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.stage{background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);padding:14px 16px;min-width:0;position:relative}
+.stage b{display:block;font:700 13px/1.4 var(--mono);color:var(--acc-ink,var(--lime-ink))}
+.dark .stage b{color:var(--acc)}
+.stage.on{outline:2px solid var(--acc,var(--lime))}
+.box-what{border:1px solid var(--card-line);border-left:4px solid var(--acc,var(--lime));background:var(--chip);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.box-what b:first-child{display:block;font:700 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--acc-ink,var(--lime-ink))}
+.dark .box-what b:first-child{color:var(--acc)}
+.where{display:inline-block;font:700 11.5px/1.5 var(--mono);padding:2px 10px;border-radius:999px;background:var(--acc,var(--lime));color:#0B0F1A;margin-top:6px}
+.lcd{font:13px/1.4 var(--mono);background:#0A1020;color:#DDE6F5;border-radius:8px;padding:10px 12px;border:1px solid #2A3550;min-width:0;overflow-wrap:anywhere}
+.lcd .bar{height:10px;border-radius:3px;background:#1C2740;margin:6px 0;overflow:hidden}
+.lcd .bar i{display:block;height:100%;background:var(--mint);width:0;transition:width .2s}
+.wbar{display:grid;grid-template-columns:92px minmax(0,1fr) 84px;gap:8px;align-items:center;font:12.5px var(--mono);margin:4px 0}
+.wbar .tr{height:12px;border-radius:3px;background:var(--chip);position:relative;overflow:hidden;border:1px solid var(--card-line)}
+.wbar .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--mint)}
+.wbar .tr i.bad{background:#E58A90}
+.wbar .tr u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--fg);left:66.6%}
+.mat{font:13px/1.5 var(--mono);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:340px}
+.mat span{background:var(--chip);border-radius:6px;padding:2px 6px;text-align:right}
+.dflow{display:block;width:100%;height:auto}
+.dflow .node rect{fill:#131B2C;stroke:#2A3550;stroke-width:1.5}
+.dflow .node.task rect{stroke:var(--cyan)}
+.dflow .node.obj rect{stroke:var(--amber);stroke-dasharray:0}
+.dflow .node.hw rect{stroke:#56627A}
+.dflow .node.plan rect{stroke-dasharray:6 4}
+.dflow .node text{fill:#EEF2F8;font:600 13px var(--mono)}
+.dflow .node text.s{fill:#A6B1C4;font:400 11px var(--mono)}
+.dflow .node.on rect{fill:#1E2A44;stroke-width:3}
+.dflow .edge{fill:none;stroke:#3A4866;stroke-width:2}
+.dflow .edge.plan{stroke-dasharray:6 5}
+.dflow .edge.on{stroke:var(--amber);stroke-width:3}
+.dflow .tok{fill:var(--amber)}
+@media (prefers-reduced-motion:reduce){.codepre .ln,.lcd .bar i{transition:none}}
+@media print{.ctl,.chips,.tabs{display:none}.codepre{max-height:none}canvas.plot{background:#fff}}
+pre.code .l{display:block;min-height:1.6em}
+pre.code.short{max-height:none}
+details{margin:10px 0;background:var(--card);border:1px solid var(--card-line);border-radius:10px;padding:4px 14px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+details pre.code{max-height:520px}
+.flowwrap{overflow-x:auto;border-radius:10px}
+.flowwrap .dflow{min-width:720px}
+.flowhint{font-size:13px;margin:4px 0 0}
+@media (min-width:900px){.flowhint{display:none}}
+
+.items{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px;max-height:560px;overflow:auto}
+.items li{background:var(--chip);border:1px solid var(--card-line);border-radius:8px;padding:8px 10px;min-width:0;font:13px/1.45 var(--mono)}
+.items li.done{border-left:4px solid var(--cyan)}
+.items li b{display:block;margin-bottom:4px}
+.bytes{display:flex;flex-wrap:wrap;gap:2px;margin:2px 0}
+.bytes span{padding:1px 3px;border-radius:3px;font:12px/1.3 var(--mono)}
+.bytes .sy{background:#3A2E52;color:#E3DBFF}.bytes .hd{background:#1E3A4A;color:#CDEFFA}.bytes .pl{background:#253247;color:#C8D2E2}
+.bytes .cr{background:#4A3A1E;color:#FFE7B3}.bytes .jk{background:#3A1E26;color:#FFC9D2;text-decoration:line-through}
+.res .ok b{color:var(--lime)}.res .nk b{color:#E58A90}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font:12.5px/1.4 var(--mono);color:var(--mu)}
+.lgd span i{display:inline-block;width:16px;height:12px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.ctrs{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+@media (min-width:640px){.ctrs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.ctrs div{background:var(--chip);border:1px solid var(--card-line);border-radius:8px;padding:6px 8px;font:12.5px/1.3 var(--mono)}
+.ctrs b{display:block;font-size:17px}
+.pipe{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);margin-top:18px}
+@media (min-width:860px){.pipe{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.pipe div{border:1px solid var(--card-line);border-radius:10px;padding:10px 12px;background:var(--card);min-width:0}
+.pipe b{display:block;font:700 13px/1.3 var(--mono);color:var(--acc-ink)}
+</style>
+</head>
+<body>
+
+<header class="band dark hero" style="--acc:var(--cyan)">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="eyebrow">Akıllı Depo · 19 Algoritmalar · A-01..A-05 · 05.12.2026</div>
+    <h1>Bir komutun yolu:<br><span>UART'tan ctrl'a, tekrar ve hata korumasıyla.</span></h1>
+    <p class="lead">PC'den gelen her bayt beş aşamadan geçer: DMA halkasından akışa (A-01), akıştan çerçeveye (A-02), çerçeveden doğrulanmış komuta (A-03), komuttan tekrar denetimine (A-04) ve ctrl turuna (A-05). Her aşama yalnız kendi işini yapar ve hatayı kendi sayacıyla sayar. Bu sayfa A-03 ve A-04'ü canlı gösterir: PC'nin gönderdiği çerçeveler kartın çerçeve katmanından, doğrulamadan ve tekrar algılamadan geçer; cevap (ACK / NACK) baytlarıyla görünür.</p>
+    <div class="kpis">
+      <div class="kpi"><b><em>109</em> + <em>7</em></b><span>birim kontrolü + senaryo geçti</span></div>
+      <div class="kpi"><b><em class="cy">1387</em> çerçeve</b><span>rastgele akışta JS ve C aynı sonuç</span></div>
+      <div class="kpi"><b><em>32</em> kayıt</b><span>tekrar penceresi ≥ 1 s &gt; 450 ms</span></div>
+      <div class="kpi"><b><em>0</em> ikinci yan etki</b><span>aynı SEQ + aynı yük tekrar uygulanmaz</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Bölümler"><div class="wrap" id="navWrap"></div></nav>
+
+<section class="band" id="yol" data-name="Yol" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">01</div>
+      <div><div class="eyebrow">Beş aşama</div><h2>Baytlardan karara</h2></div>
+      <div class="goal"><strong>Kural:</strong> her aşamanın tek sahibi var, aşamalar arasında veri değerle kopyalanır (StreamBuffer, kuyruk). Tam ve doğrulanmış komuttan önce hiçbir yan etki olmaz; her ret yolunun kendi sayacı vardır.</div>
+    </div>
+    <div class="pipe">
+      <div><b>A-01 · UART ISR</b>DMA dairesel 1024 B → <code>rx_stream</code>. Konum her olayda canlı DMA sayacından (NDTR); taşma sayılır, kayıp dönemi artar. <span class="mu">Kartta (Faz 1), H-24.</span></div>
+      <div><b>A-02 · Çerçeve</b>A5 5A arama, başlık, LEN ≤ 117 (kopyalamadan önce; şifreli sürüm 2'de ≤ 101), artımlı CRC, yeniden senkron, 20 ms sessizlik. Maskeli hatta (A1) başlık ya da CRC tutmazsa önce aynı konumda sıradaki aday (H-110). <span class="mu">Kartta, <a href="../../17_Yazilim/01_crc16_frame/crc16_frame.html">17/01 sayfası</a>.</span></div>
+      <div><b>A-03 · Doğrulama</b>VER → TYPE → LEN tablosu → oturum → ayrıştırma; SENSOR → <code>sensor_q</code>, komut → <code>cmd_q</code>, hata → NACK. <span class="mu">Bu sayfa.</span></div>
+      <div><b>A-04 · Tekrar</b>Son 32 güvenilir komut: aynı SEQ + aynı parmak izi → önceki cevap; farklı içerik → SEQ_CONFLICT. <span class="mu">Bu sayfa.</span></div>
+      <div><b>A-05 · Ctrl turu</b>Bildirim ya da 10 ms tik: komutların tamamı, SENSOR'ler sınırlı, periyodik işler, 100 ms'de A-09 / A-10. <span class="mu">Tasarım (bölüm 05).</span></div>
+    </div>
+    <div class="tbl" style="margin-top:16px"><table>
+      <thead><tr><th>Sınır</th><th>Boy / süre</th><th>Dolunca</th><th>Sayaç</th></tr></thead>
+      <tbody>
+        <tr><td>DMA halkası</td><td>1024 B; 1 Mbaud'da 10,24 ms'de dolar, yarı dolu kesmesi 5,12 ms'de bir boşaltır</td><td>-</td><td>-</td></tr>
+        <tr><td><code>rx_stream</code></td><td>ISR → parser bayt akışı</td><td>yazılamayan bayt atılır, kayıp dönemi artar (parser yarım çerçeveyi atar)</td><td><code>rx_drops</code>, <code>rx_loss_epoch</code></td></tr>
+        <tr><td>Yarım çerçeve</td><td>20 ms sessizlik</td><td>atılır; geç gelen bayt eski çerçeveye eklenmez</td><td><code>frame_timeouts</code></td></tr>
+        <tr><td>Yeniden besleme tamponu (<code>rep</code>, A-02)</td><td>128 B (H-110'dan önce 127 B): hatadan sonra yeniden beslenecek baytlar, en çok bir çerçeve</td><td>dolmaz: içine en çok bir çerçevenin baytları girer; LEN, yük kopyalanmadan denetlenir</td><td><code>resyncs</code>, <code>mask_miss</code></td></tr>
+        <tr><td><code>sensor_q</code></td><td>SENSOR (güvenilir değil)</td><td>en yenisi atılır</td><td><code>sensor_q_drop</code></td></tr>
+        <tr><td><code>cmd_q</code></td><td>güvenilir komut</td><td>NACK BUSY (PC tekrar dener)</td><td><code>cmd_q_full</code></td></tr>
+        <tr><td><code>tx_ctrl_q</code></td><td>ACK / NACK / GRANT / ROUTE</td><td>gönderilmez, sayılır (GRANT'ta rezervasyon da yapılmaz: A-06)</td><td><code>tx_ctrl_full</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="why"><b>A-02 maskeli hatta yeniden senkron (H-110, 11.12.2026):</b> ürün firmware'inde çerçevenin ilk 16 baytı anahtardan türeyen bir blokla XOR'lanır (hat maskesi A1, <a href="../A22_sifreli/A22_sifreli_baglanti.html">A-22 sayfası</a>): hatta sabit <code>A5 5A</code> yoktur. Alıcı 72 olası bloğun (<b>aday</b>: 8 el sıkışma + 64 oturum sayacı sınıfı, <code>CTR &amp; 63</code>) maskeli senkronunu arar. İki adayın maskeli senkronu aynı çıkabilir (oturum başına yaklaşık %3,8, her yön ayrı). Eskiden alıcı tutan ilk adayı seçip başlık uymayınca bir bayt ilerliyordu; öteki adayın sınıfındaki her çerçeve oturum boyunca kayboluyordu (kartta HIL-04, FI-07, AT-01, ST-02-t1). Şimdi bir yorum başlıkta (VER, LEN, <code>CTR</code> ya da <code>SEQ</code> uyumu) ya da CRC'de kalırsa <b>aynı konumda</b> senkronu tutan sıradaki yorum denenir: dizin sırasıyla sonraki aday, en sonda maskesiz <code>A5 5A</code>; yalnız hiçbiri tutmazsa bir bayt ilerlenir. Bu yüzden <code>rep</code> 128 B oldu (aynı konumdaki çerçevenin bütün baytları baştan beslenir). CRC'de kalan aday yüzünden sıradaki denenirken CRC hatası bekletilir: zincir sağlam çerçeveyle biterse silinir, bitmezse bir kez sayılır. Uymayan her aday denemesi <code>mask_miss</code>'i bir artırır. Döngü yine sınırlı: her hata ya en az bir bayt ilerletir ya da aynı konumda daha büyük dizinli adaya geçer (en çok 72 aday + maskesiz yorum). C (<code>frame.c</code>), bu sayfanın JS eşi (<code>fr_core.js</code>) ve Python (<code>pc/protocol.py</code>) aynı sırayla dener; testler HT-CR-10 / 11 / 12 (A-22 sayfası), anlatım <a href="../../17_Yazilim/01_crc16_frame/crc16_frame.html">17/01 sayfası</a> 5. sekme. Bu sayfanın laboratuvarı şifresiz sürüm 1 çerçevelerle çalışır; orada maske adayı yoktur.</div>
+  </div>
+</section>
+
+<section class="band dark" id="lab" data-name="Laboratuvar" style="--acc:var(--lime)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">02</div>
+      <div><div class="eyebrow">Canlı, kodla eşli</div><h2>Komut laboratuvarı</h2></div>
+      <div class="goal"><strong>Nasıl kullanılır:</strong> bir senaryo seçin. <b>Sonraki gönderim</b> PC'nin bir sonraki gönderimini kartın çerçeve katmanından geçirir; kararların kod satırları sağda yanar. <b>Adım</b> o gönderimin karar satırlarını değişkenleriyle tek tek gösterir. Her gönderimin altında kartın cevabı (baytlarıyla) ya da neden cevap olmadığı yazar. Kart oturumu 0x4242; ctrl yerine sabit karar: JOB önceliği 1'den büyükse NACK BAD_ARG, diğerleri uygulanır.</div>
+    </div>
+    <div class="chips" id="scChips" role="group" aria-label="Senaryo"></div>
+    <p class="scnote" id="scNote"></p>
+    <div class="ctl">
+      <button class="btn pri" id="bNext" type="button">Sonraki gönderim</button>
+      <button class="btn" id="bStep" type="button">Adım</button>
+      <button class="btn" id="bAll" type="button">Hepsini gönder</button>
+      <button class="btn" id="bReset" type="button">Sıfırla</button>
+    </div>
+    <div class="lab split">
+      <div class="panel">
+        <div class="lgd">
+          <span><i style="background:#3A2E52"></i>SYNC A5 5A</span><span><i style="background:#1E3A4A"></i>VER TYPE LEN SESSION SEQ</span>
+          <span><i style="background:#253247"></i>yük</span><span><i style="background:#4A3A1E"></i>CRC</span><span><i style="background:#3A1E26"></i>gürültü / eksik</span>
+        </div>
+        <ul class="items" id="items"></ul>
+        <div class="ctrs">
+          <div><b id="cOk">0</b>sağlam çerçeve</div><div><b id="cCrc">0</b>CRC / LEN hatası</div><div><b id="cJunk">0</b>gürültü bayt</div>
+          <div><b id="cTmo">0</b>zaman aşımı</div><div><b id="cSen">0</b>sensor_q</div><div><b id="cCmd">0</b>cmd_q</div>
+          <div><b id="cRep">0</b>tekrar</div><div><b id="cCon">0</b>çakışma</div><div><b id="cAck">0</b>ACK</div><div><b id="cNack">0</b>NACK</div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Kod: App/Src/protocol.c, dedup.c</h3>
+        <div class="codev" id="cvCode"></div>
+        <div id="cvVars"></div>
+      </div>
+    </div>
+    <div class="note warn"><b>Sadeleştirme:</b> ctrl'un komut işleme mantığı (olay uygulama, iş ekleme, STOP) bu sayfada sabit bir kararla temsil edilir; gerçek kararlar A-06..A-15 sayfalarında. Çerçeve katmanı ve doğrulama sadeleştirilmedi: <code>fr_core.js</code> = <code>frame.c</code>, <code>proto.js</code> = <code>protocol.c</code> + <code>dedup.c</code>.</div>
+  </div>
+</section>
+
+<section class="band tint" id="dogrulama" data-name="Doğrulama" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">03</div>
+      <div><div class="eyebrow">A-03 · protocol_route</div><h2>Doğrulama sırası ve nedeni</h2></div>
+      <div class="goal"><strong>Sıra:</strong> her adım bir öncekinin güvenilir olmasına dayanır. Sürüm yanlışsa tip alanına da güvenilmez; tip bilinmiyorsa uzunluk tablosu yoktur; uzunluk tutmuyorsa yük okunmaz.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Adım</th><th>Koşul</th><th>Sonuç</th><th>Neden</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>VER ≠ 1</td><td>at, cevap yok (<code>frame_err_ver</code>)</td><td>Başlık biçimi bilinmiyor; NACK'in SEQ ve TYPE alanları da yanlış olabilir</td></tr>
+        <tr><td>2</td><td>TYPE 0x01..0x0B değil</td><td>NACK UNKNOWN_TYPE</td><td>Bring-up tipleri (TEST_REQ, DEMO_*) ürün derlemesinde yok</td></tr>
+        <tr><td>3</td><td>LEN, tipin aralığında değil</td><td>NACK BAD_LEN</td><td>Sabit tablo (08_Protokol bölüm 6); WORLD_SYNC 7..117, diğerleri sabit</td></tr>
+        <tr><td>4a</td><td>HELLO</td><td>oturumdan bağımsız kabul, parser HELLO_RSP ile cevaplar</td><td>PC oturumu HELLO ile öğrenir (oturum 0 olabilir)</td></tr>
+        <tr><td>4b</td><td>SENSOR ve oturum ≠ kartınki</td><td>sessizce at (<code>sensor_stale</code>)</td><td>10 Hz × 8 robot NACK hattı doldururdu</td></tr>
+        <tr><td>4c</td><td>diğerleri ve oturum ≠ kartınki</td><td>NACK STALE_SESSION</td><td>Reset öncesi izinler ve işler uygulanmaz</td></tr>
+        <tr><td>5</td><td>SENSOR</td><td>ayrıştır (büyük endian) → <code>sensor_q</code></td><td>Güvenilir değil, en yenisi geçerli</td></tr>
+        <tr><td>6</td><td>komut</td><td>değerle kopyala, parmak izi = CRC16(TYPE + yük) → <code>cmd_q</code>, sonra ctrl'a bildirim</td><td>Parser'ın çerçeve tamponu bir sonraki çerçevede değişir; alan aralıkları (robot, düğüm) ctrl'da, dünya durumuna göre</td></tr>
+      </tbody>
+    </table></div>
+    <div class="why"><b>Kullanıcı girdisi cevaba yansıtılmaz:</b> NACK yalnız SEQ, TYPE ve sabit neden kodu taşır; yükten bir şey geri gönderilmez.</div>
+  </div>
+</section>
+
+<section class="band neon" id="tekrar" data-name="Tekrar" style="--acc:var(--lime);--acc-ink:var(--lime-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">04</div>
+      <div><div class="eyebrow">A-04 · dedup</div><h2>Aynı komut iki kez uygulanmaz</h2></div>
+      <div class="goal"><strong>Kabul ile uygulama ayrı:</strong> ACK "uygulandı" demektir. PC cevap alamazsa aynı SEQ ve aynı yükle en çok 3 kez tekrar gönderir (150 ms arayla). Kart tekrarı parmak iziyle tanır ve ilk cevabı yeniden gönderir.</div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>Kayıt ve arama</h3>
+        <pre class="code"><span class="l">kayıt = { seq, type, fp = CRC16(TYPE+yük), nack, code, info }   // 32 kayıtlık halka</span><span class="l">dedup_check: en yeniden en eskiye, ilk SEQ eşleşmesi:</span><span class="l">    type ve fp aynı → REPLAY (ACK ise ACK DUPLICATE, NACK ise aynı NACK)</span><span class="l">    farklı         → CONFLICT (NACK SEQ_CONFLICT)</span><span class="l">    yok            → NEW (ctrl uygular, cevap dedup_store ile yazılır)</span><span class="l">yeni oturum → dedup_init (halka boşalır)</span></pre>
+      </div>
+      <div class="card">
+        <h3>Pencere hesabı</h3>
+        <ul>
+          <li>PC tekrar penceresi: 3 × 150 ms = 450 ms.</li>
+          <li>En kötü güvenilir komut hızı ~30/s (deprem sonrası olay patlaması): 32 kayıt ≥ 1 s.</li>
+          <li>1 s &gt; 450 ms: tekrar her zaman pencerenin içinde kalır. "Tekrar penceresi" senaryosu pencerenin dışını bilerek gösterir (33 komut sonra en eskisinin tekrarı yeni sayılır).</li>
+          <li>NACK cevapları da yazılır: ctrl'un reddettiği komutun tekrarı aynı reddi alır (yeniden değerlendirilmez).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="ctrl" data-name="A-01, A-05" style="--acc:var(--amber);--acc-ink:var(--amber-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">05</div>
+      <div><div class="eyebrow">Uçlardaki iki aşama</div><h2>UART kesmesi ve ctrl turu</h2></div>
+      <div class="goal"><strong>Durum:</strong> A-01 kartta çalışıyor (Faz 1 bring-up, HW-02/07 testleri, hata raporu H-24). A-05 tasarım; ctrl_task ürün entegrasyonunda yazılacak ve bu sayfadaki modülleri çağıracak.</div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>A-01 · <code>uart_rx_drain</code> (ISR)</h3>
+        <pre class="code"><span class="l">pos = (NDTR ≥ 1024) ? 0 : 1024 − NDTR        // canlı yer; HT/TC'nin sabit size'ı kullanılmaz (H-24)</span><span class="l">pos == last: dön</span><span class="l">n1 = pos > last ? pos − last : 1024 − last  ; sarma varsa ikinci parça [0, pos)</span><span class="l">gönderilemeyen → rx_drops += ; rx_loss_epoch++</span><span class="l">rx_ts_q ← {rx_total, timer_us}               // gecikme ölçümü (A-17)</span><span class="l">last = pos ; portYIELD_FROM_ISR(woken)</span></pre>
+        <div class="why"><b>Neden canlı sayaç:</b> USART ve DMA kesmeleri aynı öncelikte; ikisi birlikte beklerse IDLE önce işlenir, ardından gelen yarı dolu kesmesinin sabit değeri geri gitmiş görünür, sarma sanılır ve bir tur önceki baytlar yeniden verilirdi (kartta bulundu).</div>
+      </div>
+      <div class="card">
+        <h3>A-05 · ctrl turu</h3>
+        <pre class="code"><span class="l">bekle: bildirim (BIT_INPUT, BIT_QUAKE) ya da 10 ms tik (BIT_TICK, tick kancası)</span><span class="l">cmd_q: hepsi (≤ 16)   → dedup_check → uygula → ACK/NACK → dedup_store</span><span class="l">sensor_q: en çok 32   → world_apply_sensor</span><span class="l">tik: GRANT denemeleri (A-06), STOP tekrar, bağlantı (A-14)</span><span class="l">100 ms: dispatch_step (A-09), deadlock_step (A-10)</span><span class="l">dünya değiştiyse ekran görünümü ; health_pulse</span></pre>
+        <div class="why"><b>Bütçe (216 MHz, tahmin):</b> 16 komut × ~5 µs + 32 SENSOR × ~2 µs + periyodik ~50 µs → normal ≤ 0,3 ms, deprem sonrası en kötü ≤ 1 ms. Kartta ölçüldü (HIL-01..14, tick kancalı firmware, TASKS): ortalama tur en çok 79 µs, en uzun tur 1045 µs (HIL-03).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="testler" data-name="Testler" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">06</div>
+      <div><div class="eyebrow">Önce koşullar, sonra kod</div><h2>Test koşulları ve sonuçlar</h2></div>
+      <div class="goal"><strong>Üç katman:</strong> (1) C birim testleri, (2) yedi senaryonun beklenen cevap dizisi Node'da denetlenir, (3) sabit tohumlu rastgele bayt akışı (her tür çerçeve, tekrar, çakışma, eski oturum, yanlış uzunluk, bilinmeyen tip, yanlış sürüm, bozuk CRC, gürültü, rastgele parçalama ve 25 ms boşluklar) JS ve C zincirinden geçirilip sonuçlar satır satır karşılaştırılır. Komut: <code>mingw32-make -C tests/host</code>.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>ID</th><th>Neyi doğrular</th><th>Girdi</th><th>Beklenen / ölçüt</th><th>Yöntem</th><th>Sonuç</th></tr></thead>
+      <tbody>
+        <tr><td class="id">HT-PR-01</td><td>Sürüm</td><td>VER 2 / 3 (iç protokol 1)</td><td>at, NACK yok</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PR-02</td><td>Bilinmeyen tip</td><td>0x00, 0x0C, 0x55, 0x81</td><td>NACK UNKNOWN_TYPE</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PR-03</td><td>Uzunluk tablosu</td><td>her tipte min−1, min, max, max+1</td><td>sınırlar geçer, dışı BAD_LEN</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PR-04</td><td>HELLO</td><td>oturum 0 ve başka oturum</td><td>ikisi de PR_HELLO</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PR-05, 06</td><td>Oturum</td><td>eski oturumlu SENSOR, EVENT; kısa HELLO</td><td>SENSOR sessiz; EVENT STALE_SESSION; LEN oturumdan önce</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PR-07</td><td>SENSOR çözme</td><td>12 B, robot_seq 0x1234</td><td>bütün alanlar doğru (büyük endian)</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PR-08</td><td>Komut kopyası, parmak izi</td><td>JOB; "123456789"</td><td>alanlar kopyalandı; 0x29B1; tek bayt farkı izi değiştirir</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PR-09</td><td>ACK / NACK yükü</td><td>SEQ 0xBEEF, 0x0102</td><td>6 B / 4 B, büyük endian</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PR-10</td><td>Zincir</td><td>HELLO, JOB, tekrar, çakışma, bozuk CRC, eski oturum</td><td>HELLO; ACK; DUPLICATE; CONFLICT; çerçeve hatası; STALE_SESSION</td><td>C birim (frame + protocol + dedup)</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DD-01..08</td><td>Tekrar algılama</td><td>boş; tekrar; çakışma (yük, tip); 33 kayıt; SEQ sarması; yeniden yazılan SEQ; yeni oturum; sayaçlar</td><td>NEW; REPLAY; CONFLICT; en eski düşer; ayrı kayıtlar; yenisi bulunur, NACK da tekrarlanır; NEW; 1/1</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-PR-01..07</td><td>Senaryolar</td><td>bölüm 02'deki yedi senaryo</td><td>her gönderimin cevabı senaryo notundaki gibi</td><td>Node</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PR-12</td><td>Sayfa = kod</td><td>1500 gönderimlik sabit tohumlu akış</td><td>her çerçeve sonucu ve sayaçlar JS ve C'de aynı</td><td>akış + C'de yeniden oynatma</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn"><b>Sınanmayan:</b> kartta parser_task ve ctrl_task içinde çağrı, kuyruk doluluğu (BUSY) ve zamanlama (ürün entegrasyonu, IT testleri); A-01'in kart testleri Faz 1 raporunda.</div>
+    <div class="lbl">Test çıktısı (make, bu sayfa üretilirken)</div>
+    <pre class="code"><span class="l">PASS protocol HT-PR-01..09</span><span class="l">PASS dedup HT-DD-01..08</span><span class="l">PASS protocol HT-PR-10 (zincir: HELLO, JOB, tekrar, çakışma, bozuk CRC, eski oturum)</span><span class="l">PASS proto_test (109 kontrol, 1387 kayıtlı çerçeve sonucu)</span><span class="l">PASS SC-PR-01 Komut ve tekrarı: HELLO_RSP,ACK,ACK DUPLICATE,ACK</span><span class="l">PASS SC-PR-02 Aynı SEQ, farklı yük: ACK,NACK SEQ_CONFLICT</span><span class="l">PASS SC-PR-03 Reset sonrası eski oturum: NACK STALE_SESSION,-,HELLO_RSP,ACK</span><span class="l">PASS SC-PR-04 Biçim hataları: -,NACK UNKNOWN_TYPE,NACK BAD_LEN,-,ACK</span><span class="l">PASS SC-PR-05 Gürültü, yükte A5 5A, yarım çerçeve: ACK,-,-,ACK</span><span class="l">PASS SC-PR-06 Tekrar penceresi (32 kayıt): ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK,ACK DUPLICATE</span><span class="l">PASS SC-PR-07 SENSOR akışı ve ctrl reddi: sensor_q,sensor_q,sensor_q,sensor_q,NACK BAD_ARG,NACK BAD_ARG</span><span class="l">akış: 1459 parça, 1387 çerçeve sonucu (yeni 575, tekrar 119, çakışma 66, NACK 182, SENSOR 198, eski oturum SENSOR 80, VER 35, çerçeve hatası 73, zaman aşımı 36)</span><span class="l">PASS HT-PR-12 fr_core.js + proto.js = frame.c + protocol.c + dedup.c: 1387 çerçeve sonucu ve sayaçlar satır satır aynı</span></pre>
+  </div>
+</section>
+
+<section class="band" id="kod" data-name="Kod" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">07</div>
+      <div><div class="eyebrow">Tam kaynak</div><h2>Kod</h2></div>
+      <div class="goal"><strong>Sayfa kodla birlikte üretilir:</strong> vurgu çapaları C kodunda aranır; kod değişip sayfa yeniden üretilmezse <code>make -C tests/host</code> geçmez.</div>
+    </div>
+    <details><summary><b>protocol.h</b> · App/Inc/protocol.h</summary><pre class="code"><span class="l"><span class="c">/* Parser doğrulaması ve yönlendirme (A-03): FRAME_OK çerçevenin sürüm, tip, uzunluk ve oturumunu denetler; SENSOR&#x27;ü</span></span><span class="l"><span class="c">   ayrıştırır, komutu ctrl için kopyalar (alan aralıkları ctrl&#x27;da). Saf modül: parser_task çağırır, kuyruk ve notify</span></span><span class="l"><span class="c">   işini kendisi yapar. JS eşi tools/html/19_algo/common/proto.js; host testi HT-PR. */</span></span><span class="l">#ifndef PROTOCOL_H</span><span class="l">#define PROTOCOL_H</span><span class="l"></span><span class="l">#include &quot;frame.h&quot;</span><span class="l"></span><span class="l">#define PROTO_VER       1U</span><span class="l"></span><span class="l">enum                                    <span class="c">// PC → Kart (08_Protokol 4.1)</span></span><span class="l">{</span><span class="l">    P2B_HELLO = 0x01,</span><span class="l">    P2B_WORLD_SYNC = 0x02,</span><span class="l">    P2B_SENSOR = 0x03,</span><span class="l">    P2B_EVENT = 0x04,</span><span class="l">    P2B_RELEASE = 0x05,</span><span class="l">    P2B_JOB = 0x06,</span><span class="l">    P2B_STOP_REQ = 0x07,</span><span class="l">    P2B_RESUME_REQ = 0x08,</span><span class="l">    P2B_CONFIG = 0x09,</span><span class="l">    P2B_INJECT = 0x0A,</span><span class="l">    P2B_MAINT_CLEAR = 0x0B,</span><span class="l">    P2B_KEY_SET = 0x0C,                 <span class="c">// A2: yeni uzun dönem anahtar (16 B), bağlantı katmanında işlenir</span></span><span class="l">    P2B_DIAG = 0x0D,                    <span class="c">// A5: robot arıza durumu ve en yüksek hızı (4 B, 10 Hz, güvenilir değil)</span></span><span class="l">    P2B_MOVE = 0x0E,                    <span class="c">// A10: robotun işini başka robota devret (from, to)</span></span><span class="l">    P2B_GOTO = 0x0F                     <span class="c">// A9 GIT: boştaki robotu düğüme gönder (robot, düğüm)</span></span><span class="l">};</span><span class="l"></span><span class="l">enum                                    <span class="c">// Kart → PC, parser&#x27;ın ürettikleri</span></span><span class="l">{</span><span class="l">    B2P_HELLO_RSP = 0x81,</span><span class="l">    B2P_ACK = 0x87,</span><span class="l">    B2P_NACK = 0x88</span><span class="l">};</span><span class="l"></span><span class="l">typedef enum                            <span class="c">// 08_Protokol 4.2.1</span></span><span class="l">{</span><span class="l">    NACK_BAD_LEN = 1,</span><span class="l">    NACK_UNKNOWN_TYPE,</span><span class="l">    NACK_STALE_SESSION,</span><span class="l">    NACK_SEQ_CONFLICT,</span><span class="l">    NACK_BUSY,</span><span class="l">    NACK_BAD_STATE,</span><span class="l">    NACK_BAD_ARG,</span><span class="l">    NACK_NOT_READY,</span><span class="l">    NACK_QUEUE_FULL</span><span class="l">} NackReason;</span><span class="l"></span><span class="l">typedef enum</span><span class="l">{</span><span class="l">    ACK_APPLIED = 0,</span><span class="l">    ACK_DUPLICATE,                      <span class="c">// tekrar gelen komut: ilk cevap APPLIED idi, yan etki yok</span></span><span class="l">    ACK_STORED                          <span class="c">// WORLD_SYNC parçası saklandı</span></span><span class="l">} AckResult;</span><span class="l"></span><span class="l">typedef enum</span><span class="l">{</span><span class="l">    PR_SENSOR = 0,                      <span class="c">// sensor_q&#x27;ya</span></span><span class="l">    PR_CMD,                             <span class="c">// cmd_q&#x27;ya (güvenilir komut)</span></span><span class="l">    PR_HELLO,                           <span class="c">// parser HELLO_RSP ile cevaplar</span></span><span class="l">    PR_NACK,                            <span class="c">// parser NACK gönderir (nack alanı)</span></span><span class="l">    PR_DROP_VER,                        <span class="c">// sürüm yanlış: biçim güvenilmez, cevap yok</span></span><span class="l">    PR_DROP_STALE,                      <span class="c">// eski oturumlu SENSOR / DIAG: sessizce atılır (NACK hattı doldururdu)</span></span><span class="l">    PR_DIAG                             <span class="c">// diag_q&#x27;ya (A5, A19: konumdan sonra gelir)</span></span><span class="l">} PrRoute;</span><span class="l"></span><span class="l">#define SENSOR_LEN_OLD  12U             <span class="c">// konumsuz biçim (A4 öncesi araçlar)</span></span><span class="l">#define SENSOR_LEN      20U             <span class="c">// A4: + x, y (cm), yön (derece), gerçek hız (cm/s)</span></span><span class="l"></span><span class="l">enum                                    <span class="c">// DIAG arıza bitleri (A5)</span></span><span class="l">{</span><span class="l">    DF_MOTOR = 0x01,</span><span class="l">    DF_SENSOR = 0x02,</span><span class="l">    DF_AUTOPILOT = 0x04,</span><span class="l">    DF_COMM = 0x08,</span><span class="l">    DF_BATTERY = 0x10</span><span class="l">};</span><span class="l"></span><span class="l">typedef struct                          <span class="c">// SENSOR yükü (12 B; 20 B&#x27;de konum da)</span></span><span class="l">{</span><span class="l">    uint8_t robot;</span><span class="l">    uint16_t robot_seq;</span><span class="l">    uint8_t loc_kind;                   <span class="c">// 0 kutu/yuva, 1 araç şeridi / dar geçit, 2 güvenlik şeridi</span></span><span class="l">    uint8_t loc_id;                     <span class="c">// kaynak 0..62</span></span><span class="l">    uint8_t progress;</span><span class="l">    uint8_t toward;</span><span class="l">    uint8_t state;</span><span class="l">    uint8_t grant_gen_seen;</span><span class="l">    uint8_t stop_gen_seen;</span><span class="l">    uint8_t speed_pct;</span><span class="l">    uint8_t flags;</span><span class="l">    uint16_t x_cm;                      <span class="c">// A4: harita koordinatı (1 px = 10 cm); 12 B biçimde 0</span></span><span class="l">    uint16_t y_cm;</span><span class="l">    uint16_t heading_deg;               <span class="c">// 0..359, 0 = +x, saat yönünde (ekranda y aşağı)</span></span><span class="l">    uint16_t speed_cmps;                <span class="c">// ölçülen hız</span></span><span class="l">} SensorMsg;</span><span class="l"></span><span class="l">typedef struct                          <span class="c">// DIAG yükü (4 B, A5); seri hat sırayı korur, sıra numarası gerekmez</span></span><span class="l">{</span><span class="l">    uint8_t robot;</span><span class="l">    uint8_t faults;                     <span class="c">// DF_* bitleri; 0 sağlam</span></span><span class="l">    uint16_t vmax_cmps;                 <span class="c">// A8: robotun en yüksek hızı (operatör HIZ komutuyla değişir)</span></span><span class="l">} DiagMsg;</span><span class="l"></span><span class="l">typedef struct                          <span class="c">// cmd_q kaydı: komut değerle kopyalanır (parser&#x27;ın tamponu bir sonraki çerçevede değişir)</span></span><span class="l">{</span><span class="l">    uint8_t type;</span><span class="l">    uint8_t len;</span><span class="l">    uint16_t seq;</span><span class="l">    uint16_t fp;                        <span class="c">// parmak izi: CRC16(TYPE + yük), tekrar algılama (A-04)</span></span><span class="l">    uint32_t t_rx_us;                   <span class="c">// ilk baytın geldiği an (A-17)</span></span><span class="l">    uint8_t p[FRAME_LEN_MAX];</span><span class="l">} Cmd;</span><span class="l"></span><span class="l">typedef struct</span><span class="l">{</span><span class="l">    uint8_t route;                      <span class="c">// PrRoute</span></span><span class="l">    uint8_t nack;                       <span class="c">// PR_NACK&#x27;te neden</span></span><span class="l">    Cmd cmd;                            <span class="c">// PR_CMD ve PR_HELLO</span></span><span class="l">    SensorMsg sensor;                   <span class="c">// PR_SENSOR</span></span><span class="l">    DiagMsg diag;                       <span class="c">// PR_DIAG</span></span><span class="l">} ProtoOut;</span><span class="l"></span><span class="l">int proto_len_ok(uint8_t type, uint8_t len);                          <span class="c">// 1 tabloda; 0 değil; -1 bilinmeyen tip</span></span><span class="l">uint16_t proto_fp(uint8_t type, const uint8_t *p, uint8_t len);      <span class="c">// CRC16(TYPE + yük)</span></span><span class="l"><span class="c">/* FRAME_OK çerçeveyi denetler ve yönlendirir; dönüş PrRoute (out-&gt;route ile aynı). */</span></span><span class="l">uint8_t protocol_route(const FrameView *v, uint16_t session, uint32_t t_rx_us, ProtoOut *out);</span><span class="l">size_t proto_ack(uint8_t out[6], uint16_t seq, uint8_t type, uint8_t result, uint16_t info);   <span class="c">// ACK yükü (6 B)</span></span><span class="l">size_t proto_nack(uint8_t out[4], uint16_t seq, uint8_t type, uint8_t reason);                <span class="c">// NACK yükü (4 B)</span></span><span class="l"></span><span class="l">#endif</span></pre></details>
+    <details><summary><b>protocol.c</b> · App/Src/protocol.c (A-03)</summary><pre class="code"><span class="l"><span class="c">/* Parser doğrulaması (A-03): sıra sürüm → tip → uzunluk → oturum → ayrıştırma. Tam ve doğrulanmış çerçeveden önce</span></span><span class="l"><span class="c">   hiçbir yan etki yok; kullanıcı girdisi cevaba geri yansıtılmaz (yalnız SEQ ve TYPE). Saf modül, tek çağıran</span></span><span class="l"><span class="c">   parser_task. */</span></span><span class="l">#include &quot;protocol.h&quot;</span><span class="l"></span><span class="l">#include &quot;crc16.h&quot;</span><span class="l"></span><span class="l">#include &lt;string.h&gt;</span><span class="l"></span><span class="l">typedef struct</span><span class="l">{</span><span class="l">    uint8_t min;</span><span class="l">    uint8_t max;</span><span class="l">} LenRange;</span><span class="l"></span><span class="l"><span class="c">/* 08_Protokol bölüm 6: tip başına izinli LEN; indeks TYPE (0x01..0x0F). */</span></span><span class="l">static const LenRange len_tab[P2B_GOTO + 1] =</span><span class="l">{</span><span class="l">    [P2B_HELLO] = { 3U, 3U },</span><span class="l">    [P2B_WORLD_SYNC] = { 7U, 117U },            <span class="c">// 4 B başlık + en az bir 3 B kayıt (END)</span></span><span class="l">    [P2B_SENSOR] = { SENSOR_LEN_OLD, SENSOR_LEN },  <span class="c">// 12: konumsuz eski biçim; 20: konumlu (A4)</span></span><span class="l">    [P2B_EVENT] = { 8U, 8U },</span><span class="l">    [P2B_RELEASE] = { 4U, 4U },</span><span class="l">    [P2B_JOB] = { 5U, 8U },                     <span class="c">// 8: sabit robot + son süre s (A9)</span></span><span class="l">    [P2B_STOP_REQ] = { 2U, 2U },</span><span class="l">    [P2B_RESUME_REQ] = { 1U, 1U },</span><span class="l">    [P2B_CONFIG] = { 11U, 12U },                <span class="c">// 12: fleet baytı (K-25, robot seçimi)</span></span><span class="l">    [P2B_INJECT] = { 5U, 5U },</span><span class="l">    [P2B_MAINT_CLEAR] = { 2U, 2U },</span><span class="l">    [P2B_KEY_SET] = { 16U, 16U },               <span class="c">// bağlantı katmanı işler; buraya gelmez</span></span><span class="l">    [P2B_DIAG] = { 4U, 4U },</span><span class="l">    [P2B_MOVE] = { 2U, 2U },</span><span class="l">    [P2B_GOTO] = { 2U, 2U },</span><span class="l">};</span><span class="l"></span><span class="l">int proto_len_ok(uint8_t type, uint8_t len)</span><span class="l">{</span><span class="l">    if ((type == 0U) || (type &gt; P2B_GOTO))</span><span class="l">    {</span><span class="l">        return -1;                              <span class="c">// PC → Kart tipi değil</span></span><span class="l">    }</span><span class="l">    if ((type == P2B_SENSOR) || (type == P2B_JOB))</span><span class="l">    {</span><span class="l">        return ((len == len_tab[type].min) || (len == len_tab[type].max)) ? 1 : 0;   <span class="c">// iki biçim: kısa ya da uzun (A4, A9)</span></span><span class="l">    }</span><span class="l">    return ((len &gt;= len_tab[type].min) &amp;&amp; (len &lt;= len_tab[type].max)) ? 1 : 0;</span><span class="l">}</span><span class="l"></span><span class="l">uint16_t proto_fp(uint8_t type, const uint8_t *p, uint8_t len)</span><span class="l">{</span><span class="l">    uint16_t c = crc16_step(CRC16_INIT, type);</span><span class="l"></span><span class="l">    for (uint8_t i = 0; i &lt; len; ++i)</span><span class="l">    {</span><span class="l">        c = crc16_step(c, p[i]);</span><span class="l">    }</span><span class="l">    return c;</span><span class="l">}</span><span class="l"></span><span class="l">static uint16_t be16(const uint8_t *p)</span><span class="l">{</span><span class="l">    return (uint16_t)(((uint16_t)p[0] &lt;&lt; 8) | p[1]);</span><span class="l">}</span><span class="l"></span><span class="l">uint8_t protocol_route(const FrameView *v, uint16_t session, uint32_t t_rx_us, ProtoOut *out)</span><span class="l">{</span><span class="l">    memset(out, 0, sizeof(*out));</span><span class="l">    if (v-&gt;ver != PROTO_VER)</span><span class="l">    {</span><span class="l">        out-&gt;route = PR_DROP_VER;               <span class="c">// biçim güvenilmez: NACK&#x27;in alanlarına da güvenilmez</span></span><span class="l">        return out-&gt;route;</span><span class="l">    }</span><span class="l">    int ok = proto_len_ok(v-&gt;type, v-&gt;len);</span><span class="l">    if (ok &lt; 0)</span><span class="l">    {</span><span class="l">        out-&gt;route = PR_NACK;</span><span class="l">        out-&gt;nack = NACK_UNKNOWN_TYPE;</span><span class="l">        return out-&gt;route;</span><span class="l">    }</span><span class="l">    if (ok == 0)</span><span class="l">    {</span><span class="l">        out-&gt;route = PR_NACK;</span><span class="l">        out-&gt;nack = NACK_BAD_LEN;</span><span class="l">        return out-&gt;route;</span><span class="l">    }</span><span class="l">    if ((v-&gt;type != P2B_HELLO) &amp;&amp; (v-&gt;session != session))</span><span class="l">    {</span><span class="l">        if ((v-&gt;type == P2B_SENSOR) || (v-&gt;type == P2B_DIAG))</span><span class="l">        {</span><span class="l">            out-&gt;route = PR_DROP_STALE;         <span class="c">// 50 Hz × 8 robot NACK hattı doldururdu</span></span><span class="l">            return out-&gt;route;</span><span class="l">        }</span><span class="l">        out-&gt;route = PR_NACK;</span><span class="l">        out-&gt;nack = NACK_STALE_SESSION;         <span class="c">// reset öncesi izinler uygulanmaz</span></span><span class="l">        return out-&gt;route;</span><span class="l">    }</span><span class="l">    if (v-&gt;type == P2B_SENSOR)</span><span class="l">    {</span><span class="l">        const uint8_t *p = v-&gt;payload;</span><span class="l">        SensorMsg *s = &amp;out-&gt;sensor;</span><span class="l"></span><span class="l">        s-&gt;robot = p[0];</span><span class="l">        s-&gt;robot_seq = be16(&amp;p[1]);</span><span class="l">        s-&gt;loc_kind = p[3];</span><span class="l">        s-&gt;loc_id = p[4];</span><span class="l">        s-&gt;progress = p[5];</span><span class="l">        s-&gt;toward = p[6];</span><span class="l">        s-&gt;state = p[7];</span><span class="l">        s-&gt;grant_gen_seen = p[8];</span><span class="l">        s-&gt;stop_gen_seen = p[9];</span><span class="l">        s-&gt;speed_pct = p[10];</span><span class="l">        s-&gt;flags = p[11];</span><span class="l">        if (v-&gt;len == SENSOR_LEN)</span><span class="l">        {</span><span class="l">            s-&gt;x_cm = be16(&amp;p[12]);</span><span class="l">            s-&gt;y_cm = be16(&amp;p[14]);</span><span class="l">            s-&gt;heading_deg = be16(&amp;p[16]);</span><span class="l">            s-&gt;speed_cmps = be16(&amp;p[18]);</span><span class="l">        }</span><span class="l">        out-&gt;route = PR_SENSOR;</span><span class="l">        return out-&gt;route;</span><span class="l">    }</span><span class="l">    if (v-&gt;type == P2B_DIAG)</span><span class="l">    {</span><span class="l">        const uint8_t *p = v-&gt;payload;</span><span class="l">        DiagMsg *d = &amp;out-&gt;diag;</span><span class="l"></span><span class="l">        d-&gt;robot = p[0];</span><span class="l">        d-&gt;faults = p[1];</span><span class="l">        d-&gt;vmax_cmps = be16(&amp;p[2]);</span><span class="l">        out-&gt;route = PR_DIAG;</span><span class="l">        return out-&gt;route;</span><span class="l">    }</span><span class="l">    Cmd *c = &amp;out-&gt;cmd;</span><span class="l"></span><span class="l">    c-&gt;type = v-&gt;type;</span><span class="l">    c-&gt;len = v-&gt;len;</span><span class="l">    c-&gt;seq = v-&gt;seq;</span><span class="l">    c-&gt;fp = proto_fp(v-&gt;type, v-&gt;payload, v-&gt;len);</span><span class="l">    c-&gt;t_rx_us = t_rx_us;</span><span class="l">    memcpy(c-&gt;p, v-&gt;payload, v-&gt;len);           <span class="c">// LEN tablodan geçti: ≤ 117</span></span><span class="l">    out-&gt;route = (v-&gt;type == P2B_HELLO) ? PR_HELLO : PR_CMD;</span><span class="l">    return out-&gt;route;</span><span class="l">}</span><span class="l"></span><span class="l">size_t proto_ack(uint8_t out[6], uint16_t seq, uint8_t type, uint8_t result, uint16_t info)</span><span class="l">{</span><span class="l">    out[0] = (uint8_t)(seq &gt;&gt; 8);</span><span class="l">    out[1] = (uint8_t)seq;</span><span class="l">    out[2] = type;</span><span class="l">    out[3] = result;</span><span class="l">    out[4] = (uint8_t)(info &gt;&gt; 8);</span><span class="l">    out[5] = (uint8_t)info;</span><span class="l">    return 6U;</span><span class="l">}</span><span class="l"></span><span class="l">size_t proto_nack(uint8_t out[4], uint16_t seq, uint8_t type, uint8_t reason)</span><span class="l">{</span><span class="l">    out[0] = (uint8_t)(seq &gt;&gt; 8);</span><span class="l">    out[1] = (uint8_t)seq;</span><span class="l">    out[2] = type;</span><span class="l">    out[3] = reason;</span><span class="l">    return 4U;</span><span class="l">}</span></pre></details>
+    <details><summary><b>dedup.h</b>, <b>dedup.c</b> · A-04</summary><pre class="code"><span class="l"><span class="c">/* Tekrar algılama (A-04): son 32 güvenilir komutun (SEQ, tip, parmak izi, cevap) kaydı. Aynı SEQ + aynı parmak izi →</span></span><span class="l"><span class="c">   önceki cevap yeniden gönderilir, ikinci yan etki yok; aynı SEQ + farklı içerik → NACK SEQ_CONFLICT. Saf modül, tek</span></span><span class="l"><span class="c">   yazar ctrl_task. JS eşi tools/html/19_algo/common/proto.js; host testi HT-DD. */</span></span><span class="l">#ifndef DEDUP_H</span><span class="l">#define DEDUP_H</span><span class="l"></span><span class="l">#include &lt;stdint.h&gt;</span><span class="l"></span><span class="l">#define DEDUP_N     32U                 <span class="c">// pencere: en kötü ~30 güvenilir komut/s → ≥ 1 s &gt; PC tekrar penceresi 450 ms</span></span><span class="l"></span><span class="l">typedef enum</span><span class="l">{</span><span class="l">    DD_NEW = 0,</span><span class="l">    DD_REPLAY,                          <span class="c">// önceki cevap aynen (ACK APPLIED ise ACK DUPLICATE)</span></span><span class="l">    DD_CONFLICT                         <span class="c">// aynı SEQ, farklı tip ya da yük</span></span><span class="l">} DedupResult;</span><span class="l"></span><span class="l">typedef struct</span><span class="l">{</span><span class="l">    uint16_t seq;</span><span class="l">    uint8_t type;</span><span class="l">    uint8_t used;</span><span class="l">    uint16_t fp;                        <span class="c">// CRC16(TYPE + yük)</span></span><span class="l">    uint8_t nack;                       <span class="c">// 0: cevap ACK, 1: NACK</span></span><span class="l">    uint8_t code;                       <span class="c">// ACK result ya da NACK reason</span></span><span class="l">    uint16_t info;                      <span class="c">// ACK info</span></span><span class="l">} DedupEntry;</span><span class="l"></span><span class="l">typedef struct</span><span class="l">{</span><span class="l">    DedupEntry e[DEDUP_N];</span><span class="l">    uint8_t head;                       <span class="c">// bir sonraki yazılacak (en eski) kayıt</span></span><span class="l">    uint32_t replays;</span><span class="l">    uint32_t conflicts;</span><span class="l">} Dedup;</span><span class="l"></span><span class="l">void dedup_init(Dedup *d);                                  <span class="c">// boş; yeni oturumda da çağrılır</span></span><span class="l"><span class="c">/* En yeniden en eskiye arar; REPLAY&#x27;de *hit önceki cevabı gösterir. */</span></span><span class="l">DedupResult dedup_check(Dedup *d, uint16_t seq, uint8_t type, uint16_t fp, const DedupEntry **hit);</span><span class="l">void dedup_store(Dedup *d, uint16_t seq, uint8_t type, uint16_t fp, uint8_t nack, uint8_t code, uint16_t info);</span><span class="l"></span><span class="l">#endif</span></pre><pre class="code"><span class="l"><span class="c">/* Tekrar algılama (A-04): 32 kayıtlık halka. ctrl_task komutu uygulamadan önce dedup_check, cevabı gönderdikten sonra</span></span><span class="l"><span class="c">   dedup_store çağırır. Saf modül. */</span></span><span class="l">#include &quot;dedup.h&quot;</span><span class="l"></span><span class="l">#include &lt;string.h&gt;</span><span class="l"></span><span class="l">void dedup_init(Dedup *d)</span><span class="l">{</span><span class="l">    memset(d, 0, sizeof(*d));</span><span class="l">}</span><span class="l"></span><span class="l">DedupResult dedup_check(Dedup *d, uint16_t seq, uint8_t type, uint16_t fp, const DedupEntry **hit)</span><span class="l">{</span><span class="l">    *hit = NULL;</span><span class="l">    for (uint8_t k = 1; k &lt;= DEDUP_N; ++k)</span><span class="l">    {</span><span class="l">        const DedupEntry *e = &amp;d-&gt;e[(uint8_t)(d-&gt;head + DEDUP_N - k) % DEDUP_N];   <span class="c">// en yeniden geriye</span></span><span class="l"></span><span class="l">        if ((e-&gt;used == 0U) || (e-&gt;seq != seq))</span><span class="l">        {</span><span class="l">            continue;</span><span class="l">        }</span><span class="l">        if ((e-&gt;type == type) &amp;&amp; (e-&gt;fp == fp))</span><span class="l">        {</span><span class="l">            *hit = e;</span><span class="l">            ++d-&gt;replays;</span><span class="l">            return DD_REPLAY;                   <span class="c">// aynı komut tekrar geldi: yan etki yok, önceki cevap</span></span><span class="l">        }</span><span class="l">        ++d-&gt;conflicts;</span><span class="l">        return DD_CONFLICT;                     <span class="c">// aynı SEQ başka içerikle: PC hatası ya da eski oturum artığı</span></span><span class="l">    }</span><span class="l">    return DD_NEW;</span><span class="l">}</span><span class="l"></span><span class="l">void dedup_store(Dedup *d, uint16_t seq, uint8_t type, uint16_t fp, uint8_t nack, uint8_t code, uint16_t info)</span><span class="l">{</span><span class="l">    DedupEntry *e = &amp;d-&gt;e[d-&gt;head];</span><span class="l"></span><span class="l">    e-&gt;seq = seq;</span><span class="l">    e-&gt;type = type;</span><span class="l">    e-&gt;used = 1U;</span><span class="l">    e-&gt;fp = fp;</span><span class="l">    e-&gt;nack = nack;</span><span class="l">    e-&gt;code = code;</span><span class="l">    e-&gt;info = info;</span><span class="l">    d-&gt;head = (uint8_t)((d-&gt;head + 1U) % DEDUP_N);  <span class="c">// en eskisinin üzerine</span></span><span class="l">}</span></pre></details>
+    <details><summary><b>proto.js</b> · sayfadaki JS eşi</summary><pre class="code"><span class="l"><span class="c">/* Parser doğrulaması (protocol.c, A-03) ve tekrar algılama (dedup.c, A-04) JS eşi: aynı adlar, aynı sıra.</span></span><span class="l"><span class="c">   CRC fr_core.js&#x27;ten (frame.c / crc16.c eşi). tr(id, vars): kod görünümü izi (code.json çapaları).</span></span><span class="l"><span class="c">   test_pr_js.js rastgele bayt akışlarında çerçeve → doğrulama → tekrar algılama zincirini C ile karşılaştırır (HT-PR-12). */</span></span><span class="l">(function (root) {</span><span class="l">&#x27;use strict&#x27;;</span><span class="l">const FC = (typeof module !== &#x27;undefined&#x27; &amp;&amp; module.exports) ? require(&#x27;../../17_01_crc16_frame/fr_core.js&#x27;) : { crcStep: root.crcStep };</span><span class="l">const P2B = { HELLO: 0x01, WORLD_SYNC: 0x02, SENSOR: 0x03, EVENT: 0x04, RELEASE: 0x05, JOB: 0x06, STOP_REQ: 0x07, RESUME_REQ: 0x08,</span><span class="l">              CONFIG: 0x09, INJECT: 0x0A, MAINT_CLEAR: 0x0B, KEY_SET: 0x0C, DIAG: 0x0D, MOVE: 0x0E, GOTO: 0x0F };</span><span class="l">const NAME = [&#x27;?&#x27;, &#x27;HELLO&#x27;, &#x27;WORLD_SYNC&#x27;, &#x27;SENSOR&#x27;, &#x27;EVENT&#x27;, &#x27;RELEASE&#x27;, &#x27;JOB&#x27;, &#x27;STOP_REQ&#x27;, &#x27;RESUME_REQ&#x27;, &#x27;CONFIG&#x27;, &#x27;INJECT&#x27;, &#x27;MAINT_CLEAR&#x27;, &#x27;KEY_SET&#x27;, &#x27;DIAG&#x27;, &#x27;MOVE&#x27;, &#x27;GOTO&#x27;];</span><span class="l">const NACK = { BAD_LEN: 1, UNKNOWN_TYPE: 2, STALE_SESSION: 3, SEQ_CONFLICT: 4, BUSY: 5, BAD_STATE: 6, BAD_ARG: 7, NOT_READY: 8, QUEUE_FULL: 9 };</span><span class="l">const NACKN = [&#x27;&#x27;, &#x27;BAD_LEN&#x27;, &#x27;UNKNOWN_TYPE&#x27;, &#x27;STALE_SESSION&#x27;, &#x27;SEQ_CONFLICT&#x27;, &#x27;BUSY&#x27;, &#x27;BAD_STATE&#x27;, &#x27;BAD_ARG&#x27;, &#x27;NOT_READY&#x27;, &#x27;QUEUE_FULL&#x27;];</span><span class="l">const PR = { SENSOR: 0, CMD: 1, HELLO: 2, NACK: 3, DROP_VER: 4, DROP_STALE: 5, DIAG: 6 };</span><span class="l">const DD = { NEW: 0, REPLAY: 1, CONFLICT: 2 };</span><span class="l">const DEDUP_N = 32;</span><span class="l">const LEN = [null, [3, 3], [7, 117], [12, 20], [8, 8], [4, 4], [5, 8], [2, 2], [1, 1], [11, 12], [5, 5], [2, 2], [16, 16], [4, 4], [2, 2], [2, 2]];   <span class="c">// CONFIG 11..12: fleet (K-25); SENSOR 20: konum (A4); JOB 8 (A9)</span></span><span class="l">const hex = v =&gt; &#x27;0x&#x27; + v.toString(16).toUpperCase().padStart(2, &#x27;0&#x27;);</span><span class="l">const tname = t =&gt; (t &gt;= 1 &amp;&amp; t &lt;= 15) ? NAME[t] : hex(t);</span><span class="l"></span><span class="l">function proto_len_ok(type, len) {</span><span class="l">  if (type === 0 || type &gt; P2B.GOTO) return -1;</span><span class="l">  if (type === P2B.SENSOR || type === P2B.JOB) return len === LEN[type][0] || len === LEN[type][1] ? 1 : 0;   <span class="c">// iki biçim (A4, A9)</span></span><span class="l">  return len &gt;= LEN[type][0] &amp;&amp; len &lt;= LEN[type][1] ? 1 : 0;</span><span class="l">}</span><span class="l">function proto_fp(type, p, len) {</span><span class="l">  let c = FC.crcStep(0xFFFF, type);</span><span class="l">  for (let i = 0; i &lt; len; i++) c = FC.crcStep(c, p[i]);</span><span class="l">  return c;</span><span class="l">}</span><span class="l">const be16 = (p, i) =&gt; ((p[i] &lt;&lt; 8) | p[i + 1]) &amp; 0xFFFF;</span><span class="l">function protocol_route(v, session, t_rx_us, tr) {</span><span class="l">  const out = { route: 0, nack: 0, cmd: null, sensor: null, diag: null };</span><span class="l">  if (v.ver !== 1) { out.route = PR.DROP_VER; if (tr) tr(&#x27;pr.ver&#x27;, { VER: v.ver, sonuç: &#x27;at, cevap yok&#x27; }); return out; }</span><span class="l">  const ok = proto_len_ok(v.type, v.len);</span><span class="l">  if (ok &lt; 0) { out.route = PR.NACK; out.nack = NACK.UNKNOWN_TYPE; if (tr) tr(&#x27;pr.type&#x27;, { TYPE: hex(v.type), sonuç: &#x27;NACK UNKNOWN_TYPE&#x27; }); return out; }</span><span class="l">  if (ok === 0) {</span><span class="l">    out.route = PR.NACK; out.nack = NACK.BAD_LEN;</span><span class="l">    if (tr) tr(&#x27;pr.len&#x27;, { TYPE: tname(v.type), LEN: v.len, izinli: LEN[v.type][0] + &#x27;..&#x27; + LEN[v.type][1], sonuç: &#x27;NACK BAD_LEN&#x27; });</span><span class="l">    return out;</span><span class="l">  }</span><span class="l">  if (v.type !== P2B.HELLO &amp;&amp; v.session !== session) {</span><span class="l">    if (v.type === P2B.SENSOR || v.type === P2B.DIAG) { out.route = PR.DROP_STALE; if (tr) tr(&#x27;pr.stalesensor&#x27;, { SESSION: hex(v.session), kart: hex(session), sonuç: &#x27;sessizce at&#x27; }); return out; }</span><span class="l">    out.route = PR.NACK; out.nack = NACK.STALE_SESSION;</span><span class="l">    if (tr) tr(&#x27;pr.stale&#x27;, { TYPE: tname(v.type), SESSION: hex(v.session), kart: hex(session), sonuç: &#x27;NACK STALE_SESSION&#x27; });</span><span class="l">    return out;</span><span class="l">  }</span><span class="l">  if (v.type === P2B.SENSOR) {</span><span class="l">    const p = v.payload;</span><span class="l">    out.sensor = { robot: p[0], robot_seq: be16(p, 1), loc_kind: p[3], loc_id: p[4], progress: p[5], toward: p[6], state: p[7],</span><span class="l">                   grant_gen_seen: p[8], stop_gen_seen: p[9], speed_pct: p[10], flags: p[11], x_cm: 0, y_cm: 0, heading_deg: 0, speed_cmps: 0 };</span><span class="l">    if (v.len === 20) Object.assign(out.sensor, { x_cm: be16(p, 12), y_cm: be16(p, 14), heading_deg: be16(p, 16), speed_cmps: be16(p, 18) });</span><span class="l">    out.route = PR.SENSOR;</span><span class="l">    if (tr) tr(&#x27;pr.sensor&#x27;, { robot: p[0], robot_seq: out.sensor.robot_seq, kuyruk: &#x27;sensor_q&#x27; });</span><span class="l">    return out;</span><span class="l">  }</span><span class="l">  if (v.type === P2B.DIAG) {</span><span class="l">    out.diag = { robot: v.payload[0], faults: v.payload[1], vmax_cmps: be16(v.payload, 2) };</span><span class="l">    out.route = PR.DIAG;</span><span class="l">    if (tr) tr(&#x27;pr.diag&#x27;, { robot: v.payload[0], arıza: hex(v.payload[1]), kuyruk: &#x27;diag_q&#x27; });</span><span class="l">    return out;</span><span class="l">  }</span><span class="l">  out.cmd = { type: v.type, len: v.len, seq: v.seq, fp: proto_fp(v.type, v.payload, v.len), t_rx_us: t_rx_us, p: v.payload.slice(0, v.len) };</span><span class="l">  out.route = v.type === P2B.HELLO ? PR.HELLO : PR.CMD;</span><span class="l">  if (tr) tr(&#x27;pr.cmd&#x27;, { TYPE: tname(v.type), SEQ: v.seq, &#x27;parmak izi&#x27;: hex(out.cmd.fp), kuyruk: out.route === PR.HELLO ? &#x27;HELLO_RSP (parser)&#x27; : &#x27;cmd_q&#x27; });</span><span class="l">  return out;</span><span class="l">}</span><span class="l"></span><span class="l"><span class="c">/* ---------- dedup.c ---------- */</span></span><span class="l">function dedup_init() {</span><span class="l">  const d = { e: [], head: 0, replays: 0, conflicts: 0 };</span><span class="l">  for (let i = 0; i &lt; DEDUP_N; i++) d.e.push({ seq: 0, type: 0, used: 0, fp: 0, nack: 0, code: 0, info: 0 });</span><span class="l">  return d;</span><span class="l">}</span><span class="l">function dedup_check(d, seq, type, fp, tr) {</span><span class="l">  for (let k = 1; k &lt;= DEDUP_N; k++) {</span><span class="l">    const e = d.e[(d.head + DEDUP_N - k) % DEDUP_N];</span><span class="l">    if (e.used === 0 || e.seq !== seq) continue;</span><span class="l">    if (e.type === type &amp;&amp; e.fp === fp) {</span><span class="l">      d.replays++;</span><span class="l">      if (tr) tr(&#x27;dd.replay&#x27;, { SEQ: seq, kayıt: k + &#x27;. en yeni&#x27;, &#x27;önceki cevap&#x27;: e.nack ? &#x27;NACK &#x27; + NACKN[e.code] : &#x27;ACK&#x27;, gönderilen: e.nack ? &#x27;aynı NACK&#x27; : &#x27;ACK DUPLICATE&#x27; });</span><span class="l">      return { r: DD.REPLAY, hit: e };</span><span class="l">    }</span><span class="l">    d.conflicts++;</span><span class="l">    if (tr) tr(&#x27;dd.conflict&#x27;, { SEQ: seq, kayıtlı: tname(e.type) + &#x27; &#x27; + hex(e.fp), gelen: tname(type) + &#x27; &#x27; + hex(fp), sonuç: &#x27;NACK SEQ_CONFLICT&#x27; });</span><span class="l">    return { r: DD.CONFLICT, hit: null };</span><span class="l">  }</span><span class="l">  if (tr) tr(&#x27;dd.new&#x27;, { SEQ: seq, sonuç: &#x27;yeni: ctrl uygular&#x27; });</span><span class="l">  return { r: DD.NEW, hit: null };</span><span class="l">}</span><span class="l">function dedup_store(d, seq, type, fp, nack, code, info, tr) {</span><span class="l">  Object.assign(d.e[d.head], { seq: seq, type: type, used: 1, fp: fp, nack: nack, code: code, info: info });</span><span class="l">  if (tr) tr(&#x27;dd.store&#x27;, { SEQ: seq, yuva: d.head, cevap: nack ? &#x27;NACK &#x27; + NACKN[code] : &#x27;ACK&#x27; });</span><span class="l">  d.head = (d.head + 1) % DEDUP_N;</span><span class="l">}</span><span class="l"></span><span class="l">const api = { P2B, NAME, NACK, NACKN, PR, DD, DEDUP_N, LEN, tname, hex, proto_len_ok, proto_fp, protocol_route, dedup_init, dedup_check, dedup_store };</span><span class="l">if (typeof module !== &#x27;undefined&#x27; &amp;&amp; module.exports) module.exports = api;</span><span class="l">else root.PROTO = api;</span><span class="l">})(this);</span></pre></details>
+    <details><summary><b>scen.js</b> · yedi senaryo ve kart modeli</summary><pre class="code"><span class="l"><span class="c">/* A-03 / A-04 senaryoları (SC-PR-01..07): PC&#x27;nin gönderdikleri ve kartın cevabı. Kart tarafı: fr_core.js (A-02) →</span></span><span class="l"><span class="c">   proto.js protocol_route (A-03) → dedup (A-04) → ctrl yerine sabit karar (JOB önceliği &gt; 1 → NACK BAD_ARG, diğerleri</span></span><span class="l"><span class="c">   uygulanır). Sayfa laboratuvarı ve test_pr_js.js aynı tabloyu kullanır. */</span></span><span class="l">(function (root) {</span><span class="l">&#x27;use strict&#x27;;</span><span class="l">const node = typeof module !== &#x27;undefined&#x27; &amp;&amp; module.exports;</span><span class="l">const FC = node ? require(&#x27;../../17_01_crc16_frame/fr_core.js&#x27;) : { frameEncode: root.frameEncode, rxInit: root.rxInit, framePush: root.framePush, crcAll: root.crcAll };</span><span class="l">const P = node ? require(&#x27;../common/proto.js&#x27;) : root.PROTO;</span><span class="l">const SESSION = 0x4242, OLD = 0x1111;</span><span class="l"></span><span class="l">const enc = (type, session, seq, p) =&gt; FC.frameEncode(128, type, session, seq, p);</span><span class="l">const job = (id, pick, drop, prio) =&gt; [id &gt;&gt; 8, id &amp; 0xFF, pick, drop, prio];</span><span class="l">const ev = (robot, eseq, kind, a, b, gen) =&gt; [robot, eseq &gt;&gt; 8, eseq &amp; 0xFF, kind, a, b, 0, gen];</span><span class="l">const sensor = (robot, rseq) =&gt; [robot, rseq &gt;&gt; 8, rseq &amp; 0xFF, 1, 21 + 3 * robot, 120, 1, 2, 1, 0, 100, 0];   <span class="c">// 12 B (08_Protokol 4.1)</span></span><span class="l">const item = (label, bytes, t) =&gt; ({ label: label, bytes: bytes, t: t || 0 });</span><span class="l"></span><span class="l"><span class="c">/* Bilinmeyen sürüm: VER 3 (2, şifreli zarfa ayrıldı: K-27, link_sec.h; bu sayfa zarfın içindeki protokolü gösterir). */</span></span><span class="l">function verTwo() {</span><span class="l">  const f = enc(P.P2B.EVENT, SESSION, 30, ev(1, 9, 2, 1, 21, 1));</span><span class="l">  f[2] = 3;</span><span class="l">  const c = FC.crcAll(f.slice(2, f.length - 2));</span><span class="l">  f[f.length - 2] = c &gt;&gt; 8; f[f.length - 1] = c &amp; 0xFF;</span><span class="l">  return f;</span><span class="l">}</span><span class="l">function badCrc() { const f = enc(P.P2B.JOB, SESSION, 33, job(7, 0, 4, 0)); f[f.length - 1] ^= 0x40; return f; }</span><span class="l">const rel = enc(P.P2B.RELEASE, SESSION, 41, [2, 0, 5, 24]);</span><span class="l"></span><span class="l">const SCEN = [</span><span class="l">  { id: &#x27;SC-PR-01&#x27;, title: &#x27;Komut ve tekrarı&#x27;,</span><span class="l">    note: &quot;PC HELLO ile oturumu öğrenir, JOB 10&#x27;u gönderir. Kartın ACK&#x27;i kaybolur (hat gürültüsü): PC 150 ms sonra aynı SEQ ve aynı yükle tekrar gönderir. Kart parmak izini tanır: iş ikinci kez eklenmez, önceki cevap ACK DUPLICATE olarak döner. Sonra yeni SEQ ile EVENT.&quot;,</span><span class="l">    items: [item(&#x27;HELLO (oturum 0)&#x27;, enc(P.P2B.HELLO, 0, 1, [0x50, 1, 0])),</span><span class="l">            item(&#x27;JOB 10: Y1→T1&#x27;, enc(P.P2B.JOB, SESSION, 10, job(501, 0, 4, 0))),</span><span class="l">            item(&#x27;JOB 10 tekrar (ACK kayboldu)&#x27;, enc(P.P2B.JOB, SESSION, 10, job(501, 0, 4, 0)), 150),</span><span class="l">            item(&#x27;EVENT 11: R1 A1 kutusuna girdi&#x27;, enc(P.P2B.EVENT, SESSION, 11, ev(1, 1, 2, 1, 21, 1)))],</span><span class="l">    expect: [&#x27;HELLO_RSP&#x27;, &#x27;ACK&#x27;, &#x27;ACK DUPLICATE&#x27;, &#x27;ACK&#x27;] },</span><span class="l">  { id: &#x27;SC-PR-02&#x27;, title: &#x27;Aynı SEQ, farklı yük&#x27;,</span><span class="l">    note: &quot;PC&#x27;de bir hata: SEQ 20 iki farklı komut için kullanılıyor. İlki uygulanır; ikincisi aynı SEQ ile farklı parmak izi taşıdığı için tekrar sayılamaz: NACK SEQ_CONFLICT, yan etki yok. Kart hangisinin doğru olduğunu tahmin etmez.&quot;,</span><span class="l">    items: [item(&#x27;JOB 20: Y1→T1&#x27;, enc(P.P2B.JOB, SESSION, 20, job(502, 0, 4, 0))),</span><span class="l">            item(&#x27;JOB 20: Y2→T2 (aynı SEQ)&#x27;, enc(P.P2B.JOB, SESSION, 20, job(503, 8, 12, 0)))],</span><span class="l">    expect: [&#x27;ACK&#x27;, &#x27;NACK SEQ_CONFLICT&#x27;] },</span><span class="l">  { id: &#x27;SC-PR-03&#x27;, title: &#x27;Reset sonrası eski oturum&#x27;,</span><span class="l">    note: &quot;Kart yeniden başladı, yeni oturum 0x4242 üretti. PC hâlâ eski oturumla (0x1111) gönderiyor: EVENT reddedilir (STALE_SESSION, eski izinler uygulanmaz), SENSOR sessizce atılır (10 Hz × 8 robot NACK hattı doldururdu). PC HELLO ile yeni oturumu öğrenir; sonraki EVENT uygulanır.&quot;,</span><span class="l">    items: [item(&#x27;EVENT (eski oturum)&#x27;, enc(P.P2B.EVENT, OLD, 5, ev(1, 3, 2, 1, 21, 1))),</span><span class="l">            item(&#x27;SENSOR R1 (eski oturum)&#x27;, enc(P.P2B.SENSOR, OLD, 6, sensor(1, 50))),</span><span class="l">            item(&#x27;HELLO&#x27;, enc(P.P2B.HELLO, 0, 7, [0x50, 1, 0])),</span><span class="l">            item(&#x27;EVENT (yeni oturum)&#x27;, enc(P.P2B.EVENT, SESSION, 8, ev(1, 3, 2, 1, 21, 1)))],</span><span class="l">    expect: [&#x27;NACK STALE_SESSION&#x27;, &#x27;-&#x27;, &#x27;HELLO_RSP&#x27;, &#x27;ACK&#x27;] },</span><span class="l">  { id: &#x27;SC-PR-04&#x27;, title: &#x27;Biçim hataları&#x27;,</span><span class="l">    note: &quot;Sürümü yanlış çerçeve (VER 3; 2 şifreli zarfa ayrıldı) cevapsız atılır: başlığa güvenilemez. Bilinmeyen tip NACK UNKNOWN_TYPE, tipe uymayan uzunluk NACK BAD_LEN. CRC&#x27;si bozuk çerçeve çerçeve katmanında düşer (cevap yok); PC 150 ms sonra tekrar gönderir ve komut uygulanır.&quot;,</span><span class="l">    items: [item(&#x27;EVENT, VER 3&#x27;, verTwo()),</span><span class="l">            item(&#x27;TYPE 0x55&#x27;, enc(0x55, SESSION, 31, [1, 2])),</span><span class="l">            item(&#x27;JOB, LEN 6&#x27;, enc(P.P2B.JOB, SESSION, 32, [0, 7, 0, 4, 0, 0])),</span><span class="l">            item(&#x27;JOB 33, CRC bozuk&#x27;, badCrc()),</span><span class="l">            item(&#x27;JOB 33 tekrar&#x27;, enc(P.P2B.JOB, SESSION, 33, job(7, 0, 4, 0)), 150)],</span><span class="l">    expect: [&#x27;-&#x27;, &#x27;NACK UNKNOWN_TYPE&#x27;, &#x27;NACK BAD_LEN&#x27;, &#x27;-&#x27;, &#x27;ACK&#x27;] },</span><span class="l">  { id: &#x27;SC-PR-05&#x27;, title: &#x27;Gürültü, yükte A5 5A, yarım çerçeve&#x27;,</span><span class="l">    note: &quot;Hatta gürültü baytları var; ardından yükünde A5 5A geçen bir EVENT: çerçeve katmanı yeniden senkronla doğru çerçeveyi bulur. RELEASE&#x27;in ilk yarısı gelir, kalanı 25 ms gecikir: 20 ms sessizlikte yarım çerçeve atılır (eski parçaya yeni bayt eklenmez); geç gelen yarı gürültü sayılır. PC tekrar gönderir, uygulanır.&quot;,</span><span class="l">    items: [item(&#x27;gürültü + EVENT (yükte A5 5A)&#x27;, [0x13, 0xA5, 0x00, 0xA5].concat(enc(P.P2B.EVENT, SESSION, 40, [3, 0xA5, 0x5A, 2, 4, 21, 0, 1]))),</span><span class="l">            item(&#x27;RELEASE ilk 7 bayt&#x27;, rel.slice(0, 7)),</span><span class="l">            item(&#x27;RELEASE kalanı (25 ms sonra)&#x27;, rel.slice(7), 25),</span><span class="l">            item(&#x27;RELEASE tekrar&#x27;, rel, 150)],</span><span class="l">    expect: [&#x27;ACK&#x27;, &#x27;-&#x27;, &#x27;-&#x27;, &#x27;ACK&#x27;] },</span><span class="l">  { id: &#x27;SC-PR-06&#x27;, title: &#x27;Tekrar penceresi (32 kayıt)&#x27;,</span><span class="l">    note: &quot;Kart son 32 güvenilir komutu hatırlar. 33 komuttan sonra en eskisi (SEQ 100) halkadan düşmüştür: aynı SEQ tekrar gelirse yeni sayılır. Pencere neden yeterli: PC en çok 3 kez 150 ms arayla tekrar eder (450 ms); en kötü komut hızı ~30/s ile 32 kayıt ≥ 1 s. SEQ 102 hâlâ halkada: tekrarı ACK DUPLICATE.&quot;,</span><span class="l">    items: Array.from({ length: 33 }, (_, i) =&gt; item(&#x27;EVENT &#x27; + (100 + i), enc(P.P2B.EVENT, SESSION, 100 + i, ev(1, 100 + i, 2, 1, 21, 1)))).concat(</span><span class="l">           [item(&#x27;EVENT 100 tekrar (pencere dışı)&#x27;, enc(P.P2B.EVENT, SESSION, 100, ev(1, 100, 2, 1, 21, 1))),</span><span class="l">            item(&#x27;EVENT 102 tekrar&#x27;, enc(P.P2B.EVENT, SESSION, 102, ev(1, 102, 2, 1, 21, 1)))]),</span><span class="l">    expect: Array(33).fill(&#x27;ACK&#x27;).concat([&#x27;ACK&#x27;, &#x27;ACK DUPLICATE&#x27;]) },</span><span class="l">  { id: &#x27;SC-PR-07&#x27;, title: &#x27;SENSOR akışı ve ctrl reddi&#x27;,</span><span class="l">    note: &quot;SENSOR güvenilir değildir: cevap yok, sensor_q&#x27;ya gider (dolarsa en yenisi atılır, sayılır). JOB&#x27;da öncelik 2 biçim olarak geçerlidir (LEN doğru) ama alan aralığı ctrl&#x27;da denetlenir: NACK BAD_ARG. Bu cevap da halkaya yazılır: tekrarı aynı NACK&#x27;i alır.&quot;,</span><span class="l">    items: [1, 2, 3, 4].map(r =&gt; item(&#x27;SENSOR R&#x27; + r, enc(P.P2B.SENSOR, SESSION, 60 + r, sensor(r, 200 + r)))).concat(</span><span class="l">           [item(&#x27;JOB 70, öncelik 2&#x27;, enc(P.P2B.JOB, SESSION, 70, job(9, 0, 4, 2))),</span><span class="l">            item(&#x27;JOB 70 tekrar&#x27;, enc(P.P2B.JOB, SESSION, 70, job(9, 0, 4, 2)), 150)]),</span><span class="l">    expect: [&#x27;sensor_q&#x27;, &#x27;sensor_q&#x27;, &#x27;sensor_q&#x27;, &#x27;sensor_q&#x27;, &#x27;NACK BAD_ARG&#x27;, &#x27;NACK BAD_ARG&#x27;] }</span><span class="l">];</span><span class="l"></span><span class="l"><span class="c">/* Kart: bir senaryoyu çalıştırır. Her gönderim için çerçeve katmanının ve kararların sonucu (cevap yoksa &#x27;-&#x27;). */</span></span><span class="l">function card(tr) {</span><span class="l">  const k = { fr: FC.rxInit(), dd: P.dedup_init(), t: 0, txSeq: 0, out: [], q: { sensor: 0, cmd: 0 }, nack: 0, ack: 0 };</span><span class="l">  const reply = (type, payload) =&gt; FC.frameEncode(128, type, SESSION, ++k.txSeq &amp; 0xFFFF, payload);</span><span class="l">  k.sink = (v, r) =&gt; {</span><span class="l">    if (r !== 0) { k.out.push({ kind: &#x27;-&#x27;, why: r === 1 ? &#x27;LEN &gt; 117: çerçeve hatası&#x27; : &#x27;CRC tutmadı: çerçeve hatası&#x27;, bytes: null }); if (tr) tr(&#x27;pr.frameerr&#x27;, { sonuç: r === 1 ? &#x27;FRAME_ERR_LEN&#x27; : &#x27;FRAME_ERR_CRC&#x27;, cevap: &#x27;yok&#x27; }); return; }</span><span class="l">    const o = P.protocol_route(v, SESSION, 0, tr);</span><span class="l">    if (o.route === P.PR.DROP_VER || o.route === P.PR.DROP_STALE) { k.out.push({ kind: &#x27;-&#x27;, why: o.route === P.PR.DROP_VER ? &#x27;VER yanlış: atıldı&#x27; : &#x27;eski oturumlu SENSOR: atıldı&#x27;, bytes: null }); return; }</span><span class="l">    if (o.route === P.PR.SENSOR) { k.q.sensor++; k.out.push({ kind: &#x27;sensor_q&#x27;, why: &#x27;R&#x27; + o.sensor.robot + &#x27; konumu ctrl\&#x27;a&#x27;, bytes: null }); return; }</span><span class="l">    if (o.route === P.PR.NACK) { k.nack++; k.out.push({ kind: &#x27;NACK &#x27; + P.NACKN[o.nack], bytes: reply(0x88, [v.seq &gt;&gt; 8, v.seq &amp; 0xFF, v.type, o.nack]) }); return; }</span><span class="l">    if (o.route === P.PR.HELLO) { k.out.push({ kind: &#x27;HELLO_RSP&#x27;, why: &#x27;oturum 0x&#x27; + SESSION.toString(16).toUpperCase(), bytes: reply(0x81, [0x61, 0x6B, 0x69, 0x6C, 0x6C, 0x69, 0x2D, 0x64, 0x65, 0x70, 0x6F, 0, 1, 0, 0, 0x46, 0, 0x0F, 0x42, 0x40, 0x03, 0xE8, 1, 0, 0, 0, 0, 0]) }); return; }</span><span class="l">    k.q.cmd++;</span><span class="l">    const c = o.cmd, d = P.dedup_check(k.dd, c.seq, c.type, c.fp, tr);</span><span class="l">    if (d.r === P.DD.NEW) {</span><span class="l">      const nack = c.type === P.P2B.JOB &amp;&amp; c.p[4] &gt; 1 ? 1 : 0, code = nack ? P.NACK.BAD_ARG : 0;</span><span class="l">      P.dedup_store(k.dd, c.seq, c.type, c.fp, nack, code, 0, tr);</span><span class="l">      if (nack) { k.nack++; k.out.push({ kind: &#x27;NACK BAD_ARG&#x27;, why: &#x27;ctrl: öncelik aralık dışı&#x27;, bytes: reply(0x88, [c.seq &gt;&gt; 8, c.seq &amp; 0xFF, c.type, code]) }); }</span><span class="l">      else { k.ack++; k.out.push({ kind: &#x27;ACK&#x27;, why: &#x27;ctrl uyguladı&#x27;, bytes: reply(0x87, [c.seq &gt;&gt; 8, c.seq &amp; 0xFF, c.type, 0, 0, 0]) }); }</span><span class="l">    } else if (d.r === P.DD.REPLAY) {</span><span class="l">      if (d.hit.nack) { k.nack++; k.out.push({ kind: &#x27;NACK &#x27; + P.NACKN[d.hit.code], why: &#x27;önceki cevap aynen&#x27;, bytes: reply(0x88, [c.seq &gt;&gt; 8, c.seq &amp; 0xFF, c.type, d.hit.code]) }); }</span><span class="l">      else { k.ack++; k.out.push({ kind: &#x27;ACK DUPLICATE&#x27;, why: &#x27;yan etki yok&#x27;, bytes: reply(0x87, [c.seq &gt;&gt; 8, c.seq &amp; 0xFF, c.type, 1, 0, 0]) }); }</span><span class="l">    } else { k.nack++; k.out.push({ kind: &#x27;NACK SEQ_CONFLICT&#x27;, why: &#x27;yan etki yok&#x27;, bytes: reply(0x88, [c.seq &gt;&gt; 8, c.seq &amp; 0xFF, c.type, 4]) }); }</span><span class="l">  };</span><span class="l"><span class="c">  /* Bir gönderim: t ms sonra baytlar gelir; sonuç yoksa &#x27;-&#x27; */</span></span><span class="l">  k.send = it =&gt; {</span><span class="l">    k.t += it.t || 1;</span><span class="l">    const n0 = k.out.length;</span><span class="l">    FC.framePush(k.fr, it.bytes, k.t, 0, k.sink);</span><span class="l">    if (k.out.length === n0) k.out.push({ kind: &#x27;-&#x27;, why: &#x27;tamamlanan çerçeve yok&#x27;, bytes: null, partial: true });</span><span class="l">    return k.out.slice(n0);</span><span class="l">  };</span><span class="l">  return k;</span><span class="l">}</span><span class="l">function run(sc, tr) {</span><span class="l">  const k = card(tr);</span><span class="l">  sc.items.forEach(it =&gt; k.send(it));</span><span class="l">  return { replies: k.out, card: k };</span><span class="l">}</span><span class="l"></span><span class="l">const api = { SCEN, SESSION, card, run };</span><span class="l">if (node) module.exports = api;</span><span class="l">else root.PRSCEN = api;</span><span class="l">})(this);</span></pre></details>
+    <details><summary><b>proto_test.c</b> · host testi</summary><pre class="code"><span class="l"><span class="c">/* A-03 doğrulama + A-04 tekrar algılama host testi: App/Src/{protocol,dedup,frame,crc16}.c.</span></span><span class="l"><span class="c">   1) HT-PR-01..10 ve HT-DD-01..08.</span></span><span class="l"><span class="c">   2) Kayıtlı bayt akışını çerçeve → doğrulama → tekrar algılama zincirinden geçirir, her çerçevenin sonucunu yazar</span></span><span class="l"><span class="c">      (HT-PR-12: test_pr_js.js aynı akışı JS eşinden geçirir ve karşılaştırır).</span></span><span class="l"><span class="c">   Kullanım: proto_test [&lt;pr_stream.txt&gt; &lt;pr_c_out.txt&gt;] */</span></span><span class="l">#include &quot;dedup.h&quot;</span><span class="l">#include &quot;protocol.h&quot;</span><span class="l"></span><span class="l">#include &quot;crc16.h&quot;</span><span class="l"></span><span class="l">#include &lt;stdio.h&gt;</span><span class="l">#include &lt;stdlib.h&gt;</span><span class="l">#include &lt;string.h&gt;</span><span class="l"></span><span class="l">static unsigned checks;</span><span class="l"></span><span class="l">static void check(int ok, const char *id, const char *what)</span><span class="l">{</span><span class="l">    if (!ok)</span><span class="l">    {</span><span class="l">        fprintf(stderr, &quot;FAIL %s: %s\n&quot;, id, what);</span><span class="l">        exit(1);</span><span class="l">    }</span><span class="l">    ++checks;</span><span class="l">}</span><span class="l"></span><span class="l">static FrameView view(uint8_t ver, uint8_t type, uint8_t len, uint16_t session, uint16_t seq, const uint8_t *p)</span><span class="l">{</span><span class="l">    FrameView v;</span><span class="l"></span><span class="l">    v.ver = ver;</span><span class="l">    v.type = type;</span><span class="l">    v.len = len;</span><span class="l">    v.session = session;</span><span class="l">    v.seq = seq;</span><span class="l">    v.payload = p;</span><span class="l">    return v;</span><span class="l">}</span><span class="l"></span><span class="l">static void test_protocol(void)</span><span class="l">{</span><span class="l">    static const uint8_t z[117] = { 0 };</span><span class="l">    ProtoOut o;</span><span class="l">    FrameView v;</span><span class="l"></span><span class="l"><span class="c">    /* HT-PR-01 sürüm: iç protokol 1; 2 (şifreli zarf link_sec&#x27;te açılır, buraya gelmez) ve 3 atılır */</span></span><span class="l">    v = view(2, P2B_EVENT, 8, 0x1234, 1, z);</span><span class="l">    check((protocol_route(&amp;v, 0x1234, 0, &amp;o) == PR_DROP_VER) &amp;&amp; (o.nack == 0U), &quot;HT-PR-01&quot;, &quot;VER 2: at, NACK yok&quot;);</span><span class="l">    v = view(3, P2B_EVENT, 8, 0x1234, 1, z);</span><span class="l">    check((protocol_route(&amp;v, 0x1234, 0, &amp;o) == PR_DROP_VER) &amp;&amp; (o.nack == 0U), &quot;HT-PR-01&quot;, &quot;VER 3: at, NACK yok&quot;);</span><span class="l"></span><span class="l"><span class="c">    /* HT-PR-02 bilinmeyen tip */</span></span><span class="l">    const uint8_t bad[4] = { 0x00, 0x10, 0x55, 0x81 };</span><span class="l">    for (unsigned i = 0; i &lt; 4U; ++i)</span><span class="l">    {</span><span class="l">        v = view(1, bad[i], 2, 0x1234, 1, z);</span><span class="l">        check((protocol_route(&amp;v, 0x1234, 0, &amp;o) == PR_NACK) &amp;&amp; (o.nack == NACK_UNKNOWN_TYPE), &quot;HT-PR-02&quot;, &quot;NACK UNKNOWN_TYPE&quot;);</span><span class="l">    }</span><span class="l"></span><span class="l"><span class="c">    /* HT-PR-03 uzunluk tablosu: her tipte min-1, min, max, max+1 */</span></span><span class="l">    static const uint8_t mn[16] = { 0, 3, 7, 12, 8, 4, 5, 2, 1, 11, 5, 2, 16, 4, 2, 2 };</span><span class="l">    static const uint8_t mx[16] = { 0, 3, 117, 20, 8, 4, 8, 2, 1, 12, 5, 2, 16, 4, 2, 2 };   <span class="c">// CONFIG 12: fleet (K-25); SENSOR 20 (A4); JOB 8 (A9)</span></span><span class="l">    for (uint8_t t = 1; t &lt;= P2B_GOTO; ++t)</span><span class="l">    {</span><span class="l">        check(proto_len_ok(t, mn[t]) == 1, &quot;HT-PR-03&quot;, &quot;LEN min geçer&quot;);</span><span class="l">        check(proto_len_ok(t, mx[t]) == 1, &quot;HT-PR-03&quot;, &quot;LEN max geçer&quot;);</span><span class="l">        check(proto_len_ok(t, (uint8_t)(mn[t] - 1U)) == 0, &quot;HT-PR-03&quot;, &quot;LEN min-1 BAD_LEN&quot;);</span><span class="l">        if (mx[t] &lt; 117U)</span><span class="l">        {</span><span class="l">            check(proto_len_ok(t, (uint8_t)(mx[t] + 1U)) == 0, &quot;HT-PR-03&quot;, &quot;LEN max+1 BAD_LEN&quot;);</span><span class="l">        }</span><span class="l">    }</span><span class="l">    v = view(1, P2B_JOB, 6, 0x1234, 1, z);</span><span class="l">    check((protocol_route(&amp;v, 0x1234, 0, &amp;o) == PR_NACK) &amp;&amp; (o.nack == NACK_BAD_LEN), &quot;HT-PR-03&quot;, &quot;JOB LEN 6: NACK BAD_LEN&quot;);</span><span class="l">    check((proto_len_ok(P2B_JOB, 7) == 0) &amp;&amp; (proto_len_ok(P2B_SENSOR, 13) == 0) &amp;&amp; (proto_len_ok(P2B_SENSOR, 19) == 0), &quot;HT-PR-03&quot;,</span><span class="l">          &quot;iki biçimli tipte ara uzunluk BAD_LEN (JOB 5 / 8, SENSOR 12 / 20)&quot;);</span><span class="l"></span><span class="l"><span class="c">    /* HT-PR-04 HELLO oturumdan bağımsız */</span></span><span class="l">    v = view(1, P2B_HELLO, 3, 0, 7, (const uint8_t[]){ &#x27;P&#x27;, 1, 0 });</span><span class="l">    check((protocol_route(&amp;v, 0x1234, 0, &amp;o) == PR_HELLO) &amp;&amp; (o.cmd.seq == 7U) &amp;&amp; (o.cmd.p[0] == &#x27;P&#x27;), &quot;HT-PR-04&quot;, &quot;HELLO oturum 0&quot;);</span><span class="l">    v = view(1, P2B_HELLO, 3, 0x9999, 7, (const uint8_t[]){ &#x27;P&#x27;, 1, 0 });</span><span class="l">    check(protocol_route(&amp;v, 0x1234, 0, &amp;o) == PR_HELLO, &quot;HT-PR-04&quot;, &quot;HELLO başka oturum&quot;);</span><span class="l"></span><span class="l"><span class="c">    /* HT-PR-05 eski oturumlu SENSOR sessiz; HT-PR-06 komut STALE_SESSION */</span></span><span class="l">    v = view(1, P2B_SENSOR, 12, 0x1111, 1, z);</span><span class="l">    check((protocol_route(&amp;v, 0x1234, 0, &amp;o) == PR_DROP_STALE) &amp;&amp; (o.nack == 0U), &quot;HT-PR-05&quot;, &quot;SENSOR eski oturum: sessiz&quot;);</span><span class="l">    v = view(1, P2B_DIAG, 4, 0x1111, 1, z);</span><span class="l">    check((protocol_route(&amp;v, 0x1234, 0, &amp;o) == PR_DROP_STALE) &amp;&amp; (o.nack == 0U), &quot;HT-PR-05&quot;, &quot;DIAG eski oturum: sessiz&quot;);</span><span class="l">    v = view(1, P2B_EVENT, 8, 0x1111, 1, z);</span><span class="l">    check((protocol_route(&amp;v, 0x1234, 0, &amp;o) == PR_NACK) &amp;&amp; (o.nack == NACK_STALE_SESSION), &quot;HT-PR-06&quot;, &quot;EVENT eski oturum&quot;);</span><span class="l">    v = view(1, P2B_HELLO, 2, 0x1111, 1, z);</span><span class="l">    check((protocol_route(&amp;v, 0x1234, 0, &amp;o) == PR_NACK) &amp;&amp; (o.nack == NACK_BAD_LEN), &quot;HT-PR-06&quot;, &quot;sıra: LEN oturumdan önce&quot;);</span><span class="l"></span><span class="l"><span class="c">    /* HT-PR-07 SENSOR büyük endian */</span></span><span class="l">    const uint8_t s[12] = { 3, 0x12, 0x34, 1, 22, 125, 2, 5, 9, 7, 60, 0x05 };</span><span class="l">    v = view(1, P2B_SENSOR, 12, 0x1234, 9, s);</span><span class="l">    check(protocol_route(&amp;v, 0x1234, 0, &amp;o) == PR_SENSOR, &quot;HT-PR-07&quot;, &quot;SENSOR&quot;);</span><span class="l">    check((o.sensor.robot == 3U) &amp;&amp; (o.sensor.robot_seq == 0x1234U) &amp;&amp; (o.sensor.loc_kind == 1U) &amp;&amp; (o.sensor.loc_id == 22U) &amp;&amp;</span><span class="l">          (o.sensor.progress == 125U) &amp;&amp; (o.sensor.toward == 2U) &amp;&amp; (o.sensor.state == 5U) &amp;&amp; (o.sensor.grant_gen_seen == 9U) &amp;&amp;</span><span class="l">          (o.sensor.stop_gen_seen == 7U) &amp;&amp; (o.sensor.speed_pct == 60U) &amp;&amp; (o.sensor.flags == 5U), &quot;HT-PR-07&quot;, &quot;alanlar&quot;);</span><span class="l">    check((o.sensor.x_cm == 0U) &amp;&amp; (o.sensor.y_cm == 0U) &amp;&amp; (o.sensor.speed_cmps == 0U), &quot;HT-PR-07&quot;, &quot;12 B: konum 0&quot;);</span><span class="l">    const uint8_t s20[20] = { 3, 0x12, 0x35, 1, 22, 125, 2, 5, 9, 7, 60, 0x05, 0x0C, 0x80, 0x05, 0xDC, 0x01, 0x0E, 0x01, 0x90 };</span><span class="l">    v = view(1, P2B_SENSOR, 20, 0x1234, 10, s20);</span><span class="l">    check((protocol_route(&amp;v, 0x1234, 0, &amp;o) == PR_SENSOR) &amp;&amp; (o.sensor.robot_seq == 0x1235U) &amp;&amp; (o.sensor.x_cm == 3200U) &amp;&amp;</span><span class="l">          (o.sensor.y_cm == 1500U) &amp;&amp; (o.sensor.heading_deg == 270U) &amp;&amp; (o.sensor.speed_cmps == 400U), &quot;HT-PR-07&quot;, &quot;20 B: x, y, yön, hız (A4)&quot;);</span><span class="l">    v = view(1, P2B_DIAG, 4, 0x1234, 11, (const uint8_t[]){ 4, DF_MOTOR | DF_COMM, 0x01, 0x90 });</span><span class="l">    check((protocol_route(&amp;v, 0x1234, 0, &amp;o) == PR_DIAG) &amp;&amp; (o.diag.robot == 4U) &amp;&amp; (o.diag.faults == 0x09U) &amp;&amp; (o.diag.vmax_cmps == 400U),</span><span class="l">          &quot;HT-PR-07&quot;, &quot;DIAG robot, arıza bitleri, en yüksek hız (A5, A8)&quot;);</span><span class="l"></span><span class="l"><span class="c">    /* HT-PR-08 komut kopyası ve parmak izi */</span></span><span class="l">    const uint8_t job[5] = { 0x01, 0x02, 0, 4, 1 };</span><span class="l">    v = view(1, P2B_JOB, 5, 0x1234, 0xBEEF, job);</span><span class="l">    check((protocol_route(&amp;v, 0x1234, 777, &amp;o) == PR_CMD) &amp;&amp; (o.cmd.type == P2B_JOB) &amp;&amp; (o.cmd.len == 5U) &amp;&amp; (o.cmd.seq == 0xBEEFU) &amp;&amp;</span><span class="l">          (o.cmd.t_rx_us == 777U) &amp;&amp; (memcmp(o.cmd.p, job, 5) == 0), &quot;HT-PR-08&quot;, &quot;komut kopyalandı&quot;);</span><span class="l">    check(proto_fp(0x31, (const uint8_t *)&quot;23456789&quot;, 8) == 0x29B1U, &quot;HT-PR-08&quot;, &quot;parmak izi = CRC16(TYPE + yük): \&quot;123456789\&quot; → 0x29B1&quot;);</span><span class="l">    const uint8_t job2[5] = { 0x01, 0x02, 0, 4, 0 };</span><span class="l">    check(proto_fp(P2B_JOB, job, 5) != proto_fp(P2B_JOB, job2, 5), &quot;HT-PR-08&quot;, &quot;tek bayt farkı parmak izini değiştirir&quot;);</span><span class="l"></span><span class="l"><span class="c">    /* HT-PR-09 ACK / NACK yükü */</span></span><span class="l">    uint8_t a[6];</span><span class="l">    uint8_t n[4];</span><span class="l">    check((proto_ack(a, 0xBEEF, P2B_JOB, ACK_DUPLICATE, 0x0102) == 6U) &amp;&amp; (a[0] == 0xBE) &amp;&amp; (a[1] == 0xEF) &amp;&amp; (a[2] == P2B_JOB) &amp;&amp;</span><span class="l">          (a[3] == 1U) &amp;&amp; (a[4] == 1U) &amp;&amp; (a[5] == 2U), &quot;HT-PR-09&quot;, &quot;ACK 6 B&quot;);</span><span class="l">    check((proto_nack(n, 0x0102, P2B_EVENT, NACK_SEQ_CONFLICT) == 4U) &amp;&amp; (n[0] == 1U) &amp;&amp; (n[1] == 2U) &amp;&amp; (n[2] == P2B_EVENT) &amp;&amp;</span><span class="l">          (n[3] == 4U), &quot;HT-PR-09&quot;, &quot;NACK 4 B&quot;);</span><span class="l">    printf(&quot;PASS protocol HT-PR-01..09\n&quot;);</span><span class="l">}</span><span class="l"></span><span class="l">static void test_dedup(void)</span><span class="l">{</span><span class="l">    Dedup d;</span><span class="l">    const DedupEntry *h;</span><span class="l"></span><span class="l"><span class="c">    /* HT-DD-01..03 */</span></span><span class="l">    dedup_init(&amp;d);</span><span class="l">    check(dedup_check(&amp;d, 5, P2B_JOB, 0xAAAA, &amp;h) == DD_NEW, &quot;HT-DD-01&quot;, &quot;boş: NEW&quot;);</span><span class="l">    dedup_store(&amp;d, 5, P2B_JOB, 0xAAAA, 0, ACK_APPLIED, 0);</span><span class="l">    check((dedup_check(&amp;d, 5, P2B_JOB, 0xAAAA, &amp;h) == DD_REPLAY) &amp;&amp; (h != NULL) &amp;&amp; (h-&gt;nack == 0U) &amp;&amp; (h-&gt;code == ACK_APPLIED), &quot;HT-DD-02&quot;,</span><span class="l">          &quot;aynı SEQ + parmak izi: REPLAY, önceki cevap ACK&quot;);</span><span class="l">    check(dedup_check(&amp;d, 5, P2B_JOB, 0xAAAB, &amp;h) == DD_CONFLICT, &quot;HT-DD-03&quot;, &quot;farklı yük: CONFLICT&quot;);</span><span class="l">    check(dedup_check(&amp;d, 5, P2B_EVENT, 0xAAAA, &amp;h) == DD_CONFLICT, &quot;HT-DD-03&quot;, &quot;farklı tip: CONFLICT&quot;);</span><span class="l"></span><span class="l"><span class="c">    /* HT-DD-04 33. kayıt en eskiyi ezer */</span></span><span class="l">    dedup_init(&amp;d);</span><span class="l">    for (uint16_t s = 1; s &lt;= 33U; ++s)</span><span class="l">    {</span><span class="l">        dedup_store(&amp;d, s, P2B_EVENT, (uint16_t)(s * 7U), 0, ACK_APPLIED, 0);</span><span class="l">    }</span><span class="l">    check(dedup_check(&amp;d, 1, P2B_EVENT, 7, &amp;h) == DD_NEW, &quot;HT-DD-04&quot;, &quot;SEQ 1 düştü&quot;);</span><span class="l">    check(dedup_check(&amp;d, 2, P2B_EVENT, 14, &amp;h) == DD_REPLAY, &quot;HT-DD-04&quot;, &quot;SEQ 2 duruyor&quot;);</span><span class="l">    check(dedup_check(&amp;d, 33, P2B_EVENT, 231, &amp;h) == DD_REPLAY, &quot;HT-DD-04&quot;, &quot;SEQ 33 duruyor&quot;);</span><span class="l"></span><span class="l"><span class="c">    /* HT-DD-05 SEQ sarması */</span></span><span class="l">    dedup_init(&amp;d);</span><span class="l">    dedup_store(&amp;d, 65535, P2B_EVENT, 1, 0, ACK_APPLIED, 0);</span><span class="l">    check(dedup_check(&amp;d, 0, P2B_EVENT, 1, &amp;h) == DD_NEW, &quot;HT-DD-05&quot;, &quot;65535&#x27;ten sonra 0 yeni&quot;);</span><span class="l">    dedup_store(&amp;d, 0, P2B_EVENT, 2, 0, ACK_APPLIED, 0);</span><span class="l">    check((dedup_check(&amp;d, 65535, P2B_EVENT, 1, &amp;h) == DD_REPLAY) &amp;&amp; (dedup_check(&amp;d, 0, P2B_EVENT, 2, &amp;h) == DD_REPLAY), &quot;HT-DD-05&quot;,</span><span class="l">          &quot;ikisi ayrı kayıt&quot;);</span><span class="l"></span><span class="l"><span class="c">    /* HT-DD-06 en yeniden eskiye: aynı SEQ halkadan düşüp yeniden kaydedilmişse yenisi */</span></span><span class="l">    dedup_init(&amp;d);</span><span class="l">    dedup_store(&amp;d, 9, P2B_JOB, 0x0001, 0, ACK_APPLIED, 0);</span><span class="l">    for (uint16_t s = 100; s &lt; 131U; ++s)</span><span class="l">    {</span><span class="l">        dedup_store(&amp;d, s, P2B_EVENT, 0, 0, ACK_APPLIED, 0);</span><span class="l">    }</span><span class="l">    dedup_store(&amp;d, 9, P2B_JOB, 0x0002, 1, NACK_BAD_ARG, 0);    <span class="c">// halka doldu: ilk SEQ 9 ezildi, yenisi yazıldı</span></span><span class="l">    check((dedup_check(&amp;d, 9, P2B_JOB, 0x0002, &amp;h) == DD_REPLAY) &amp;&amp; (h-&gt;nack == 1U) &amp;&amp; (h-&gt;code == NACK_BAD_ARG), &quot;HT-DD-06&quot;,</span><span class="l">          &quot;yeni kayıt bulunur; NACK cevabı da tekrarlanır (HT-DD-08)&quot;);</span><span class="l"></span><span class="l"><span class="c">    /* HT-DD-07 yeni oturum */</span></span><span class="l">    dedup_init(&amp;d);</span><span class="l">    check(dedup_check(&amp;d, 9, P2B_JOB, 0x0002, &amp;h) == DD_NEW, &quot;HT-DD-07&quot;, &quot;dedup_init: NEW&quot;);</span><span class="l"></span><span class="l"><span class="c">    /* sayaçlar */</span></span><span class="l">    dedup_init(&amp;d);</span><span class="l">    dedup_store(&amp;d, 1, P2B_JOB, 1, 0, ACK_APPLIED, 0);</span><span class="l">    (void)dedup_check(&amp;d, 1, P2B_JOB, 1, &amp;h);</span><span class="l">    (void)dedup_check(&amp;d, 1, P2B_JOB, 2, &amp;h);</span><span class="l">    check((d.replays == 1U) &amp;&amp; (d.conflicts == 1U), &quot;HT-DD-08&quot;, &quot;replays 1, conflicts 1&quot;);</span><span class="l">    printf(&quot;PASS dedup HT-DD-01..08\n&quot;);</span><span class="l">}</span><span class="l"></span><span class="l"><span class="c">/* ---------- zincir: bayt akışı → çerçeve → doğrulama → tekrar algılama (HT-PR-10, HT-PR-12) ---------- */</span></span><span class="l">typedef struct</span><span class="l">{</span><span class="l">    FILE *o;</span><span class="l">    uint16_t session;</span><span class="l">    Dedup dd;</span><span class="l">    unsigned frames;</span><span class="l">} Chain;</span><span class="l"></span><span class="l"><span class="c">/* ctrl&#x27;un yerine geçen sabit karar: JOB önceliği &gt; 1 ise NACK BAD_ARG (ctrl aralık denetimi), diğerleri APPLIED. */</span></span><span class="l">static void chain_sink(void *ctx, const FrameView *v, FrameResult r)</span><span class="l">{</span><span class="l">    Chain *c = ctx;</span><span class="l">    ProtoOut o;</span><span class="l"></span><span class="l">    ++c-&gt;frames;</span><span class="l">    if (r != FRAME_OK)</span><span class="l">    {</span><span class="l">        fprintf(c-&gt;o, &quot;E %d\n&quot;, (int)r);</span><span class="l">        return;</span><span class="l">    }</span><span class="l">    uint8_t route = protocol_route(v, c-&gt;session, 0, &amp;o);</span><span class="l">    fprintf(c-&gt;o, &quot;F %u %u %u %u&quot;, route, o.nack, v-&gt;type, v-&gt;seq);</span><span class="l">    if (route == PR_CMD)</span><span class="l">    {</span><span class="l">        const DedupEntry *h;</span><span class="l">        DedupResult dr = dedup_check(&amp;c-&gt;dd, o.cmd.seq, o.cmd.type, o.cmd.fp, &amp;h);</span><span class="l"></span><span class="l">        if (dr == DD_NEW)</span><span class="l">        {</span><span class="l">            uint8_t nack = ((o.cmd.type == P2B_JOB) &amp;&amp; (o.cmd.p[4] &gt; 1U)) ? 1U : 0U;</span><span class="l">            uint8_t code = nack ? (uint8_t)NACK_BAD_ARG : (uint8_t)ACK_APPLIED;</span><span class="l"></span><span class="l">            dedup_store(&amp;c-&gt;dd, o.cmd.seq, o.cmd.type, o.cmd.fp, nack, code, 0);</span><span class="l">            fprintf(c-&gt;o, &quot; N %u %u&quot;, nack, code);</span><span class="l">        }</span><span class="l">        else if (dr == DD_REPLAY)</span><span class="l">        {</span><span class="l">            fprintf(c-&gt;o, &quot; R %u %u&quot;, h-&gt;nack, (h-&gt;nack == 0U) ? (unsigned)ACK_DUPLICATE : h-&gt;code);</span><span class="l">        }</span><span class="l">        else</span><span class="l">        {</span><span class="l">            fprintf(c-&gt;o, &quot; C&quot;);</span><span class="l">        }</span><span class="l">    }</span><span class="l">    else if (route == PR_SENSOR)</span><span class="l">    {</span><span class="l">        fprintf(c-&gt;o, &quot; S %u %u&quot;, o.sensor.robot, o.sensor.robot_seq);</span><span class="l">    }</span><span class="l">    fprintf(c-&gt;o, &quot;\n&quot;);</span><span class="l">}</span><span class="l"></span><span class="l">static unsigned replay(const char *in_path, const char *out_path)</span><span class="l">{</span><span class="l">    FILE *f = fopen(in_path, &quot;r&quot;);</span><span class="l">    Chain c;</span><span class="l">    FrameRx fr;</span><span class="l">    int session;</span><span class="l">    unsigned t;</span><span class="l">    unsigned n;</span><span class="l">    uint8_t buf[512];</span><span class="l"></span><span class="l">    check((f != NULL) &amp;&amp; (fscanf(f, &quot;%d&quot;, &amp;session) == 1), &quot;HT-PR-12&quot;, &quot;akış dosyası&quot;);</span><span class="l">    c.o = fopen(out_path, &quot;w&quot;);</span><span class="l">    check(c.o != NULL, &quot;HT-PR-12&quot;, &quot;çıktı dosyası&quot;);</span><span class="l">    c.session = (uint16_t)session;</span><span class="l">    c.frames = 0U;</span><span class="l">    dedup_init(&amp;c.dd);</span><span class="l">    frame_rx_init(&amp;fr);</span><span class="l">    while (fscanf(f, &quot;%u %u&quot;, &amp;t, &amp;n) == 2)</span><span class="l">    {</span><span class="l">        check(n &lt;= sizeof(buf), &quot;HT-PR-12&quot;, &quot;parça çok uzun&quot;);</span><span class="l">        for (unsigned i = 0; i &lt; n; ++i)</span><span class="l">        {</span><span class="l">            int b;</span><span class="l">            check(fscanf(f, &quot;%d&quot;, &amp;b) == 1, &quot;HT-PR-12&quot;, &quot;bayt&quot;);</span><span class="l">            buf[i] = (uint8_t)b;</span><span class="l">        }</span><span class="l">        frame_push(&amp;fr, buf, n, t, 0, chain_sink, &amp;c);</span><span class="l">    }</span><span class="l">    fprintf(c.o, &quot;Z %lu %lu %lu %lu %lu %lu %lu %lu\n&quot;, (unsigned long)fr.frames_ok, (unsigned long)fr.crc_err,</span><span class="l">            (unsigned long)fr.len_err, (unsigned long)fr.frame_timeouts, (unsigned long)fr.junk_bytes, (unsigned long)fr.resyncs,</span><span class="l">            (unsigned long)c.dd.replays, (unsigned long)c.dd.conflicts);</span><span class="l">    fclose(f);</span><span class="l">    fclose(c.o);</span><span class="l">    return c.frames;</span><span class="l">}</span><span class="l"></span><span class="l"><span class="c">/* HT-PR-10: elle kurulan akış: HELLO, JOB, aynı JOB tekrarı, aynı SEQ farklı yük, bozuk CRC, eski oturum. */</span></span><span class="l">static void test_chain(void)</span><span class="l">{</span><span class="l">    uint8_t s[600];</span><span class="l">    size_t k = 0U;</span><span class="l">    const uint8_t job[5] = { 0, 7, 0, 4, 0 };</span><span class="l">    const uint8_t job_b[5] = { 0, 7, 0, 12, 0 };</span><span class="l"></span><span class="l">    k += frame_encode(&amp;s[k], sizeof(s) - k, P2B_HELLO, 0, 1, (const uint8_t[]){ &#x27;P&#x27;, 1, 0 }, 3);</span><span class="l">    k += frame_encode(&amp;s[k], sizeof(s) - k, P2B_JOB, 0x4242, 10, job, 5);</span><span class="l">    k += frame_encode(&amp;s[k], sizeof(s) - k, P2B_JOB, 0x4242, 10, job, 5);</span><span class="l">    k += frame_encode(&amp;s[k], sizeof(s) - k, P2B_JOB, 0x4242, 10, job_b, 5);</span><span class="l">    k += frame_encode(&amp;s[k], sizeof(s) - k, P2B_JOB, 0x4242, 11, job, 5);</span><span class="l">    s[k - 1U] ^= 0xFFU;                         <span class="c">// CRC bozuk</span></span><span class="l">    k += frame_encode(&amp;s[k], sizeof(s) - k, P2B_EVENT, 0x1111, 12, (const uint8_t[]){ 1, 0, 1, 1, 22, 0, 0, 1 }, 8);</span><span class="l"></span><span class="l">    FILE *tmp = tmpfile();</span><span class="l">    check(tmp != NULL, &quot;HT-PR-10&quot;, &quot;geçici dosya&quot;);</span><span class="l">    Chain c;</span><span class="l">    FrameRx fr;</span><span class="l">    c.o = tmp;</span><span class="l">    c.session = 0x4242;</span><span class="l">    c.frames = 0U;</span><span class="l">    dedup_init(&amp;c.dd);</span><span class="l">    frame_rx_init(&amp;fr);</span><span class="l">    frame_push(&amp;fr, s, k, 0, 0, chain_sink, &amp;c);</span><span class="l">    rewind(tmp);</span><span class="l">    char line[6][64];</span><span class="l">    for (int i = 0; i &lt; 6; ++i)</span><span class="l">    {</span><span class="l">        check(fgets(line[i], sizeof(line[i]), tmp) != NULL, &quot;HT-PR-10&quot;, &quot;satır&quot;);</span><span class="l">    }</span><span class="l">    fclose(tmp);</span><span class="l">    check(strncmp(line[0], &quot;F 2 0 1 1&quot;, 9) == 0, &quot;HT-PR-10&quot;, &quot;HELLO → PR_HELLO&quot;);</span><span class="l">    check(strncmp(line[1], &quot;F 1 0 6 10 N 0 0&quot;, 16) == 0, &quot;HT-PR-10&quot;, &quot;JOB yeni → ACK APPLIED&quot;);</span><span class="l">    check(strncmp(line[2], &quot;F 1 0 6 10 R 0 1&quot;, 16) == 0, &quot;HT-PR-10&quot;, &quot;aynı JOB → ACK DUPLICATE, yan etki yok&quot;);</span><span class="l">    check(strncmp(line[3], &quot;F 1 0 6 10 C&quot;, 12) == 0, &quot;HT-PR-10&quot;, &quot;aynı SEQ farklı yük → SEQ_CONFLICT&quot;);</span><span class="l">    check(strncmp(line[4], &quot;E 2&quot;, 3) == 0, &quot;HT-PR-10&quot;, &quot;CRC bozuk → çerçeve hatası&quot;);</span><span class="l">    check(strncmp(line[5], &quot;F 3 3 4 12&quot;, 10) == 0, &quot;HT-PR-10&quot;, &quot;eski oturum EVENT → NACK STALE_SESSION&quot;);</span><span class="l">    check((fr.frames_ok == 5U) &amp;&amp; (fr.crc_err == 1U), &quot;HT-PR-10&quot;, &quot;5 sağlam, 1 CRC hatası&quot;);</span><span class="l">    printf(&quot;PASS protocol HT-PR-10 (zincir: HELLO, JOB, tekrar, çakışma, bozuk CRC, eski oturum)\n&quot;);</span><span class="l">}</span><span class="l"></span><span class="l">int main(int argc, char **argv)</span><span class="l">{</span><span class="l">    test_protocol();</span><span class="l">    test_dedup();</span><span class="l">    test_chain();</span><span class="l">    unsigned unit = checks;</span><span class="l">    unsigned n = 0U;</span><span class="l">    if (argc == 3)</span><span class="l">    {</span><span class="l">        n = replay(argv[1], argv[2]);</span><span class="l">    }</span><span class="l">    printf(&quot;PASS proto_test (%u kontrol, %u kayıtlı çerçeve sonucu)\n&quot;, unit, n);</span><span class="l">    return 0;</span><span class="l">}</span></pre></details>
+    <details><summary><b>test_pr_js.js</b> · senaryo denetimi ve akış karşılaştırması</summary><pre class="code"><span class="l"><span class="c">// A-02 → A-03 → A-04 zinciri: JS eşi (fr_core.js + proto.js) ile C&#x27;nin (frame.c + protocol.c + dedup.c) aynı bayt akışında</span></span><span class="l"><span class="c">// aynı sonucu verdiği (HT-PR-12) ve sayfa senaryolarının ölçütleri (SC-PR-01..07).</span></span><span class="l"><span class="c">//   node test_pr_js.js gen   &lt;pr_stream.txt&gt; &lt;pr_js_out.txt&gt;   sabit tohumla akış üretir, JS zincirinden geçirir</span></span><span class="l"><span class="c">//   node test_pr_js.js check &lt;pr_js_out.txt&gt; &lt;pr_c_out.txt&gt;    proto_test.c&#x27;nin sonucunu satır satır karşılaştırır</span></span><span class="l">&#x27;use strict&#x27;;</span><span class="l">const fs = require(&#x27;fs&#x27;);</span><span class="l">const path = require(&#x27;path&#x27;);</span><span class="l">const ALGO = path.join(__dirname, &#x27;..&#x27;, &#x27;..&#x27;, &#x27;tools&#x27;, &#x27;html&#x27;, &#x27;19_algo&#x27;);</span><span class="l">const FC = require(path.join(ALGO, &#x27;..&#x27;, &#x27;17_01_crc16_frame&#x27;, &#x27;fr_core.js&#x27;));</span><span class="l">const P = require(path.join(ALGO, &#x27;common&#x27;, &#x27;proto.js&#x27;));</span><span class="l">const S = require(path.join(ALGO, &#x27;a03_komut&#x27;, &#x27;scen.js&#x27;));</span><span class="l"></span><span class="l"><span class="c">/* proto_test.c chain_sink ile aynı: ctrl yerine sabit karar (JOB önceliği &gt; 1 → NACK BAD_ARG). */</span></span><span class="l">function chain(session) {</span><span class="l">  const c = { session: session, dd: P.dedup_init(), lines: [], frames: 0 };</span><span class="l">  c.sink = (v, r) =&gt; {</span><span class="l">    c.frames++;</span><span class="l">    if (r !== 0) { c.lines.push(&#x27;E &#x27; + r); return; }</span><span class="l">    const o = P.protocol_route(v, c.session, 0);</span><span class="l">    let s = &#x27;F &#x27; + o.route + &#x27; &#x27; + o.nack + &#x27; &#x27; + v.type + &#x27; &#x27; + v.seq;</span><span class="l">    if (o.route === P.PR.CMD) {</span><span class="l">      const d = P.dedup_check(c.dd, o.cmd.seq, o.cmd.type, o.cmd.fp);</span><span class="l">      if (d.r === P.DD.NEW) {</span><span class="l">        const nack = o.cmd.type === P.P2B.JOB &amp;&amp; o.cmd.p[4] &gt; 1 ? 1 : 0, code = nack ? P.NACK.BAD_ARG : 0;</span><span class="l">        P.dedup_store(c.dd, o.cmd.seq, o.cmd.type, o.cmd.fp, nack, code, 0);</span><span class="l">        s += &#x27; N &#x27; + nack + &#x27; &#x27; + code;</span><span class="l">      } else if (d.r === P.DD.REPLAY) s += &#x27; R &#x27; + d.hit.nack + &#x27; &#x27; + (d.hit.nack === 0 ? 1 : d.hit.code);</span><span class="l">      else s += &#x27; C&#x27;;</span><span class="l">    } else if (o.route === P.PR.SENSOR) s += &#x27; S &#x27; + o.sensor.robot + &#x27; &#x27; + o.sensor.robot_seq;</span><span class="l">    c.lines.push(s);</span><span class="l">  };</span><span class="l">  return c;</span><span class="l">}</span><span class="l"></span><span class="l"><span class="c">/* Sabit tohumlu akış: her tür çerçeve ve hata, rastgele parçalara bölünmüş, ara sıra 25 ms boşluk. */</span></span><span class="l">function stream(seed, nFrames, session) {</span><span class="l">  let x = seed;</span><span class="l">  const rnd = () =&gt; { x = (x * 1103515245 + 12345) &amp; 0x7fffffff; return x / 0x7fffffff; };</span><span class="l">  const ri = (a, b) =&gt; a + Math.floor(rnd() * (b - a + 1));</span><span class="l">  const bytes = [], sent = [];</span><span class="l">  let seq = 1;</span><span class="l">  const lens = { 2: () =&gt; 4 + 3 * ri(1, 30), 4: () =&gt; 8, 5: () =&gt; 4, 6: () =&gt; 5, 7: () =&gt; 2, 8: () =&gt; 1, 9: () =&gt; 11, 10: () =&gt; 5, 11: () =&gt; 2 };</span><span class="l">  const pay = n =&gt; Array.from({ length: n }, () =&gt; (rnd() &lt; 0.05 ? 0xA5 : ri(0, 255)));</span><span class="l">  const put = arr =&gt; arr.forEach(b =&gt; bytes.push(b));</span><span class="l">  for (let i = 0; i &lt; nFrames; i++) {</span><span class="l">    const k = rnd();</span><span class="l">    if (k &lt; 0.35) {</span><span class="l">      const t = [2, 4, 5, 6, 7, 8, 9, 10, 11][ri(0, 8)], p = pay(lens[t]());</span><span class="l">      if (t === 6) p[4] = ri(0, 2);                          <span class="c">// JOB önceliği bazen 2 (ctrl NACK BAD_ARG)</span></span><span class="l">      sent.push({ t: t, seq: seq, p: p });</span><span class="l">      put(FC.frameEncode(128, t, session, seq++, p));</span><span class="l">    } else if (k &lt; 0.45 &amp;&amp; sent.length) {</span><span class="l">      const m = sent[ri(Math.max(0, sent.length - 40), sent.length - 1)];</span><span class="l">      put(FC.frameEncode(128, m.t, session, m.seq, m.p));    <span class="c">// tekrar (bazen 32&#x27;lik pencerenin dışından)</span></span><span class="l">    } else if (k &lt; 0.50 &amp;&amp; sent.length) {</span><span class="l">      const m = sent[ri(Math.max(0, sent.length - 10), sent.length - 1)], p = m.p.slice();</span><span class="l">      p[0] ^= 0x5A;</span><span class="l">      put(FC.frameEncode(128, m.t, session, m.seq, p));      <span class="c">// aynı SEQ, farklı yük</span></span><span class="l">    } else if (k &lt; 0.65) put(FC.frameEncode(128, 3, session, seq++, pay(12)));</span><span class="l">    else if (k &lt; 0.70) put(FC.frameEncode(128, 3, session ^ 0x0F0F, seq++, pay(12)));</span><span class="l">    else if (k &lt; 0.75) put(FC.frameEncode(128, 4, session ^ 0x00FF, seq++, pay(8)));</span><span class="l">    else if (k &lt; 0.80) put(FC.frameEncode(128, 1, ri(0, 1) ? 0 : 0x7777, seq++, [0x50, 1, 0]));</span><span class="l">    else if (k &lt; 0.85) put(FC.frameEncode(128, [4, 6, 9][ri(0, 2)], session, seq++, pay(ri(0, 13))));</span><span class="l">    else if (k &lt; 0.88) put(FC.frameEncode(128, [0, 0x10, 0x55, 0x81, 0xFF][ri(0, 4)], session, seq++, pay(ri(0, 6))));</span><span class="l">    else if (k &lt; 0.91) {</span><span class="l">      const f = FC.frameEncode(128, 4, session, seq++, pay(8));</span><span class="l">      f[2] = 3;                                                 <span class="c">// VER 3 (2 şifreli zarf: başlık 13 B), CRC yeniden</span></span><span class="l">      const c = FC.crcAll(f.slice(2, f.length - 2));</span><span class="l">      f[f.length - 2] = c &gt;&gt; 8; f[f.length - 1] = c &amp; 0xFF;</span><span class="l">      put(f);</span><span class="l">    } else if (k &lt; 0.96) {</span><span class="l">      const f = FC.frameEncode(128, 5, session, seq++, pay(4));</span><span class="l">      f[ri(2, f.length - 1)] ^= 1 &lt;&lt; ri(0, 7);                  <span class="c">// tek bit hatası</span></span><span class="l">      put(f);</span><span class="l">    } else put(pay(ri(1, 20)));                                 <span class="c">// gürültü</span></span><span class="l">    seq &amp;= 0xFFFF;</span><span class="l">  }</span><span class="l">  const chunks = [];</span><span class="l">  let i = 0, t = 0;</span><span class="l">  while (i &lt; bytes.length) {</span><span class="l">    const n = Math.min(bytes.length - i, ri(1, 40));</span><span class="l">    t += rnd() &lt; 0.03 ? 25 : 1;</span><span class="l">    chunks.push({ t: t, b: bytes.slice(i, i + n) });</span><span class="l">    i += n;</span><span class="l">  }</span><span class="l">  return chunks;</span><span class="l">}</span><span class="l"></span><span class="l">const [mode, f1, f2] = process.argv.slice(2);</span><span class="l">if (mode === &#x27;gen&#x27;) {</span><span class="l">  let fails = 0;</span><span class="l">  const check = (ok, id, what) =&gt; { if (!ok) { console.error(&#x27;FAIL &#x27; + id + &#x27;: &#x27; + what); fails++; } return ok; };</span><span class="l"><span class="c">  /* sayfa senaryoları */</span></span><span class="l">  S.SCEN.forEach(sc =&gt; {</span><span class="l">    const r = S.run(sc);</span><span class="l">    const got = r.replies.map(x =&gt; x.kind).join(&#x27;,&#x27;);</span><span class="l">    check(got === sc.expect.join(&#x27;,&#x27;), sc.id, &#x27;cevaplar &#x27; + got + &#x27; beklenen &#x27; + sc.expect.join(&#x27;,&#x27;));</span><span class="l">    if (!fails) console.log(&#x27;PASS &#x27; + sc.id + &#x27; &#x27; + sc.title + &#x27;: &#x27; + got);</span><span class="l">  });</span><span class="l"><span class="c">  /* HT-PR-12 akışı */</span></span><span class="l">  const session = 0x4242, ch = stream(20261205, 1500, session);</span><span class="l">  const c = chain(session);</span><span class="l">  const fr = FC.rxInit();</span><span class="l">  ch.forEach(k =&gt; FC.framePush(fr, k.b, k.t, 0, c.sink));</span><span class="l">  c.lines.push(&#x27;Z &#x27; + [fr.ok, fr.crcErr, fr.lenErr, fr.tmo, fr.junk, fr.resyncs, c.dd.replays, c.dd.conflicts].join(&#x27; &#x27;));</span><span class="l">  fs.writeFileSync(f1, session + &#x27;\n&#x27; + ch.map(k =&gt; k.t + &#x27; &#x27; + k.b.length + &#x27; &#x27; + k.b.join(&#x27; &#x27;)).join(&#x27;\n&#x27;) + &#x27;\n&#x27;);</span><span class="l">  fs.writeFileSync(f2, c.lines.join(&#x27;\n&#x27;) + &#x27;\n&#x27;);</span><span class="l">  const cnt = re =&gt; c.lines.filter(l =&gt; re.test(l)).length;</span><span class="l">  console.log(&#x27;akış: &#x27; + ch.length + &#x27; parça, &#x27; + c.frames + &#x27; çerçeve sonucu (yeni &#x27; + cnt(/ N /) + &#x27;, tekrar &#x27; + cnt(/ R /) + &#x27;, çakışma &#x27; + cnt(/ C$/) +</span><span class="l">              &#x27;, NACK &#x27; + cnt(/^F 3 /) + &#x27;, SENSOR &#x27; + cnt(/^F 0 /) + &#x27;, eski oturum SENSOR &#x27; + cnt(/^F 5 /) + &#x27;, VER &#x27; + cnt(/^F 4 /) +</span><span class="l">              &#x27;, çerçeve hatası &#x27; + cnt(/^E /) + &#x27;, zaman aşımı &#x27; + fr.tmo + &#x27;)&#x27;);</span><span class="l">  if (fails) process.exit(1);</span><span class="l">} else if (mode === &#x27;check&#x27;) {</span><span class="l">  const a = fs.readFileSync(f1, &#x27;utf8&#x27;).replace(/\r/g, &#x27;&#x27;).trim().split(&#x27;\n&#x27;);</span><span class="l">  const b = fs.readFileSync(f2, &#x27;utf8&#x27;).replace(/\r/g, &#x27;&#x27;).trim().split(&#x27;\n&#x27;);</span><span class="l">  if (a.length !== b.length) { console.error(&#x27;FAIL HT-PR-12: satır sayısı JS &#x27; + a.length + &#x27;, C &#x27; + b.length); process.exit(1); }</span><span class="l">  for (let i = 0; i &lt; a.length; i++) {</span><span class="l">    if (a[i] !== b[i]) { console.error(&#x27;FAIL HT-PR-12 satır &#x27; + (i + 1) + &#x27;\n  JS: &#x27; + a[i] + &#x27;\n  C : &#x27; + b[i]); process.exit(1); }</span><span class="l">  }</span><span class="l">  console.log(&#x27;PASS HT-PR-12 fr_core.js + proto.js = frame.c + protocol.c + dedup.c: &#x27; + (a.length - 1) + &#x27; çerçeve sonucu ve sayaçlar satır satır aynı&#x27;);</span><span class="l">} else {</span><span class="l">  console.error(&#x27;kullanım: node test_pr_js.js gen|check ...&#x27;);</span><span class="l">  process.exit(2);</span><span class="l">}</span></pre></details>
+  </div>
+</section>
+
+<footer class="band dark" style="--acc:var(--cyan)">
+  <div class="wrap">
+    <p><a href="../algoritmalar_dizini.html">19 · Algoritmalar dizini</a> · <a href="../00_mimari/mimari_akis.html">Mimari</a> · <a href="../../17_Yazilim/01_crc16_frame/crc16_frame.html">17/01 CRC ve çerçeve (A-02, A-20)</a> · <a href="../A06_rezervasyon/A06_rezervasyon_dunya.html">A-06/A-07</a> · Tasarım kaynağı: <code>docs/07_Algoritmalar</code> A-01..A-05, <code>docs/08_Protokol</code> 2–6.</p>
+    <p class="mu">Bu dosya üretilmiştir: kaynak <code>tools/html/19_algo/a03_komut/</code>. Elle düzenlemeyin.</p>
+  </div>
+</footer>
+
+<script>
+const CODE = {"blocks": [{"id": "route", "title": "protocol_route() · A-03", "file": "App/Src/protocol.c", "start": 65, "html": ["uint8_t protocol_route(const FrameView *v, uint16_t session, uint32_t t_rx_us, ProtoOut *out)", "{", "    memset(out, 0, sizeof(*out));", "    if (v-&gt;ver != PROTO_VER)", "    {", "        out-&gt;route = PR_DROP_VER;               <span class=\"c\">// biçim güvenilmez: NACK'in alanlarına da güvenilmez<\/span>", "        return out-&gt;route;", "    }", "    int ok = proto_len_ok(v-&gt;type, v-&gt;len);", "    if (ok &lt; 0)", "    {", "        out-&gt;route = PR_NACK;", "        out-&gt;nack = NACK_UNKNOWN_TYPE;", "        return out-&gt;route;", "    }", "    if (ok == 0)", "    {", "        out-&gt;route = PR_NACK;", "        out-&gt;nack = NACK_BAD_LEN;", "        return out-&gt;route;", "    }", "    if ((v-&gt;type != P2B_HELLO) &amp;&amp; (v-&gt;session != session))", "    {", "        if ((v-&gt;type == P2B_SENSOR) || (v-&gt;type == P2B_DIAG))", "        {", "            out-&gt;route = PR_DROP_STALE;         <span class=\"c\">// 50 Hz × 8 robot NACK hattı doldururdu<\/span>", "            return out-&gt;route;", "        }", "        out-&gt;route = PR_NACK;", "        out-&gt;nack = NACK_STALE_SESSION;         <span class=\"c\">// reset öncesi izinler uygulanmaz<\/span>", "        return out-&gt;route;", "    }", "    if (v-&gt;type == P2B_SENSOR)", "    {", "        const uint8_t *p = v-&gt;payload;", "        SensorMsg *s = &amp;out-&gt;sensor;", "", "        s-&gt;robot = p[0];", "        s-&gt;robot_seq = be16(&amp;p[1]);", "        s-&gt;loc_kind = p[3];", "        s-&gt;loc_id = p[4];", "        s-&gt;progress = p[5];", "        s-&gt;toward = p[6];", "        s-&gt;state = p[7];", "        s-&gt;grant_gen_seen = p[8];", "        s-&gt;stop_gen_seen = p[9];", "        s-&gt;speed_pct = p[10];", "        s-&gt;flags = p[11];", "        if (v-&gt;len == SENSOR_LEN)", "        {", "            s-&gt;x_cm = be16(&amp;p[12]);", "            s-&gt;y_cm = be16(&amp;p[14]);", "            s-&gt;heading_deg = be16(&amp;p[16]);", "            s-&gt;speed_cmps = be16(&amp;p[18]);", "        }", "        out-&gt;route = PR_SENSOR;", "        return out-&gt;route;", "    }", "    if (v-&gt;type == P2B_DIAG)", "    {", "        const uint8_t *p = v-&gt;payload;", "        DiagMsg *d = &amp;out-&gt;diag;", "", "        d-&gt;robot = p[0];", "        d-&gt;faults = p[1];", "        d-&gt;vmax_cmps = be16(&amp;p[2]);", "        out-&gt;route = PR_DIAG;", "        return out-&gt;route;", "    }", "    Cmd *c = &amp;out-&gt;cmd;", "", "    c-&gt;type = v-&gt;type;", "    c-&gt;len = v-&gt;len;", "    c-&gt;seq = v-&gt;seq;", "    c-&gt;fp = proto_fp(v-&gt;type, v-&gt;payload, v-&gt;len);", "    c-&gt;t_rx_us = t_rx_us;", "    memcpy(c-&gt;p, v-&gt;payload, v-&gt;len);           <span class=\"c\">// LEN tablodan geçti: ≤ 117<\/span>", "    out-&gt;route = (v-&gt;type == P2B_HELLO) ? PR_HELLO : PR_CMD;", "    return out-&gt;route;", "}"]}, {"id": "lenok", "title": "proto_len_ok()", "file": "App/Src/protocol.c", "start": 36, "html": ["int proto_len_ok(uint8_t type, uint8_t len)", "{", "    if ((type == 0U) || (type &gt; P2B_GOTO))", "    {", "        return -1;                              <span class=\"c\">// PC → Kart tipi değil<\/span>", "    }", "    if ((type == P2B_SENSOR) || (type == P2B_JOB))", "    {", "        return ((len == len_tab[type].min) || (len == len_tab[type].max)) ? 1 : 0;   <span class=\"c\">// iki biçim: kısa ya da uzun (A4, A9)<\/span>", "    }", "    return ((len &gt;= len_tab[type].min) &amp;&amp; (len &lt;= len_tab[type].max)) ? 1 : 0;", "}"]}, {"id": "fp", "title": "proto_fp()", "file": "App/Src/protocol.c", "start": 49, "html": ["uint16_t proto_fp(uint8_t type, const uint8_t *p, uint8_t len)", "{", "    uint16_t c = crc16_step(CRC16_INIT, type);", "", "    for (uint8_t i = 0; i &lt; len; ++i)", "    {", "        c = crc16_step(c, p[i]);", "    }", "    return c;", "}"]}, {"id": "check", "title": "dedup_check() · A-04", "file": "App/Src/dedup.c", "start": 12, "html": ["DedupResult dedup_check(Dedup *d, uint16_t seq, uint8_t type, uint16_t fp, const DedupEntry **hit)", "{", "    *hit = NULL;", "    for (uint8_t k = 1; k &lt;= DEDUP_N; ++k)", "    {", "        const DedupEntry *e = &amp;d-&gt;e[(uint8_t)(d-&gt;head + DEDUP_N - k) % DEDUP_N];   <span class=\"c\">// en yeniden geriye<\/span>", "", "        if ((e-&gt;used == 0U) || (e-&gt;seq != seq))", "        {", "            continue;", "        }", "        if ((e-&gt;type == type) &amp;&amp; (e-&gt;fp == fp))", "        {", "            *hit = e;", "            ++d-&gt;replays;", "            return DD_REPLAY;                   <span class=\"c\">// aynı komut tekrar geldi: yan etki yok, önceki cevap<\/span>", "        }", "        ++d-&gt;conflicts;", "        return DD_CONFLICT;                     <span class=\"c\">// aynı SEQ başka içerikle: PC hatası ya da eski oturum artığı<\/span>", "    }", "    return DD_NEW;", "}"]}, {"id": "store", "title": "dedup_store()", "file": "App/Src/dedup.c", "start": 35, "html": ["void dedup_store(Dedup *d, uint16_t seq, uint8_t type, uint16_t fp, uint8_t nack, uint8_t code, uint16_t info)", "{", "    DedupEntry *e = &amp;d-&gt;e[d-&gt;head];", "", "    e-&gt;seq = seq;", "    e-&gt;type = type;", "    e-&gt;used = 1U;", "    e-&gt;fp = fp;", "    e-&gt;nack = nack;", "    e-&gt;code = code;", "    e-&gt;info = info;", "    d-&gt;head = (uint8_t)((d-&gt;head + 1U) % DEDUP_N);  <span class=\"c\">// en eskisinin üzerine<\/span>", "}"]}, {"id": "finish", "title": "finish() · A-02 çıkışı", "file": "App/Src/frame.c", "start": 286, "html": ["<span class=\"c\">/* Sonucu sayar, sink'e verir; çerçeve bittiyse başa döner, hatadaysa yeniden senkron arar. */<\/span>", "static void finish(FrameRx *fr, FrameResult r, FrameSink sink, void *ctx)", "{", "    FrameView v;", "    v.ver = fr-&gt;buf[OFF_VER];", "    v.type = fr-&gt;buf[OFF_TYPE];", "    v.len = fr-&gt;buf[OFF_LEN];", "    v.session = (fr-&gt;n &gt;= FRAME_HDR_LEN) ? be16(&amp;fr-&gt;buf[OFF_SESSION]) : 0U;", "    v.seq = (fr-&gt;n &gt;= FRAME_HDR_LEN) ? be16(&amp;fr-&gt;buf[OFF_SEQ]) : 0U;", "    v.ctr = ((fr-&gt;hlen == FRAME2_HDR_LEN) &amp;&amp; (fr-&gt;n &gt;= FRAME2_HDR_LEN)) ?", "            (((uint32_t)be16(&amp;fr-&gt;buf[OFF_CTR]) &lt;&lt; 16) | be16(&amp;fr-&gt;buf[OFF_CTR + 2])) : 0U;", "    v.payload = (r == FRAME_OK) ? &amp;fr-&gt;buf[fr-&gt;hlen] : NULL;", "    v.tag = ((r == FRAME_OK) &amp;&amp; (fr-&gt;tlen != 0U)) ? &amp;fr-&gt;buf[fr-&gt;hlen + v.len] : NULL;", "    v.masked = (uint8_t)(fr-&gt;cand &lt; FRAME_MASK_N);", "    fr-&gt;crc_held = 0U;                      <span class=\"c\">// sağlam: bekletilen CRC yanlış adaydandı; hata: bu sonuç bir kez sayılır<\/span>", "", "    if (r == FRAME_OK)", "    {", "        ++fr-&gt;frames_ok;", "    }", "    else if (r == FRAME_ERR_LEN)", "    {", "        ++fr-&gt;len_err;", "    }", "    else", "    {", "        ++fr-&gt;crc_err;", "    }", "", "    sink(ctx, &amp;v, r);                       <span class=\"c\">// buf sink dönene kadar değişmez<\/span>", "", "    if (r == FRAME_OK)", "    {", "        restart(fr);", "    }", "    else", "    {", "        ++fr-&gt;resyncs;", "        resync(fr);", "    }", "}"]}], "anchors": {"pr.ver": [0, 5], "pr.type": [0, 12], "pr.len": [0, 18], "pr.stalesensor": [0, 25], "pr.stale": [0, 29], "pr.sensor": [0, 55], "pr.diag": [0, 66], "pr.cmd": [0, 77], "pr.frameerr": [5, 29], "dd.new": [3, 20], "dd.replay": [3, 15], "dd.conflict": [3, 18], "dd.store": [4, 11]}};
+/* 19_Algoritmalar ortak oynatıcı.
+   CODE (build.py üretir): blocks[] = {id, title, file, start, html[]}; anchors{id: [blok, satır]}.
+   Algoritmanın JS eşi tr(id, vars) çağırır; CodeView o çapanın satırını vurgular, VarView değişkenleri gösterir.
+   Çapa metinleri build.py'de C kaynağında tek tek aranır: kod değişip çapa kaybolursa sayfa üretilmez. */
+'use strict';
+const ALGO = (function () {
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function fmt(v) {
+    if (v === null || v === undefined) return '-';
+    if (Array.isArray(v) || ArrayBuffer.isView(v)) return '[' + Array.from(v).map(fmt).join(', ') + ']';
+    if (typeof v === 'number') {
+      if (Number.isInteger(v)) return String(v);
+      const a = Math.abs(v);
+      if (a !== 0 && (a < 1e-3 || a >= 1e5)) return v.toExponential(3);
+      return v.toFixed(4);
+    }
+    return String(v);
+  }
+
+  /* Gömülü kod görünümü: sekmeler (blok başına) + satır numaralı pre. */
+  function CodeView(root, code, ids) {
+    const blocks = ids.map(id => code.blocks.findIndex(b => b.id === id));
+    const tabs = el('div', 'tabs');
+    tabs.setAttribute('role', 'tablist');
+    const file = el('div', 'codefile');
+    const pres = [];
+    const lines = [];
+    let cur = -1;
+    let hit = null;
+    const seen = new Set();
+    blocks.forEach((bi, k) => {
+      if (bi < 0) throw new Error('kod bloğu yok: ' + ids[k]);
+      const b = code.blocks[bi];
+      const t = el('button', 'tab', b.title);
+      t.type = 'button';
+      t.setAttribute('role', 'tab');
+      t.addEventListener('click', () => show(k));
+      tabs.appendChild(t);
+      const pre = el('pre', 'codepre');
+      pre.setAttribute('role', 'tabpanel');
+      pre.tabIndex = 0;
+      const ls = b.html.map((h, i) => {
+        const s = el('span', 'ln');
+        s.innerHTML = '<i>' + (b.start + i) + '</i>' + h;
+        pre.appendChild(s);
+        return s;
+      });
+      pre.hidden = true;
+      pres.push(pre);
+      lines.push(ls);
+    });
+    root.appendChild(tabs);
+    pres.forEach(p => root.appendChild(p));
+    root.appendChild(file);
+
+    function show(k) {
+      if (k === cur) return;
+      cur = k;
+      pres.forEach((p, i) => { p.hidden = i !== k; });
+      Array.from(tabs.children).forEach((t, i) => t.setAttribute('aria-selected', i === k ? 'true' : 'false'));
+      const b = code.blocks[blocks[k]];
+      file.textContent = b.file + ' : ' + b.start + '–' + (b.start + b.html.length - 1);
+    }
+
+    function locate(id) {
+      const a = code.anchors[id];
+      if (!a) return null;
+      const k = blocks.indexOf(a[0]);
+      return k < 0 ? null : { k: k, line: lines[k][a[1]] };
+    }
+
+    /* Satırı vurgular; pre kendi içinde kayar, sayfa kaymaz. */
+    function mark(id) {
+      const p = locate(id);
+      if (!p) return;
+      show(p.k);
+      if (hit) hit.classList.remove('hit');
+      hit = p.line;
+      hit.classList.add('hit');
+      hit.classList.add('seen');
+      seen.add(hit);
+      const pre = pres[p.k];
+      const top = hit.offsetTop - pre.clientHeight / 2 + hit.offsetHeight / 2;
+      pre.scrollTop = Math.max(0, top);
+    }
+
+    function trail(ids2) { ids2.forEach(id => { const p = locate(id); if (p) { p.line.classList.add('seen'); seen.add(p.line); } }); }
+    function clear() { seen.forEach(l => l.classList.remove('seen')); seen.clear(); if (hit) hit.classList.remove('hit'); hit = null; }
+
+    show(0);
+    return { mark, trail, clear, show };
+  }
+
+  /* Değişken tablosu: son çapadaki değerler. */
+  function VarView(root) {
+    const info = el('div', 'stepinfo', 'Adım bekleniyor.');
+    const tbl = el('table', 'vars');
+    root.appendChild(info);
+    root.appendChild(tbl);
+    return {
+      show(title, vars) {
+        info.textContent = title;
+        tbl.textContent = '';
+        Object.keys(vars || {}).forEach(k => {
+          const tr = el('tr');
+          tr.appendChild(el('td', '', k));
+          tr.appendChild(el('td', '', fmt(vars[k])));
+          tbl.appendChild(tr);
+        });
+      }
+    };
+  }
+
+  /* İz kaydı: algoritmanın tr çağrılarını toplar. */
+  function Recorder() {
+    const ev = [];
+    return { ev, tr: (id, vars) => ev.push({ id, vars }) };
+  }
+
+  /* Üst gezinme: data-name taşıyan her bölüm için renkli nokta + sıra numarası. */
+  function nav() {
+    const wrap = document.getElementById('navWrap');
+    if (!wrap) return;
+    document.querySelectorAll('section[data-name]').forEach((s, i) => {
+      let c = getComputedStyle(s).getPropertyValue('--acc').trim() || '#9DBF7E';
+      if (c === '#0B0F1A') c = '#9DBF7E';
+      const a = el('a', 'pill');
+      a.href = '#' + s.id;
+      a.style.setProperty('--c', c);
+      a.innerHTML = '<i></i>' + s.getAttribute('data-name') + ' <small>' + String(i + 1).padStart(2, '0') + '</small>';
+      wrap.appendChild(a);
+    });
+  }
+
+  /* Bölüm görünür olunca yumuşak giriş (hareket azaltılmışsa yok). */
+  function reveal() {
+    nav();
+    document.documentElement.classList.add('js');
+    const els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(e => io.observe(e));
+  }
+
+  /* Tuval: CSS genişliğine göre piksel yoğunluğu. */
+  function fitCanvas(cv, h) {
+    const w = cv.clientWidth || 600;
+    const r = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) {
+      cv.width = Math.round(w * r);
+      cv.height = Math.round(h * r);
+      cv.style.height = h + 'px';
+    }
+    const g = cv.getContext('2d');
+    g.setTransform(r, 0, 0, r, 0, 0);
+    return { g, w, h };
+  }
+
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  return { el, fmt, CodeView, VarView, Recorder, reveal, fitCanvas, reduced };
+})();
+// frame.c / crc16.c ile birebir aynı mantık (C ile eşdeğerliği s17/equiv testi doğrular).
+const F = { SYNC0: 0xA5, SYNC1: 0x5A, VER: 0x01, HDR: 9, CRCL: 2, LENMAX: 117, MAX: 128, IDLE: 20,
+            VER2: 0x02, HDR2: 13, TAG: 12, LENMAX2: 101,     // sürüm 2: şifreli zarf (K-27, link_sec.h)
+            MASKL: 16, MASKN: 72, ANY: 0xFF, PLAIN: 0xFE, NONE: 0xFF };   // A1 hat maskesi (frame.h)
+const ST = ['HUNT_A5', 'HUNT_5A', 'HEADER', 'PAYLOAD', 'CRC'];
+const RES = ['FRAME_OK', 'FRAME_ERR_LEN', 'FRAME_ERR_CRC'];
+const CRC_T = (() => {
+  const t = new Uint16Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i << 8;
+    for (let k = 0; k < 8; k++) { c = (c & 0x8000) ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; }
+    t[i] = c;
+  }
+  return t;
+})();
+function crcStep(c, b) { return ((c << 8) ^ CRC_T[((c >> 8) ^ b) & 0xFF]) & 0xFFFF; }
+function crcAll(bytes) { let c = 0xFFFF; for (const b of bytes) { c = crcStep(c, b); } return c; }
+
+function frameEncode(cap, type, session, seq, payload) {
+  const len = payload.length;
+  const total = F.HDR + len + F.CRCL;
+  if (len > F.LENMAX || cap < total) { return null; }
+  const o = [F.SYNC0, F.SYNC1, F.VER, type & 0xFF, len, (session >> 8) & 0xFF, session & 0xFF, (seq >> 8) & 0xFF, seq & 0xFF, ...payload];
+  const c = crcAll(o.slice(2));
+  o.push((c >> 8) & 0xFF, c & 0xFF);
+  return o;
+}
+
+/* frame.c frame_encode2: SYNC VER=2 TYPE LEN SESSION SEQ CTR | gövde | etiket(12) | CRC (VER'den etiketin sonuna). */
+function frameEncode2(cap, type, session, seq, ctr, body, tag) {
+  const len = body.length;
+  const total = F.HDR2 + len + F.TAG + F.CRCL;
+  if (len > F.LENMAX2 || cap < total || tag.length !== F.TAG) { return null; }
+  const o = [F.SYNC0, F.SYNC1, F.VER2, type & 0xFF, len, (session >> 8) & 0xFF, session & 0xFF, (seq >> 8) & 0xFF, seq & 0xFF,
+    (ctr >>> 24) & 0xFF, (ctr >>> 16) & 0xFF, (ctr >>> 8) & 0xFF, ctr & 0xFF, ...body, ...tag];
+  const c = crcAll(o.slice(2));
+  o.push((c >> 8) & 0xFF, c & 0xFF);
+  return o;
+}
+
+function rxInit() {
+  const mask = [];
+  for (let i = 0; i < F.MASKN; i++) mask.push({ blk: new Uint8Array(F.MASKL), cmask: 0, cval: 0, seq7: F.ANY, on: false });
+  return { state: 0, buf: new Uint8Array(F.MAX), n: 0, crc: 0, last: 0, epoch: 0, rep: new Uint8Array(F.MAX), repN: 0, repI: 0, hlen: F.HDR, tlen: 0,
+    cand: F.NONE, candFrom: 0, crcHeld: false, mask: mask, ok: 0, crcErr: 0, lenErr: 0, tmo: 0, loss: 0, junk: 0, resyncs: 0, maskMiss: 0 };
+}
+/* A1 hat maskesi (frame.c): ilk bayt adayı, senkron çifti, i. baytın maskesi, başlığın adayla uyumu. */
+function startByte(fr, b) {
+  if (b === F.SYNC0) return true;
+  for (const m of fr.mask) if (m.on && (b ^ m.blk[0]) === F.SYNC0) return true;
+  return false;
+}
+function syncPair(fr, b0, b1, from) {                       // from: aramanın başladığı aday (H-110)
+  for (let i = from || 0; i < F.MASKN; i++) {
+    const m = fr.mask[i];
+    if (m.on && (b0 ^ m.blk[0]) === F.SYNC0 && (b1 ^ m.blk[1]) === F.SYNC1) return i;
+  }
+  return b0 === F.SYNC0 && b1 === F.SYNC1 ? F.PLAIN : F.NONE;
+}
+function maskAt(fr, i) { return fr.cand < F.MASKN && i < F.MASKL ? fr.mask[fr.cand].blk[i] : 0; }
+function candFits(fr) {
+  const m = fr.mask[fr.cand], b = fr.buf;
+  const ctr = ((b[9] << 24) | (b[10] << 16) | (b[11] << 8) | b[12]) >>> 0;
+  return ((ctr & m.cmask) >>> 0) === m.cval && (m.seq7 === F.ANY || (b[8] & 7) === m.seq7);
+}
+/* H-110: maskeli çerçeve kalınca aynı konumda senkronu tutan sıradaki yorum (sonraki aday ya da maskesiz), yoksa NONE. */
+function nextCand(fr) {
+  if (fr.cand >= F.MASKN) return F.NONE;
+  const m = fr.mask[fr.cand];
+  return syncPair(fr, F.SYNC0 ^ m.blk[0], F.SYNC1 ^ m.blk[1], fr.cand + 1);
+}
+/* Sıradaki aday denenirken bekletilen CRC hatası (H-110): zincir sağlam çerçeveyle bitmediyse bir kez sayılır. */
+function crcSettle(fr) { if (fr.crcHeld) { fr.crcErr++; fr.crcHeld = false; } }
+function restart(fr) { fr.state = 0; fr.n = 0; fr.candFrom = 0; }
+// Dönüş: olay açıklaması ya da null
+function expire(fr, now, epoch) {
+  if (fr.state === 0) { return null; }
+  const gap = (now - fr.last) >>> 0;
+  if (gap > (fr.idle || F.IDLE)) { fr.tmo++; crcSettle(fr); restart(fr); return { k: 'tmo', gap }; }   // fr.idle: PC alıcısı daha geniş (pcbrain.js, H-96)
+  if (epoch !== fr.epoch) { fr.loss++; crcSettle(fr); restart(fr); return { k: 'loss', was: fr.epoch, now: epoch }; }
+  return null;
+}
+function resync(fr) {
+  const from = nextCand(fr) !== F.NONE ? fr.cand + 1 : 0;   // H-110: aynı senkronu tutan sıradaki aday önce denenir
+  if (from === 0) crcSettle(fr);                            // aynı konumda denenecek aday kalmadı
+  for (let k = 0; k < fr.n; k++) fr.buf[k] ^= maskAt(fr, k);   // maskeli çerçeve: hattaki baytlar geri gelir
+  let i = 0;
+  if (from === 0) { i = 1; while (i < fr.n && !startByte(fr, fr.buf[i])) { i++; } }
+  const keep = fr.n - i;
+  const n = fr.n;
+  restart(fr);
+  fr.candFrom = from;                                         // aynı konumda ilk iki bayt yeniden gelince buradan aranır
+  if (keep === 0) { return { i, keep, n, mode: 'none', from }; }
+  if (fr.repI < fr.repN) { fr.repI -= keep; return { i, keep, n, mode: 'rewind', from }; }
+  fr.rep.set(fr.buf.subarray(i, i + keep), 0);
+  fr.repN = keep;
+  fr.repI = 0;
+  return { i, keep, n, mode: 'copy', from };
+}
+// Dönüş: { r: -1 | 0 | 1 | 2, why } — why yalnız anlatım içindir
+function feed(fr, b, epoch) {
+  if (fr.state >= 2) b ^= maskAt(fr, fr.n);                   // maskeli çerçevenin ilk 16 baytı açılır
+  const mk = fr.cand < F.MASKN;
+  switch (fr.state) {
+    case 0:
+      if (startByte(fr, b)) { fr.buf[0] = b; fr.n = 1; fr.epoch = epoch; fr.hlen = F.HDR; fr.tlen = 0; fr.cand = F.NONE; fr.state = 1; return { r: -1, why: 'a5' }; }
+      fr.junk++; return { r: -1, why: 'junk' };
+    case 1: {
+      const c = syncPair(fr, fr.buf[0], b, fr.candFrom);
+      fr.candFrom = 0;                                          // yalnız bu konum için
+      if (c !== F.NONE) { fr.cand = c; fr.buf[0] = F.SYNC0; fr.buf[fr.n++] = F.SYNC1; fr.crc = 0xFFFF; fr.state = 2; return { r: -1, why: c === F.PLAIN ? '5a' : 'mask' }; }
+      if (startByte(fr, b)) { fr.junk++; fr.buf[0] = b; return { r: -1, why: 'a5a5' }; }
+      fr.junk += 2; restart(fr); return { r: -1, why: 'bad5a' };
+    }
+    case 2:
+      fr.buf[fr.n++] = b; fr.crc = crcStep(fr.crc, b);
+      if (fr.n === 3) {
+        fr.hlen = b === F.VER2 ? F.HDR2 : F.HDR; fr.tlen = b === F.VER2 ? F.TAG : 0;   // sürüm başlık / kuyruk boyunu belirler
+        if (mk && b !== F.VER2) return { r: -2, why: 'miss' };
+      }
+      if (fr.n === 5 && b > (fr.hlen === F.HDR2 ? F.LENMAX2 : F.LENMAX)) { return { r: mk ? -2 : 1, why: mk ? 'miss' : 'len' }; }
+      if (fr.n === fr.hlen) {
+        if (mk && !candFits(fr)) return { r: -2, why: 'miss' };
+        fr.state = (fr.buf[4] === 0) ? 4 : 3; return { r: -1, why: 'hdrdone' };
+      }
+      return { r: -1, why: 'hdr' };
+    case 3:
+      fr.buf[fr.n++] = b; fr.crc = crcStep(fr.crc, b);
+      if (fr.n === fr.hlen + fr.buf[4]) { fr.state = 4; return { r: -1, why: 'paydone' }; }
+      return { r: -1, why: 'pay' };
+    case 4: {
+      fr.buf[fr.n++] = b;
+      if (fr.n <= fr.hlen + fr.buf[4] + fr.tlen) { fr.crc = crcStep(fr.crc, b); return { r: -1, why: 'tag' }; }
+      if (fr.n < fr.hlen + fr.buf[4] + fr.tlen + F.CRCL) { return { r: -1, why: 'crc1' }; }
+      const got = (fr.buf[fr.n - 2] << 8) | fr.buf[fr.n - 1];
+      return { r: got === fr.crc ? 0 : 2, why: 'crc2', got, want: fr.crc };
+    }
+  }
+  return { r: -1, why: '' };
+}
+function viewOf(fr, r) {
+  const full = fr.n >= F.HDR;
+  const v2 = fr.hlen === F.HDR2;
+  return { ver: fr.buf[2], type: fr.buf[3], len: fr.buf[4],
+    session: full ? (fr.buf[5] << 8) | fr.buf[6] : 0, seq: full ? (fr.buf[7] << 8) | fr.buf[8] : 0,
+    ctr: v2 && fr.n >= F.HDR2 ? ((fr.buf[9] << 24) | (fr.buf[10] << 16) | (fr.buf[11] << 8) | fr.buf[12]) >>> 0 : 0,
+    masked: fr.cand < F.MASKN,
+    payload: r === 0 ? Array.from(fr.buf.subarray(fr.hlen, fr.hlen + fr.buf[4])) : null,
+    tag: r === 0 && v2 ? Array.from(fr.buf.subarray(fr.hlen + fr.buf[4], fr.hlen + fr.buf[4] + F.TAG)) : null };
+}
+function finish(fr, r, sink) {
+  const v = viewOf(fr, r);
+  fr.crcHeld = false;                                       // sağlam: bekletilen CRC yanlış adaydandı; hata: bir kez sayılır
+  if (r === 0) { fr.ok++; } else if (r === 1) { fr.lenErr++; } else { fr.crcErr++; }
+  sink(v, r);
+  if (r === 0) { restart(fr); return null; }
+  fr.resyncs++;
+  return resync(fr);
+}
+// frame_push'un adım adım sürümü: her bayttan sonra durumu anlatan bir kayıt verir.
+function* pushSteps(fr, data, now, epoch, sink) {
+  const ex = expire(fr, now, epoch);
+  if (ex) { yield { kind: 'expire', ex }; }
+  let pos = 0;
+  while (fr.repI < fr.repN || pos < data.length) {
+    let b, src, idx;
+    if (fr.repI < fr.repN) { idx = fr.repI; b = fr.rep[fr.repI++]; src = 'rep'; } else { idx = pos; b = data[pos++]; src = 'data'; }
+    const stBefore = fr.state;
+    const f = feed(fr, b, epoch);
+    let rs = null;
+    const retry = f.r === 2 && nextCand(fr) !== F.NONE;       // H-110: CRC'de kalan yanlış aday olabilir
+    if (retry) fr.crcHeld = true;
+    if (f.r === -2 || retry) { fr.maskMiss++; rs = resync(fr); }
+    else if (f.r !== -1) { rs = finish(fr, f.r, sink); }
+    yield { kind: 'byte', b, src, idx, stBefore, f, rs };
+  }
+  if (data.length > 0) { fr.last = now >>> 0; }
+}
+function framePush(fr, data, now, epoch, sink) { for (const _ of pushSteps(fr, data, now, epoch, sink)) { /* tüket */ } }
+function frameTick(fr, now, epoch) { return expire(fr, now, epoch); }
+if (typeof module !== 'undefined') { module.exports = { F, ST, RES, CRC_T, crcStep, crcAll, frameEncode, frameEncode2, rxInit, framePush, frameTick, pushSteps }; }
+/* Parser doğrulaması (protocol.c, A-03) ve tekrar algılama (dedup.c, A-04) JS eşi: aynı adlar, aynı sıra.
+   CRC fr_core.js'ten (frame.c / crc16.c eşi). tr(id, vars): kod görünümü izi (code.json çapaları).
+   test_pr_js.js rastgele bayt akışlarında çerçeve → doğrulama → tekrar algılama zincirini C ile karşılaştırır (HT-PR-12). */
+(function (root) {
+'use strict';
+const FC = (typeof module !== 'undefined' && module.exports) ? require('../../17_01_crc16_frame/fr_core.js') : { crcStep: root.crcStep };
+const P2B = { HELLO: 0x01, WORLD_SYNC: 0x02, SENSOR: 0x03, EVENT: 0x04, RELEASE: 0x05, JOB: 0x06, STOP_REQ: 0x07, RESUME_REQ: 0x08,
+              CONFIG: 0x09, INJECT: 0x0A, MAINT_CLEAR: 0x0B, KEY_SET: 0x0C, DIAG: 0x0D, MOVE: 0x0E, GOTO: 0x0F };
+const NAME = ['?', 'HELLO', 'WORLD_SYNC', 'SENSOR', 'EVENT', 'RELEASE', 'JOB', 'STOP_REQ', 'RESUME_REQ', 'CONFIG', 'INJECT', 'MAINT_CLEAR', 'KEY_SET', 'DIAG', 'MOVE', 'GOTO'];
+const NACK = { BAD_LEN: 1, UNKNOWN_TYPE: 2, STALE_SESSION: 3, SEQ_CONFLICT: 4, BUSY: 5, BAD_STATE: 6, BAD_ARG: 7, NOT_READY: 8, QUEUE_FULL: 9 };
+const NACKN = ['', 'BAD_LEN', 'UNKNOWN_TYPE', 'STALE_SESSION', 'SEQ_CONFLICT', 'BUSY', 'BAD_STATE', 'BAD_ARG', 'NOT_READY', 'QUEUE_FULL'];
+const PR = { SENSOR: 0, CMD: 1, HELLO: 2, NACK: 3, DROP_VER: 4, DROP_STALE: 5, DIAG: 6 };
+const DD = { NEW: 0, REPLAY: 1, CONFLICT: 2 };
+const DEDUP_N = 32;
+const LEN = [null, [3, 3], [7, 117], [12, 20], [8, 8], [4, 4], [5, 8], [2, 2], [1, 1], [11, 12], [5, 5], [2, 2], [16, 16], [4, 4], [2, 2], [2, 2]];   // CONFIG 11..12: fleet (K-25); SENSOR 20: konum (A4); JOB 8 (A9)
+const hex = v => '0x' + v.toString(16).toUpperCase().padStart(2, '0');
+const tname = t => (t >= 1 && t <= 15) ? NAME[t] : hex(t);
+
+function proto_len_ok(type, len) {
+  if (type === 0 || type > P2B.GOTO) return -1;
+  if (type === P2B.SENSOR || type === P2B.JOB) return len === LEN[type][0] || len === LEN[type][1] ? 1 : 0;   // iki biçim (A4, A9)
+  return len >= LEN[type][0] && len <= LEN[type][1] ? 1 : 0;
+}
+function proto_fp(type, p, len) {
+  let c = FC.crcStep(0xFFFF, type);
+  for (let i = 0; i < len; i++) c = FC.crcStep(c, p[i]);
+  return c;
+}
+const be16 = (p, i) => ((p[i] << 8) | p[i + 1]) & 0xFFFF;
+function protocol_route(v, session, t_rx_us, tr) {
+  const out = { route: 0, nack: 0, cmd: null, sensor: null, diag: null };
+  if (v.ver !== 1) { out.route = PR.DROP_VER; if (tr) tr('pr.ver', { VER: v.ver, sonuç: 'at, cevap yok' }); return out; }
+  const ok = proto_len_ok(v.type, v.len);
+  if (ok < 0) { out.route = PR.NACK; out.nack = NACK.UNKNOWN_TYPE; if (tr) tr('pr.type', { TYPE: hex(v.type), sonuç: 'NACK UNKNOWN_TYPE' }); return out; }
+  if (ok === 0) {
+    out.route = PR.NACK; out.nack = NACK.BAD_LEN;
+    if (tr) tr('pr.len', { TYPE: tname(v.type), LEN: v.len, izinli: LEN[v.type][0] + '..' + LEN[v.type][1], sonuç: 'NACK BAD_LEN' });
+    return out;
+  }
+  if (v.type !== P2B.HELLO && v.session !== session) {
+    if (v.type === P2B.SENSOR || v.type === P2B.DIAG) { out.route = PR.DROP_STALE; if (tr) tr('pr.stalesensor', { SESSION: hex(v.session), kart: hex(session), sonuç: 'sessizce at' }); return out; }
+    out.route = PR.NACK; out.nack = NACK.STALE_SESSION;
+    if (tr) tr('pr.stale', { TYPE: tname(v.type), SESSION: hex(v.session), kart: hex(session), sonuç: 'NACK STALE_SESSION' });
+    return out;
+  }
+  if (v.type === P2B.SENSOR) {
+    const p = v.payload;
+    out.sensor = { robot: p[0], robot_seq: be16(p, 1), loc_kind: p[3], loc_id: p[4], progress: p[5], toward: p[6], state: p[7],
+                   grant_gen_seen: p[8], stop_gen_seen: p[9], speed_pct: p[10], flags: p[11], x_cm: 0, y_cm: 0, heading_deg: 0, speed_cmps: 0 };
+    if (v.len === 20) Object.assign(out.sensor, { x_cm: be16(p, 12), y_cm: be16(p, 14), heading_deg: be16(p, 16), speed_cmps: be16(p, 18) });
+    out.route = PR.SENSOR;
+    if (tr) tr('pr.sensor', { robot: p[0], robot_seq: out.sensor.robot_seq, kuyruk: 'sensor_q' });
+    return out;
+  }
+  if (v.type === P2B.DIAG) {
+    out.diag = { robot: v.payload[0], faults: v.payload[1], vmax_cmps: be16(v.payload, 2) };
+    out.route = PR.DIAG;
+    if (tr) tr('pr.diag', { robot: v.payload[0], arıza: hex(v.payload[1]), kuyruk: 'diag_q' });
+    return out;
+  }
+  out.cmd = { type: v.type, len: v.len, seq: v.seq, fp: proto_fp(v.type, v.payload, v.len), t_rx_us: t_rx_us, p: v.payload.slice(0, v.len) };
+  out.route = v.type === P2B.HELLO ? PR.HELLO : PR.CMD;
+  if (tr) tr('pr.cmd', { TYPE: tname(v.type), SEQ: v.seq, 'parmak izi': hex(out.cmd.fp), kuyruk: out.route === PR.HELLO ? 'HELLO_RSP (parser)' : 'cmd_q' });
+  return out;
+}
+
+/* ---------- dedup.c ---------- */
+function dedup_init() {
+  const d = { e: [], head: 0, replays: 0, conflicts: 0 };
+  for (let i = 0; i < DEDUP_N; i++) d.e.push({ seq: 0, type: 0, used: 0, fp: 0, nack: 0, code: 0, info: 0 });
+  return d;
+}
+function dedup_check(d, seq, type, fp, tr) {
+  for (let k = 1; k <= DEDUP_N; k++) {
+    const e = d.e[(d.head + DEDUP_N - k) % DEDUP_N];
+    if (e.used === 0 || e.seq !== seq) continue;
+    if (e.type === type && e.fp === fp) {
+      d.replays++;
+      if (tr) tr('dd.replay', { SEQ: seq, kayıt: k + '. en yeni', 'önceki cevap': e.nack ? 'NACK ' + NACKN[e.code] : 'ACK', gönderilen: e.nack ? 'aynı NACK' : 'ACK DUPLICATE' });
+      return { r: DD.REPLAY, hit: e };
+    }
+    d.conflicts++;
+    if (tr) tr('dd.conflict', { SEQ: seq, kayıtlı: tname(e.type) + ' ' + hex(e.fp), gelen: tname(type) + ' ' + hex(fp), sonuç: 'NACK SEQ_CONFLICT' });
+    return { r: DD.CONFLICT, hit: null };
+  }
+  if (tr) tr('dd.new', { SEQ: seq, sonuç: 'yeni: ctrl uygular' });
+  return { r: DD.NEW, hit: null };
+}
+function dedup_store(d, seq, type, fp, nack, code, info, tr) {
+  Object.assign(d.e[d.head], { seq: seq, type: type, used: 1, fp: fp, nack: nack, code: code, info: info });
+  if (tr) tr('dd.store', { SEQ: seq, yuva: d.head, cevap: nack ? 'NACK ' + NACKN[code] : 'ACK' });
+  d.head = (d.head + 1) % DEDUP_N;
+}
+
+const api = { P2B, NAME, NACK, NACKN, PR, DD, DEDUP_N, LEN, tname, hex, proto_len_ok, proto_fp, protocol_route, dedup_init, dedup_check, dedup_store };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+else root.PROTO = api;
+})(this);
+/* A-03 / A-04 senaryoları (SC-PR-01..07): PC'nin gönderdikleri ve kartın cevabı. Kart tarafı: fr_core.js (A-02) →
+   proto.js protocol_route (A-03) → dedup (A-04) → ctrl yerine sabit karar (JOB önceliği > 1 → NACK BAD_ARG, diğerleri
+   uygulanır). Sayfa laboratuvarı ve test_pr_js.js aynı tabloyu kullanır. */
+(function (root) {
+'use strict';
+const node = typeof module !== 'undefined' && module.exports;
+const FC = node ? require('../../17_01_crc16_frame/fr_core.js') : { frameEncode: root.frameEncode, rxInit: root.rxInit, framePush: root.framePush, crcAll: root.crcAll };
+const P = node ? require('../common/proto.js') : root.PROTO;
+const SESSION = 0x4242, OLD = 0x1111;
+
+const enc = (type, session, seq, p) => FC.frameEncode(128, type, session, seq, p);
+const job = (id, pick, drop, prio) => [id >> 8, id & 0xFF, pick, drop, prio];
+const ev = (robot, eseq, kind, a, b, gen) => [robot, eseq >> 8, eseq & 0xFF, kind, a, b, 0, gen];
+const sensor = (robot, rseq) => [robot, rseq >> 8, rseq & 0xFF, 1, 21 + 3 * robot, 120, 1, 2, 1, 0, 100, 0];   // 12 B (08_Protokol 4.1)
+const item = (label, bytes, t) => ({ label: label, bytes: bytes, t: t || 0 });
+
+/* Bilinmeyen sürüm: VER 3 (2, şifreli zarfa ayrıldı: K-27, link_sec.h; bu sayfa zarfın içindeki protokolü gösterir). */
+function verTwo() {
+  const f = enc(P.P2B.EVENT, SESSION, 30, ev(1, 9, 2, 1, 21, 1));
+  f[2] = 3;
+  const c = FC.crcAll(f.slice(2, f.length - 2));
+  f[f.length - 2] = c >> 8; f[f.length - 1] = c & 0xFF;
+  return f;
+}
+function badCrc() { const f = enc(P.P2B.JOB, SESSION, 33, job(7, 0, 4, 0)); f[f.length - 1] ^= 0x40; return f; }
+const rel = enc(P.P2B.RELEASE, SESSION, 41, [2, 0, 5, 24]);
+
+const SCEN = [
+  { id: 'SC-PR-01', title: 'Komut ve tekrarı',
+    note: "PC HELLO ile oturumu öğrenir, JOB 10'u gönderir. Kartın ACK'i kaybolur (hat gürültüsü): PC 150 ms sonra aynı SEQ ve aynı yükle tekrar gönderir. Kart parmak izini tanır: iş ikinci kez eklenmez, önceki cevap ACK DUPLICATE olarak döner. Sonra yeni SEQ ile EVENT.",
+    items: [item('HELLO (oturum 0)', enc(P.P2B.HELLO, 0, 1, [0x50, 1, 0])),
+            item('JOB 10: Y1→T1', enc(P.P2B.JOB, SESSION, 10, job(501, 0, 4, 0))),
+            item('JOB 10 tekrar (ACK kayboldu)', enc(P.P2B.JOB, SESSION, 10, job(501, 0, 4, 0)), 150),
+            item('EVENT 11: R1 A1 kutusuna girdi', enc(P.P2B.EVENT, SESSION, 11, ev(1, 1, 2, 1, 21, 1)))],
+    expect: ['HELLO_RSP', 'ACK', 'ACK DUPLICATE', 'ACK'] },
+  { id: 'SC-PR-02', title: 'Aynı SEQ, farklı yük',
+    note: "PC'de bir hata: SEQ 20 iki farklı komut için kullanılıyor. İlki uygulanır; ikincisi aynı SEQ ile farklı parmak izi taşıdığı için tekrar sayılamaz: NACK SEQ_CONFLICT, yan etki yok. Kart hangisinin doğru olduğunu tahmin etmez.",
+    items: [item('JOB 20: Y1→T1', enc(P.P2B.JOB, SESSION, 20, job(502, 0, 4, 0))),
+            item('JOB 20: Y2→T2 (aynı SEQ)', enc(P.P2B.JOB, SESSION, 20, job(503, 8, 12, 0)))],
+    expect: ['ACK', 'NACK SEQ_CONFLICT'] },
+  { id: 'SC-PR-03', title: 'Reset sonrası eski oturum',
+    note: "Kart yeniden başladı, yeni oturum 0x4242 üretti. PC hâlâ eski oturumla (0x1111) gönderiyor: EVENT reddedilir (STALE_SESSION, eski izinler uygulanmaz), SENSOR sessizce atılır (10 Hz × 8 robot NACK hattı doldururdu). PC HELLO ile yeni oturumu öğrenir; sonraki EVENT uygulanır.",
+    items: [item('EVENT (eski oturum)', enc(P.P2B.EVENT, OLD, 5, ev(1, 3, 2, 1, 21, 1))),
+            item('SENSOR R1 (eski oturum)', enc(P.P2B.SENSOR, OLD, 6, sensor(1, 50))),
+            item('HELLO', enc(P.P2B.HELLO, 0, 7, [0x50, 1, 0])),
+            item('EVENT (yeni oturum)', enc(P.P2B.EVENT, SESSION, 8, ev(1, 3, 2, 1, 21, 1)))],
+    expect: ['NACK STALE_SESSION', '-', 'HELLO_RSP', 'ACK'] },
+  { id: 'SC-PR-04', title: 'Biçim hataları',
+    note: "Sürümü yanlış çerçeve (VER 3; 2 şifreli zarfa ayrıldı) cevapsız atılır: başlığa güvenilemez. Bilinmeyen tip NACK UNKNOWN_TYPE, tipe uymayan uzunluk NACK BAD_LEN. CRC'si bozuk çerçeve çerçeve katmanında düşer (cevap yok); PC 150 ms sonra tekrar gönderir ve komut uygulanır.",
+    items: [item('EVENT, VER 3', verTwo()),
+            item('TYPE 0x55', enc(0x55, SESSION, 31, [1, 2])),
+            item('JOB, LEN 6', enc(P.P2B.JOB, SESSION, 32, [0, 7, 0, 4, 0, 0])),
+            item('JOB 33, CRC bozuk', badCrc()),
+            item('JOB 33 tekrar', enc(P.P2B.JOB, SESSION, 33, job(7, 0, 4, 0)), 150)],
+    expect: ['-', 'NACK UNKNOWN_TYPE', 'NACK BAD_LEN', '-', 'ACK'] },
+  { id: 'SC-PR-05', title: 'Gürültü, yükte A5 5A, yarım çerçeve',
+    note: "Hatta gürültü baytları var; ardından yükünde A5 5A geçen bir EVENT: çerçeve katmanı yeniden senkronla doğru çerçeveyi bulur. RELEASE'in ilk yarısı gelir, kalanı 25 ms gecikir: 20 ms sessizlikte yarım çerçeve atılır (eski parçaya yeni bayt eklenmez); geç gelen yarı gürültü sayılır. PC tekrar gönderir, uygulanır.",
+    items: [item('gürültü + EVENT (yükte A5 5A)', [0x13, 0xA5, 0x00, 0xA5].concat(enc(P.P2B.EVENT, SESSION, 40, [3, 0xA5, 0x5A, 2, 4, 21, 0, 1]))),
+            item('RELEASE ilk 7 bayt', rel.slice(0, 7)),
+            item('RELEASE kalanı (25 ms sonra)', rel.slice(7), 25),
+            item('RELEASE tekrar', rel, 150)],
+    expect: ['ACK', '-', '-', 'ACK'] },
+  { id: 'SC-PR-06', title: 'Tekrar penceresi (32 kayıt)',
+    note: "Kart son 32 güvenilir komutu hatırlar. 33 komuttan sonra en eskisi (SEQ 100) halkadan düşmüştür: aynı SEQ tekrar gelirse yeni sayılır. Pencere neden yeterli: PC en çok 3 kez 150 ms arayla tekrar eder (450 ms); en kötü komut hızı ~30/s ile 32 kayıt ≥ 1 s. SEQ 102 hâlâ halkada: tekrarı ACK DUPLICATE.",
+    items: Array.from({ length: 33 }, (_, i) => item('EVENT ' + (100 + i), enc(P.P2B.EVENT, SESSION, 100 + i, ev(1, 100 + i, 2, 1, 21, 1)))).concat(
+           [item('EVENT 100 tekrar (pencere dışı)', enc(P.P2B.EVENT, SESSION, 100, ev(1, 100, 2, 1, 21, 1))),
+            item('EVENT 102 tekrar', enc(P.P2B.EVENT, SESSION, 102, ev(1, 102, 2, 1, 21, 1)))]),
+    expect: Array(33).fill('ACK').concat(['ACK', 'ACK DUPLICATE']) },
+  { id: 'SC-PR-07', title: 'SENSOR akışı ve ctrl reddi',
+    note: "SENSOR güvenilir değildir: cevap yok, sensor_q'ya gider (dolarsa en yenisi atılır, sayılır). JOB'da öncelik 2 biçim olarak geçerlidir (LEN doğru) ama alan aralığı ctrl'da denetlenir: NACK BAD_ARG. Bu cevap da halkaya yazılır: tekrarı aynı NACK'i alır.",
+    items: [1, 2, 3, 4].map(r => item('SENSOR R' + r, enc(P.P2B.SENSOR, SESSION, 60 + r, sensor(r, 200 + r)))).concat(
+           [item('JOB 70, öncelik 2', enc(P.P2B.JOB, SESSION, 70, job(9, 0, 4, 2))),
+            item('JOB 70 tekrar', enc(P.P2B.JOB, SESSION, 70, job(9, 0, 4, 2)), 150)]),
+    expect: ['sensor_q', 'sensor_q', 'sensor_q', 'sensor_q', 'NACK BAD_ARG', 'NACK BAD_ARG'] }
+];
+
+/* Kart: bir senaryoyu çalıştırır. Her gönderim için çerçeve katmanının ve kararların sonucu (cevap yoksa '-'). */
+function card(tr) {
+  const k = { fr: FC.rxInit(), dd: P.dedup_init(), t: 0, txSeq: 0, out: [], q: { sensor: 0, cmd: 0 }, nack: 0, ack: 0 };
+  const reply = (type, payload) => FC.frameEncode(128, type, SESSION, ++k.txSeq & 0xFFFF, payload);
+  k.sink = (v, r) => {
+    if (r !== 0) { k.out.push({ kind: '-', why: r === 1 ? 'LEN > 117: çerçeve hatası' : 'CRC tutmadı: çerçeve hatası', bytes: null }); if (tr) tr('pr.frameerr', { sonuç: r === 1 ? 'FRAME_ERR_LEN' : 'FRAME_ERR_CRC', cevap: 'yok' }); return; }
+    const o = P.protocol_route(v, SESSION, 0, tr);
+    if (o.route === P.PR.DROP_VER || o.route === P.PR.DROP_STALE) { k.out.push({ kind: '-', why: o.route === P.PR.DROP_VER ? 'VER yanlış: atıldı' : 'eski oturumlu SENSOR: atıldı', bytes: null }); return; }
+    if (o.route === P.PR.SENSOR) { k.q.sensor++; k.out.push({ kind: 'sensor_q', why: 'R' + o.sensor.robot + ' konumu ctrl\'a', bytes: null }); return; }
+    if (o.route === P.PR.NACK) { k.nack++; k.out.push({ kind: 'NACK ' + P.NACKN[o.nack], bytes: reply(0x88, [v.seq >> 8, v.seq & 0xFF, v.type, o.nack]) }); return; }
+    if (o.route === P.PR.HELLO) { k.out.push({ kind: 'HELLO_RSP', why: 'oturum 0x' + SESSION.toString(16).toUpperCase(), bytes: reply(0x81, [0x61, 0x6B, 0x69, 0x6C, 0x6C, 0x69, 0x2D, 0x64, 0x65, 0x70, 0x6F, 0, 1, 0, 0, 0x46, 0, 0x0F, 0x42, 0x40, 0x03, 0xE8, 1, 0, 0, 0, 0, 0]) }); return; }
+    k.q.cmd++;
+    const c = o.cmd, d = P.dedup_check(k.dd, c.seq, c.type, c.fp, tr);
+    if (d.r === P.DD.NEW) {
+      const nack = c.type === P.P2B.JOB && c.p[4] > 1 ? 1 : 0, code = nack ? P.NACK.BAD_ARG : 0;
+      P.dedup_store(k.dd, c.seq, c.type, c.fp, nack, code, 0, tr);
+      if (nack) { k.nack++; k.out.push({ kind: 'NACK BAD_ARG', why: 'ctrl: öncelik aralık dışı', bytes: reply(0x88, [c.seq >> 8, c.seq & 0xFF, c.type, code]) }); }
+      else { k.ack++; k.out.push({ kind: 'ACK', why: 'ctrl uyguladı', bytes: reply(0x87, [c.seq >> 8, c.seq & 0xFF, c.type, 0, 0, 0]) }); }
+    } else if (d.r === P.DD.REPLAY) {
+      if (d.hit.nack) { k.nack++; k.out.push({ kind: 'NACK ' + P.NACKN[d.hit.code], why: 'önceki cevap aynen', bytes: reply(0x88, [c.seq >> 8, c.seq & 0xFF, c.type, d.hit.code]) }); }
+      else { k.ack++; k.out.push({ kind: 'ACK DUPLICATE', why: 'yan etki yok', bytes: reply(0x87, [c.seq >> 8, c.seq & 0xFF, c.type, 1, 0, 0]) }); }
+    } else { k.nack++; k.out.push({ kind: 'NACK SEQ_CONFLICT', why: 'yan etki yok', bytes: reply(0x88, [c.seq >> 8, c.seq & 0xFF, c.type, 4]) }); }
+  };
+  /* Bir gönderim: t ms sonra baytlar gelir; sonuç yoksa '-' */
+  k.send = it => {
+    k.t += it.t || 1;
+    const n0 = k.out.length;
+    FC.framePush(k.fr, it.bytes, k.t, 0, k.sink);
+    if (k.out.length === n0) k.out.push({ kind: '-', why: 'tamamlanan çerçeve yok', bytes: null, partial: true });
+    return k.out.slice(n0);
+  };
+  return k;
+}
+function run(sc, tr) {
+  const k = card(tr);
+  sc.items.forEach(it => k.send(it));
+  return { replies: k.out, card: k };
+}
+
+const api = { SCEN, SESSION, card, run };
+if (node) module.exports = api;
+else root.PRSCEN = api;
+})(this);
+/* A-03 / A-04 sayfası: komut yolu laboratuvarı. PC'nin gönderdiği her çerçeve kartın çerçeve katmanından (fr_core.js =
+   frame.c), doğrulamadan (protocol_route) ve tekrar algılamadan (dedup) geçer; kararın kod satırları sağda yanar. */
+(function () {
+'use strict';
+const { el, CodeView, VarView } = ALGO;
+const P = PROTO;
+ALGO.reveal();
+
+const STEP = {
+  'pr.frameerr': 'Çerçeve katmanı (A-02) hata verdi (CRC ya da LEN): cevap yok; PC 150 ms içinde cevap alamayınca tekrar gönderir.',
+  'pr.ver': 'VER 1 değil: başlığın biçimine güvenilmez, NACK de gönderilmez (alanları yanlış olabilir).',
+  'pr.type': 'TYPE bilinen bir PC → Kart tipi değil: NACK UNKNOWN_TYPE.',
+  'pr.len': 'LEN bu tipin izinli aralığında değil (08_Protokol bölüm 6): NACK BAD_LEN. Yük okunmadı.',
+  'pr.stalesensor': 'Eski oturumlu SENSOR ya da DIAG: sessizce atılır (50 Hz × 8 robot NACK hattı doldururdu).',
+  'pr.stale': 'Oturum kartınki değil: NACK STALE_SESSION. Reset öncesi izinler uygulanmaz; PC HELLO ile yeni oturumu öğrenir.',
+  'pr.sensor': 'SENSOR ayrıştırıldı (büyük endian; 20 B\'de x, y, yön, hız da), sensor_q\'ya: cevap yok, en yeni konum geçerli. Kuyruk doluysa robotun bekleyen yuvasına (A19).',
+  'pr.diag': 'DIAG (A5) ayrıştırıldı: robot ve arıza bitleri diag_q\'ya. Konumdan önemsiz (A19): kuyruk doluysa atılır, 100 ms sonra yenisi gelir.',
+  'pr.cmd': 'Komut doğrulandı ve değerle kopyalandı; parmak izi = CRC16(TYPE + yük). HELLO\'yu parser cevaplar, diğerleri cmd_q\'ya, ctrl\'a.',
+  'dd.new': 'Bu SEQ halkada yok: yeni komut, ctrl uygular (alan aralıkları burada denetlenir).',
+  'dd.replay': 'Aynı SEQ, aynı tip, aynı parmak izi: tekrar. Önceki cevap gönderilir, ikinci yan etki yok (ACK ise ACK DUPLICATE).',
+  'dd.conflict': 'Aynı SEQ, farklı içerik: hangisinin doğru olduğu bilinemez. NACK SEQ_CONFLICT, yan etki yok.',
+  'dd.store': 'Cevap halkaya yazıldı (en eski kaydın üzerine); tekrar gelirse aynısı gönderilir.'
+};
+
+let sc = 0, k = null, idx = 0, trace = [], queue = [];
+const code = CodeView(document.getElementById('cvCode'), CODE, CODE.blocks.map(b => b.id));
+const vars = VarView(document.getElementById('cvVars'));
+const chipBox = document.getElementById('scChips');
+const list = document.getElementById('items');
+PRSCEN.SCEN.forEach((s, i) => {
+  const b = el('button', 'chip', s.title);
+  b.type = 'button';
+  b.addEventListener('click', () => load(i));
+  chipBox.appendChild(b);
+});
+
+/* Baytları alanlarına göre renklendirir: gürültü, SYNC, başlık (VER TYPE LEN SESSION SEQ), yük, CRC. */
+function bytesEl(bytes) {
+  const box = el('div', 'bytes');
+  let s = -1;
+  for (let i = 0; i + 1 < bytes.length; i++) if (bytes[i] === 0xA5 && bytes[i + 1] === 0x5A) { s = i; break; }
+  const len = s >= 0 && bytes.length > s + 4 ? bytes[s + 4] : 0;
+  bytes.forEach((b, i) => {
+    let c = 'jk', o = i - s;
+    if (s >= 0 && o >= 0) c = o < 2 ? 'sy' : (o < 9 ? 'hd' : (o < 9 + len ? 'pl' : (o < 11 + len ? 'cr' : 'jk')));
+    const sp = el('span', c, b.toString(16).toUpperCase().padStart(2, '0'));
+    box.appendChild(sp);
+  });
+  return box;
+}
+function load(i) {
+  sc = i;
+  idx = 0;
+  queue = [];
+  k = PRSCEN.card((id, v) => trace.push({ id: id, vars: v }));
+  Array.from(chipBox.children).forEach((c, j) => c.setAttribute('aria-pressed', j === i ? 'true' : 'false'));
+  document.getElementById('scNote').textContent = PRSCEN.SCEN[i].note;
+  list.textContent = '';
+  PRSCEN.SCEN[i].items.forEach((it, j) => {
+    const li = el('li');
+    li.appendChild(el('b', '', (j + 1) + '. ' + it.label + (it.t ? '  (+' + it.t + ' ms)' : '')));
+    li.appendChild(bytesEl(it.bytes));
+    li.appendChild(el('div', 'res mu', 'gönderilmedi'));
+    list.appendChild(li);
+  });
+  code.clear();
+  code.show(0);
+  vars.show('Sonraki gönderim ya da Adım ile başlayın.', {});
+  counters();
+}
+function counters() {
+  const f = k.fr, d = k.dd;
+  const set = (id, v) => { document.getElementById(id).textContent = String(v); };
+  set('cOk', f.ok); set('cCrc', f.crcErr + f.lenErr); set('cJunk', f.junk); set('cTmo', f.tmo);
+  set('cRep', d.replays); set('cCon', d.conflicts); set('cSen', k.q.sensor); set('cCmd', k.q.cmd); set('cAck', k.ack); set('cNack', k.nack);
+}
+function showNext() {
+  const e = queue.shift();
+  if (!e) return false;
+  code.mark(e.id);
+  vars.show((STEP[e.id] || e.id) + (queue.length ? '  (bu gönderimde ' + queue.length + ' satır daha)' : ''), e.vars);
+  return true;
+}
+/* Bir gönderimi işler: kartın sonucu listeye, izin satırları kuyruğa. */
+function sendOne() {
+  const items = PRSCEN.SCEN[sc].items;
+  if (idx >= items.length) { vars.show('Senaryonun bütün gönderimleri işlendi. Sıfırla ya da başka senaryo seçin.', {}); return false; }
+  trace = [];
+  const res = k.send(items[idx]);
+  const li = list.children[idx];
+  li.classList.add('done');
+  const r = li.querySelector('.res');
+  r.textContent = '';
+  res.forEach(x => {
+    const line = el('div', x.kind === '-' || x.kind === 'sensor_q' ? 'mu' : (x.kind.indexOf('NACK') === 0 ? 'nk' : 'ok'));
+    line.appendChild(el('b', '', '→ ' + x.kind));
+    if (x.why) line.appendChild(document.createTextNode('  ' + x.why));
+    r.appendChild(line);
+    if (x.bytes) r.appendChild(bytesEl(x.bytes));
+  });
+  li.scrollIntoView({ block: 'nearest' });
+  idx++;
+  counters();
+  code.clear();
+  code.trail(trace.map(e => e.id));
+  queue = trace.slice();
+  if (!showNext()) vars.show('Bu gönderimde tamamlanan çerçeve yok (yarım çerçeve çerçeve katmanında bekliyor ya da atıldı).', {});
+  return true;
+}
+document.getElementById('bNext').addEventListener('click', () => { queue = []; sendOne(); });
+document.getElementById('bStep').addEventListener('click', () => { if (!showNext()) sendOne(); });
+document.getElementById('bAll').addEventListener('click', () => { while (sendOne()) { /* hepsi */ } });
+document.getElementById('bReset').addEventListener('click', () => load(sc));
+load(0);
+})();
+</script>
+</body>
+</html>

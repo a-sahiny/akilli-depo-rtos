@@ -1,0 +1,206 @@
+{
+ "kimlik": "SVS-13",
+ "senaryo": "wd_ctrl",
+ "bolumler": [],
+ "sonuc": "PASS",
+ "denetimler": [
+  [
+   true,
+   "O1 SystemView: kayıt alınmadı (--sv-yok, ürün firmware'i)"
+  ],
+  [
+   true,
+   "O2 sayfa hatası 0"
+  ],
+  [
+   true,
+   "O3 PC ihlal 0→0, PC değişmez 0→0; kart ihlal 0→0, değişmez 0→0"
+  ],
+  [
+   true,
+   "O4 sonda oturum 0x2453, mod 3 (READY 3)"
+  ],
+  [
+   true,
+   "reset: oturumlar ['0x2453', '0x9F12']; son açılış 'Kart oturumu açıldı · son reset: bağımsız watchdog (IWDG) · neden: ctrl sağlığı · ardışık reset 1'"
+  ]
+ ],
+ "s0": {
+  "session": 40722,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 4,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 30,
+  "drops": 4,
+  "picks": 7
+ },
+ "s1": {
+  "session": 9299,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 5,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 55,
+  "drops": 9,
+  "picks": 11
+ },
+ "olaylar": [
+  "Senaryo başladı: WATCHDOG: ctrl takılır, toparlanma onaylanmaz → reset",
+  "Senaryonun adımları bitti: WATCHDOG: ctrl takılır, toparlanma onaylanmaz → reset",
+  "Yeni iş 213: K14 Y2 → T2",
+  "İş 213 alınmadı: BUSY",
+  "KART YENİDEN BAŞLADI: yeni oturum; sayfa yeniden bağlanıyor ve dünyayı gönderecek",
+  "Kart oturumu açıldı · son reset: bağımsız watchdog (IWDG) · neden: ctrl sağlığı · ardışık reset 1",
+  "R1 yükü T2'ye bıraktı · iş 209 bitti",
+  "İş 212 R1'e verildi: Y2 → T1",
+  "R3 yükü T1'e bıraktı · iş 207 bitti",
+  "İş 210 R3'e verildi: Y1 → T2",
+  "Yeni iş 214: K15 Y2 → T2",
+  "R4 yükü T1'e bıraktı · iş 208 bitti",
+  "İş 214 R4'e verildi: Y2 → T2",
+  "R2 Y1'de yükü aldı · iş 211 · K4 → T2",
+  "Yeni iş 215: K8 Y1 → T1 (acil)",
+  "R1 Y2'de yükü aldı · iş 212 · K13 → T1",
+  "R3 Y1'de yükü aldı · iş 210 · K3 → T2",
+  "Yeni iş 216: K9 Y2 → T1",
+  "Yeni iş 217: K10 Y2 → T1",
+  "R4 Y2'de yükü aldı · iş 214 · K15 → T2",
+  "R2 yükü T2'ye bıraktı · iş 211 bitti",
+  "İş 215 R2'ye verildi: Y1 → T1",
+  "Yeni iş 218: K11 Y2 → T1",
+  "R3 yükü T2'ye bıraktı · iş 210 bitti",
+  "İş 216 R3'e verildi: Y2 → T1"
+ ],
+ "ana_bolum_cpu": null,
+ "kart_sayaclari": {
+  "bas": null,
+  "son": null
+ },
+ "pc": {
+  "teknik_kayit": [
+   "41,4 s  PC: 14881 cevapsız kaldı (3 deneme)",
+   "41,4 s  PC: 14882 cevapsız kaldı (3 deneme, aynı kesinti)",
+   "41,4 s  PC: olay 14881 karta ulaşmadı (kartın dünyası ayrıldı): robotlar durdu, 1.2 s susup senkron bekleniyor",
+   "42,6 s  PC: NACK BUSY (tip 4, SEQ 14949)",
+   "42,6 s  PC: NACK BUSY (tip 5, SEQ 14950)",
+   "42,6 s  PC: NACK BUSY (tip 4, SEQ 15125)",
+   "42,6 s  PC: NACK BUSY (tip 5, SEQ 15126)",
+   "42,6 s  PC: NACK BUSY (tip 6, SEQ 15397)",
+   "45,4 s  PC: 2 s doğrulanmış çerçeve yok: 1.2 s susup HELLO yenileniyor",
+   "46,6 s  PC: kart yeniden başladı (oturum 0x9F12 → 0x2453)",
+   "46,6 s  PC: oturum 0x2453 · son reset: bağımsız watchdog (IWDG), neden: ctrl sağlığı, ardışık 1",
+   "46,6 s  PC: SYNC_REQ BOOT (1)"
+  ],
+  "baglanti_bas": {
+   "pcTx": {
+    "ctr": 14069,
+    "ok": 14069,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 3813,
+    "ok": 3813,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 38360,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 479,
+    "open": 374
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 14070,
+    "retries": 0,
+    "acks": 263,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  },
+  "baglanti_son": {
+   "pcTx": {
+    "ctr": 8076,
+    "ok": 24302,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 2264,
+    "ok": 6532,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 1,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 2,
+   "rspBad": 0,
+   "now": 68500,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 429,
+    "open": 175
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 24289,
+    "retries": 15,
+    "acks": 473,
+    "lost": 2,
+    "staleDropped": 0,
+    "nacks": {
+     "BUSY": 5
+    }
+   }
+  }
+ }
+}

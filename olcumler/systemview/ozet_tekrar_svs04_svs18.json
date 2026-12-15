@@ -1,0 +1,33 @@
+{
+ "baslangic": "2026-12-15 01:16:09",
+ "sure_s": 255,
+ "senaryolar": [
+  {
+   "kimlik": "SVS-04",
+   "senaryo": "deprem70",
+   "sonuc": "PASS",
+   "dosya": 1,
+   "ctrl_cpu": 1.67,
+   "idle_cpu": 88.69,
+   "overflow": 45,
+   "bilinmeyen": 0,
+   "okuma_araligi_max_ms": 16.0,
+   "kart_son": null
+  },
+  {
+   "kimlik": "SVS-18",
+   "senaryo": "kilitdeprem",
+   "sonuc": "FAIL",
+   "dosya": 1,
+   "ctrl_cpu": 1.95,
+   "idle_cpu": 88.46,
+   "overflow": 34,
+   "bilinmeyen": 0,
+   "okuma_araligi_max_ms": 16.0,
+   "kart_son": null
+  }
+ ],
+ "kaydedici_hatasi": null,
+ "el_sikisma": 2,
+ "dogrudan_start": 1
+}

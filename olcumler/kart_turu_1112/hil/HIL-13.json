@@ -1,0 +1,883 @@
+{
+ "id": "HIL-13",
+ "title": "STOP 5 s: kurtarıcı yoldan çeker, robot STOP'ta kalır",
+ "pass": true,
+ "fails": [],
+ "dur_s": 100.004,
+ "behind_max_ms": 17,
+ "drain_ms": 0,
+ "baud": 1000000,
+ "bytes": {
+  "up": 1615369,
+  "down": 733577,
+  "up_Bps": 16153,
+  "down_Bps": 7335
+ },
+ "health_gap_max_ms": 410,
+ "pending_max": 11,
+ "scene_missing": 0,
+ "info": [],
+ "snap": {},
+ "hello": {
+  "mode": 0,
+  "resetFlags": 20,
+  "prevReason": 0,
+  "streak": 0,
+  "flags": 6,
+  "fw": "akilli-depo 0.2.0",
+  "map": 2,
+  "resetText": "yazılım reseti",
+  "reasonText": "30 s sağlıklı"
+ },
+ "trace_viol": null,
+ "pc_fr": {
+  "ok": 10159,
+  "crc": 0,
+  "len": 0,
+  "tmo": 0,
+  "junk": 0
+ },
+ "pc_ls": {
+  "gap": 0,
+  "relinks": 0,
+  "auth_fail": 0,
+  "replay": 0
+ },
+ "tasks": {
+  "1": {
+   "n": 100,
+   "cpu_max": 33,
+   "avg_max": 70,
+   "max_us": 405,
+   "jit_max": 0,
+   "miss": 0,
+   "cpu_avg_pm": 32
+  },
+  "2": {
+   "n": 100,
+   "cpu_max": 12,
+   "avg_max": 22,
+   "max_us": 278,
+   "jit_max": 528,
+   "miss": 0,
+   "cpu_avg_pm": 11
+  },
+  "3": {
+   "n": 100,
+   "cpu_max": 12,
+   "avg_max": 3922,
+   "max_us": 6551,
+   "jit_max": 1090,
+   "miss": 0,
+   "cpu_avg_pm": 11
+  },
+  "4": {
+   "n": 100,
+   "cpu_max": 10,
+   "avg_max": 254,
+   "max_us": 538,
+   "jit_max": 312,
+   "miss": 0,
+   "cpu_avg_pm": 10
+  },
+  "5": {
+   "n": 100,
+   "cpu_max": 30,
+   "avg_max": 17869,
+   "max_us": 25002,
+   "jit_max": 428,
+   "miss": 0,
+   "cpu_avg_pm": 29
+  },
+  "6": {
+   "n": 100,
+   "cpu_max": 0,
+   "avg_max": 40,
+   "max_us": 324,
+   "jit_max": 9,
+   "miss": 0,
+   "cpu_avg_pm": 0
+  },
+  "7": {
+   "n": 100,
+   "cpu_max": 913,
+   "avg_max": 0,
+   "max_us": 0,
+   "jit_max": 0,
+   "miss": 0,
+   "cpu_avg_pm": 904
+  },
+  "8": {
+   "n": 100,
+   "cpu_max": 0,
+   "avg_max": 0,
+   "max_us": 0,
+   "jit_max": 0,
+   "miss": 0,
+   "cpu_avg_pm": 0
+  }
+ },
+ "heap_free": 0,
+ "heap_min": 0,
+ "board": {
+  "wire_mode": 3,
+  "mode": 2,
+  "overlay": 0,
+  "sup": 0,
+  "uptime": 101652,
+  "feeds": 1016,
+  "m10": 3,
+  "imu": 1,
+  "fps": 30,
+  "rx_bytes": 1615369,
+  "crc_err": 0,
+  "frame_err": 0,
+  "rx_drops": 0,
+  "rx_errors": 0,
+  "sensor_drop": 0,
+  "cmd_full": 0,
+  "tx_full": 0,
+  "tx_timeouts": 0,
+  "pending": 8,
+  "jobs_done": 16,
+  "grants": 203,
+  "routes": 58,
+  "deadlocks": 0,
+  "invariant": 0,
+  "unknown": 0,
+  "obstacles": 0,
+  "trace_lost": 0,
+  "heap_min": 0,
+  "streak": 0,
+  "prev_reason": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "degraded": 0,
+  "first_feed_ms": 102,
+  "stalls": 0,
+  "violations": 0,
+  "safe": 0,
+  "quarantines": 0
+ },
+ "boardB": {
+  "hwm_parser": 533,
+  "hwm_ctrl": 1690,
+  "hwm_tx": 557,
+  "hwm_imu": 618,
+  "hwm_display": 492,
+  "hwm_sup": 421,
+  "rx_stream_max": 64,
+  "rx_ts_max": 2,
+  "cmd_q_max": 1,
+  "sensor_q_max": 1,
+  "tx_ctrl_max": 4,
+  "f2d_max_us": 1416,
+  "stop_max_us": 97,
+  "imu_block_max_us": 92,
+  "display_frame_max_us": 24985,
+  "ctrl_turn_max_us": 275,
+  "ls_seal_max_us": 368,
+  "ls_open_max_us": 365,
+  "ls_auth_fail": 0,
+  "ls_replay": 0,
+  "ls_plain": 0,
+  "q_now": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "diag_q_drop": 0,
+  "trace_lock_to": 0,
+  "lat_lock_to": 0,
+  "lat_lost": 0,
+  "lat_rx_lost": 909
+ },
+ "frames": {
+  "137": 502,
+  "138": 2010,
+  "140": 512,
+  "141": 2003,
+  "142": 2010,
+  "144": 2010,
+  "145": 101
+ },
+ "trace_records": 935,
+ "lat": {
+  "frame_to_decision": {
+   "n": 746,
+   "max_us": 1416,
+   "mean_us": 114
+  },
+  "stop_path": {
+   "n": 1,
+   "max_us": 97,
+   "mean_us": 97
+  },
+  "rx_to_parse": {
+   "n": 35717,
+   "max_us": 1386,
+   "mean_us": 74
+  }
+ },
+ "pc": {
+  "sent": 36626,
+  "retries": 0,
+  "acks": 746,
+  "nacks": {},
+  "grants": 203,
+  "routes": 58,
+  "stops": 1,
+  "syncs": 1,
+  "lost": 0
+ },
+ "pc_inv": 0,
+ "logs": [
+  {
+   "t": 0,
+   "txt": "PC: oturum 0xCAC8 · son reset: yazılım reseti, neden: 30 s sağlıklı, ardışık 0",
+   "cls": "ok"
+  },
+  {
+   "t": 0,
+   "txt": "PC: SYNC_REQ BOOT (1)",
+   "cls": "wr"
+  },
+  {
+   "t": 13100,
+   "txt": "DEPREM YR1 STOP'taki R1 için yola çıktı (vinç noktası A1)"
+  },
+  {
+   "t": 18540,
+   "txt": "DEPREM YR1, R1'i vinçle şeridinden çekiyor (4 s)"
+  },
+  {
+   "t": 22540,
+   "txt": "DEPREM YR1 R1'i platformuna aldı; yol açıldı, en yakın boş parka taşıyor"
+  },
+  {
+   "t": 22550,
+   "txt": "DEPREM YR1, R1 platformunda A1 kavşağına gidiyor"
+  },
+  {
+   "t": 22560,
+   "txt": "DEPREM YR1, R1 ile A1 kavşağında: park bağlantısına bırakıyor (2 s)"
+  },
+  {
+   "t": 24560,
+   "txt": "DEPREM R1 P1 parkına bırakıldı; YR1 görevi bitti"
+  },
+  {
+   "t": 24560,
+   "txt": "DEPREM YR1 üssüne dönüyor"
+  }
+ ],
+ "timeline": [
+  {
+   "t": 5000,
+   "done": 0,
+   "grants": 2,
+   "pending": 0,
+   "waits": [
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "t": 10000,
+   "done": 0,
+   "grants": 9,
+   "pending": 0,
+   "waits": [
+    "HOLD",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "t": 15000,
+   "done": 0,
+   "grants": 19,
+   "pending": 1,
+   "waits": [
+    "HOLD",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "t": 20000,
+   "done": 0,
+   "grants": 27,
+   "pending": 2,
+   "waits": [
+    "HOLD",
+    "GRANT bekleniyor",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "t": 25000,
+   "done": 1,
+   "grants": 36,
+   "pending": 3,
+   "waits": [
+    "HOLD",
+    "-",
+    "-",
+    "GRANT bekleniyor",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "t": 30000,
+   "done": 1,
+   "grants": 46,
+   "pending": 5,
+   "waits": [
+    "HOLD",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "t": 35000,
+   "done": 2,
+   "grants": 58,
+   "pending": 5,
+   "waits": [
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "t": 40000,
+   "done": 4,
+   "grants": 68,
+   "pending": 5,
+   "waits": [
+    "-",
+    "GRANT bekleniyor",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "t": 45000,
+   "done": 5,
+   "grants": 79,
+   "pending": 6,
+   "waits": [
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "t": 50000,
+   "done": 5,
+   "grants": 90,
+   "pending": 7,
+   "waits": [
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "t": 55000,
+   "done": 6,
+   "grants": 102,
+   "pending": 8,
+   "waits": [
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "t": 60000,
+   "done": 8,
+   "grants": 113,
+   "pending": 8,
+   "waits": [
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "t": 65000,
+   "done": 8,
+   "grants": 124,
+   "pending": 9,
+   "waits": [
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "t": 70000,
+   "done": 9,
+   "grants": 136,
+   "pending": 10,
+   "waits": [
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "t": 75000,
+   "done": 11,
+   "grants": 149,
+   "pending": 10,
+   "waits": [
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "t": 80000,
+   "done": 12,
+   "grants": 162,
+   "pending": 10,
+   "waits": [
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "t": 85000,
+   "done": 13,
+   "grants": 172,
+   "pending": 11,
+   "waits": [
+    "GRANT bekleniyor",
+    "-",
+    "-",
+    "GRANT bekleniyor",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "t": 90000,
+   "done": 14,
+   "grants": 178,
+   "pending": 10,
+   "waits": [
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "t": 95000,
+   "done": 14,
+   "grants": 189,
+   "pending": 10,
+   "waits": [
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "t": 100000,
+   "done": 16,
+   "grants": 201,
+   "pending": 8,
+   "waits": [
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  }
+ ],
+ "phys_log": [
+  "53.10 R4 boşalttı",
+  "53.12 GRANT R4 gen 23: {C4→C3}",
+  "53.40 GRANT R1 gen 18: {C1, C1→C2}",
+  "53.66 GRANT R3 gen 32: {C3, C3→C4}",
+  "54.34 GRANT R4 gen 24: {C3, C3→C2}",
+  "54.62 GRANT R2 gen 22: {A2, A2→A3}",
+  "55.10 R1 bekliyor: GRANT bekleniyor",
+  "55.36 GRANT R3 gen 33: {C4}",
+  "55.86 R3 C4'te boşaltıyor",
+  "56.04 GRANT R4 gen 25: {C2, C2→C1}",
+  "56.32 GRANT R2 gen 23: {A3, A3→A4}",
+  "56.60 GRANT R1 gen 19: {C2, Z2 B2–C2, B2, Z1 A2–B2, A2, A2→A3}",
+  "56.86 R3 boşalttı",
+  "56.88 GRANT R3 gen 34: {C4→C3}",
+  "57.74 GRANT R4 gen 26: {C1, C1→C0}",
+  "58.02 GRANT R2 gen 24: {A4}",
+  "58.10 GRANT R3 gen 35: {C3, C3→C2}",
+  "58.52 R2 A4'te boşaltıyor",
+  "59.44 GRANT R4 gen 27: {C0}",
+  "59.52 R2 boşalttı",
+  "59.54 GRANT R2 gen 25: {A4→A3}",
+  "59.80 GRANT R3 gen 36: {C2, C2→C1}",
+  "59.94 R4 C0'da yük alıyor",
+  "60.76 GRANT R2 gen 26: {A3, A3→A2}",
+  "60.94 R4 yükledi",
+  "60.96 GRANT R4 gen 28: {C0→C1}",
+  "61.50 GRANT R3 gen 37: {C1, C1→C0}",
+  "62.18 GRANT R4 gen 29: {C1, C1→C2}",
+  "62.46 GRANT R2 gen 27: {A2, A2→A1}",
+  "62.54 GRANT R1 gen 20: {A3, A3→A4}",
+  "63.20 GRANT R3 gen 38: {C0}",
+  "63.70 R3 C0'da yük alıyor",
+  "63.88 GRANT R4 gen 30: {C2, C2→C3}",
+  "64.16 GRANT R2 gen 28: {A1, A1→A0}",
+  "64.24 GRANT R1 gen 21: {A4}",
+  "64.70 R3 yükledi",
+  "64.72 GRANT R3 gen 39: {C0→C1}",
+  "64.74 R1 A4'te boşaltıyor",
+  "65.58 GRANT R4 gen 31: {C3, C3→C4}",
+  "65.74 R1 boşalttı",
+  "65.76 GRANT R1 gen 22: {A4→A3}",
+  "65.86 GRANT R2 gen 29: {A0, A0→B0}",
+  "65.94 GRANT R3 gen 40: {C1, C1→C2}",
+  "66.98 GRANT R1 gen 23: {A3, A3→A2}",
+  "67.28 GRANT R4 gen 32: {C4, C4→B4}",
+  "67.64 GRANT R3 gen 41: {C2, C2→C3}",
+  "68.00 GRANT R2 gen 30: {B0, B0→C0}",
+  "68.68 GRANT R1 gen 24: {A2, A2→A1}",
+  "69.34 GRANT R3 gen 42: {C3, C3→C4}",
+  "69.42 GRANT R4 gen 33: {B4, B4→A4}",
+  "70.14 GRANT R2 gen 31: {C0}",
+  "70.38 GRANT R1 gen 25: {A1, A1→A0}",
+  "70.64 R2 C0'da yük alıyor",
+  "71.04 GRANT R3 gen 43: {C4}",
+  "71.54 R3 C4'te boşaltıyor",
+  "71.56 GRANT R4 gen 34: {A4}",
+  "71.64 R2 yükledi",
+  "71.66 GRANT R2 gen 32: {C0→C1}",
+  "72.06 R4 A4'te boşaltıyor",
+  "72.08 GRANT R1 gen 26: {A0}",
+  "72.54 R3 boşalttı",
+  "72.56 GRANT R3 gen 44: {C4→C3}",
+  "72.58 R1 A0'da yük alıyor",
+  "72.88 GRANT R2 gen 33: {C1, C1→C2}",
+  "73.06 R4 boşalttı",
+  "73.08 GRANT R4 gen 35: {A4→A3}",
+  "73.58 R1 yükledi",
+  "73.60 GRANT R1 gen 27: {A0→A1}",
+  "73.78 GRANT R3 gen 45: {C3, C3→C2}",
+  "74.30 GRANT R4 gen 36: {A3, A3→A2}",
+  "74.58 GRANT R2 gen 34: {C2, C2→C3}",
+  "74.82 GRANT R1 gen 28: {A1, A1→A2}",
+  "75.48 GRANT R3 gen 46: {C2, C2→C1}",
+  "76.00 GRANT R4 gen 37: {A2, A2→A1}",
+  "76.28 GRANT R2 gen 35: {C3, C3→C4}",
+  "76.52 GRANT R1 gen 29: {A2, A2→A3}",
+  "77.18 GRANT R3 gen 47: {C1, C1→C0}",
+  "77.70 GRANT R4 gen 38: {A1, A1→A0}",
+  "77.98 GRANT R2 gen 36: {C4}",
+  "78.22 GRANT R1 gen 30: {A3, A3→A4}",
+  "78.48 R2 C4'te boşaltıyor",
+  "78.88 GRANT R3 gen 48: {C0}",
+  "79.38 R3 C0'da yük alıyor",
+  "79.40 GRANT R4 gen 39: {A0}",
+  "79.48 R2 boşalttı",
+  "79.50 GRANT R2 gen 37: {C4→C3}",
+  "79.52 GRANT R2 gen 38: {C4→C3}",
+  "79.90 R4 A0'da yük alıyor",
+  "79.92 GRANT R1 gen 31: {A4}",
+  "80.38 R3 yükledi",
+  "80.40 GRANT R3 gen 49: {C0→C1}",
+  "80.42 R1 A4'te boşaltıyor",
+  "80.74 GRANT R2 gen 39: {C3, C3→C2}",
+  "80.90 R4 yükledi",
+  "80.92 GRANT R4 gen 40: {A0→A1}",
+  "81.42 R1 boşalttı",
+  "81.44 GRANT R1 gen 32: {A4→A3}",
+  "81.62 GRANT R3 gen 50: {C1, C1→C2}",
+  "82.14 GRANT R4 gen 41: {A1, A1→A2}",
+  "82.44 GRANT R2 gen 40: {C2, Z2 B2–C2, B2, Z1 A2–B2, A2, A2→A1}",
+  "82.66 GRANT R1 gen 33: {A3, A3→A2}",
+  "83.32 GRANT R3 gen 51: {C2, C2→C3}",
+  "83.84 R4 bekliyor: GRANT bekleniyor",
+  "84.36 R1 bekliyor: GRANT bekleniyor",
+  "85.02 GRANT R3 gen 52: {C3, C3→C4}",
+  "86.72 GRANT R3 gen 53: {C4}",
+  "87.22 R3 C4'te boşaltıyor",
+  "87.24 GRANT R4 gen 42: {A2, Z1 A2–B2, B2, Z2 B2–C2, C2, C2→C3}",
+  "88.22 R3 boşalttı",
+  "88.24 GRANT R3 gen 54: {C4→C3}",
+  "88.38 GRANT R2 gen 41: {A1, A1→A0}",
+  "88.46 GRANT R1 gen 34: {A2, A2→A1}",
+  "89.46 GRANT R3 gen 55: {C3, C3→C2}",
+  "90.08 GRANT R2 gen 42: {A0}",
+  "90.16 GRANT R1 gen 35: {A1, A1→A0}",
+  "90.58 R2 A0'da yük alıyor",
+  "91.16 R3 bekliyor: GRANT bekleniyor",
+  "91.58 R2 yükledi",
+  "91.60 R2 bekliyor: GRANT bekleniyor",
+  "91.70 GRANT R2 gen 43: {A0→A1}",
+  "91.86 GRANT R1 gen 36: {A0, A0→B0}",
+  "92.06 GRANT R3 gen 56: {C2, C2→C1}",
+  "92.92 GRANT R2 gen 44: {A1, A1→A2}",
+  "93.18 GRANT R4 gen 43: {C3, C3→C4}",
+  "93.76 GRANT R3 gen 57: {C1, C1→C0}",
+  "94.00 GRANT R1 gen 37: {B0, B0→C0}",
+  "94.62 GRANT R2 gen 45: {A2, A2→A3}",
+  "94.88 GRANT R4 gen 44: {C4}",
+  "95.38 R4 C4'te boşaltıyor",
+  "95.46 GRANT R3 gen 58: {C0}",
+  "95.96 R3 C0'da yük alıyor",
+  "96.14 R1 bekliyor: GRANT bekleniyor",
+  "96.32 GRANT R2 gen 46: {A3, A3→A4}",
+  "96.38 R4 boşalttı",
+  "96.40 GRANT R4 gen 45: {C4→C3}",
+  "96.42 GRANT R4 gen 46: {C4→C3}",
+  "96.96 R3 yükledi",
+  "96.98 GRANT R3 gen 59: {C0→C1}",
+  "97.04 GRANT R1 gen 38: {C0}",
+  "97.54 R1 C0'da yük alıyor",
+  "97.64 GRANT R4 gen 47: {C3, C3→C2}",
+  "98.02 GRANT R2 gen 47: {A4}",
+  "98.20 GRANT R3 gen 60: {C1, C1→C2}",
+  "98.52 R2 A4'te boşaltıyor",
+  "98.54 R1 yükledi",
+  "98.56 GRANT R1 gen 39: {C0→B0}",
+  "99.34 GRANT R4 gen 48: {C2, C2→C1}",
+  "99.52 R2 boşalttı",
+  "99.54 GRANT R2 gen 48: {A4→A3}",
+  "99.90 GRANT R3 gen 61: {C2, C2→C3}"
+ ],
+ "bots": [
+  {
+   "r": 1,
+   "active": true,
+   "pose": {
+    "k": "lane",
+    "e": 9,
+    "d": 1,
+    "c": 56.799999999999926,
+    "safe": 0
+   },
+   "wait": "",
+   "owner": 0,
+   "hold": false,
+   "queue": [],
+   "goal": 4,
+   "route": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "dsp": {
+    "state": 4,
+    "job": 116
+   }
+  },
+  {
+   "r": 2,
+   "active": true,
+   "pose": {
+    "k": "lane",
+    "e": 3,
+    "d": 1,
+    "c": 17.600000000000005,
+    "safe": 0
+   },
+   "wait": "",
+   "owner": 0,
+   "hold": false,
+   "queue": [],
+   "goal": 0,
+   "route": [
+    2,
+    1,
+    0
+   ],
+   "dsp": {
+    "state": 3,
+    "job": 119
+   }
+  },
+  {
+   "r": 3,
+   "active": true,
+   "pose": {
+    "k": "node",
+    "n": 10
+   },
+   "wait": "",
+   "owner": 0,
+   "hold": false,
+   "queue": [
+    39
+   ],
+   "goal": 4,
+   "route": [
+    11,
+    12,
+    7,
+    4
+   ],
+   "dsp": {
+    "state": 4,
+    "job": 117
+   }
+  },
+  {
+   "r": 4,
+   "active": true,
+   "pose": {
+    "k": "lane",
+    "e": 5,
+    "d": 1,
+    "c": 6.3999999999999995,
+    "safe": 0
+   },
+   "wait": "",
+   "owner": 0,
+   "hold": false,
+   "queue": [],
+   "goal": 8,
+   "route": [
+    8
+   ],
+   "dsp": {
+    "state": 3,
+    "job": 118
+   }
+  },
+  {
+   "r": 5,
+   "active": false,
+   "pose": {
+    "k": "node",
+    "n": 17
+   },
+   "wait": "",
+   "owner": 0,
+   "hold": false,
+   "queue": [],
+   "goal": 255,
+   "route": [],
+   "dsp": {
+    "state": 0,
+    "job": 0
+   }
+  },
+  {
+   "r": 6,
+   "active": false,
+   "pose": {
+    "k": "node",
+    "n": 18
+   },
+   "wait": "",
+   "owner": 0,
+   "hold": false,
+   "queue": [],
+   "goal": 255,
+   "route": [],
+   "dsp": {
+    "state": 0,
+    "job": 0
+   }
+  },
+  {
+   "r": 7,
+   "active": true,
+   "pose": {
+    "k": "node",
+    "n": 19
+   },
+   "wait": "",
+   "owner": 0,
+   "hold": false,
+   "queue": [],
+   "goal": 19,
+   "route": [],
+   "dsp": {
+    "state": 0,
+    "job": 0
+   }
+  },
+  {
+   "r": 8,
+   "active": true,
+   "pose": {
+    "k": "node",
+    "n": 20
+   },
+   "wait": "",
+   "owner": 0,
+   "hold": false,
+   "queue": [],
+   "goal": 255,
+   "route": [],
+   "dsp": {
+    "state": 0,
+    "job": 0
+   }
+  }
+ ]
+}

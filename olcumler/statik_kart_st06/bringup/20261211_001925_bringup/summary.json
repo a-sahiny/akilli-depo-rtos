@@ -1,0 +1,151 @@
+[
+ {
+  "name": "HELLO bring-up firmware'i",
+  "pass": true,
+  "why": "HELLO_RSP flags.b4 yok: ürün firmware'i yüklü olabilir",
+  "data": {
+   "fw_name": "akilli-depo",
+   "fw_ver": "0.1.0",
+   "board": 70,
+   "baud": 1000000,
+   "tick_hz": 1000,
+   "map_ver": 2,
+   "mode": 0,
+   "reset_flags": 20,
+   "prev_reason": 1,
+   "boot_streak": 0,
+   "flags": 18
+  }
+ },
+ {
+  "name": "HW-01 sysclk",
+  "pass": true,
+  "why": "216000000, beklenen 216000000",
+  "data": null
+ },
+ {
+  "name": "HW-01 hclk",
+  "pass": true,
+  "why": "216000000, beklenen 216000000",
+  "data": null
+ },
+ {
+  "name": "HW-01 pclk1",
+  "pass": true,
+  "why": "54000000, beklenen 54000000",
+  "data": null
+ },
+ {
+  "name": "HW-01 pclk2",
+  "pass": true,
+  "why": "108000000, beklenen 108000000",
+  "data": null
+ },
+ {
+  "name": "HW-01 flash_latency",
+  "pass": true,
+  "why": "7",
+  "data": null
+ },
+ {
+  "name": "HW-01 overdrive",
+  "pass": true,
+  "why": "over-drive kapalı",
+  "data": null
+ },
+ {
+  "name": "HW-01 TIM2 = PC saati ± %0,1",
+  "pass": true,
+  "why": "sapma 0.0048 %",
+  "data": {
+   "tim2_s": 10.002598,
+   "pc_s": 10.002120399998603,
+   "err_pct": 0.004774987525625331
+  }
+ },
+ {
+  "name": "HW-02 HELLO_RSP sayısı",
+  "pass": true,
+  "why": "1000 / 1000",
+  "data": null
+ },
+ {
+  "name": "HW-02 kart HELLO sayısı",
+  "pass": true,
+  "why": "1000",
+  "data": null
+ },
+ {
+  "name": "HW-02 crc_err = 0",
+  "pass": true,
+  "why": "0",
+  "data": null
+ },
+ {
+  "name": "HW-02 len_err = 0",
+  "pass": true,
+  "why": "0",
+  "data": null
+ },
+ {
+  "name": "HW-02 rx_drops = 0",
+  "pass": true,
+  "why": "0",
+  "data": null
+ },
+ {
+  "name": "HW-02 rx_errors = 0",
+  "pass": true,
+  "why": "0",
+  "data": null
+ },
+ {
+  "name": "HW-02 frame_timeouts = 0",
+  "pass": true,
+  "why": "0",
+  "data": null
+ },
+ {
+  "name": "HW-02 frame_loss_drop = 0",
+  "pass": true,
+  "why": "0",
+  "data": null
+ },
+ {
+  "name": "HW-02 tx_timeouts = 0",
+  "pass": true,
+  "why": "0",
+  "data": null
+ },
+ {
+  "name": "HW-02 tx_q_full = 0",
+  "pass": true,
+  "why": "0",
+  "data": null
+ },
+ {
+  "name": "HW-02 PC tarafında CRC hatası 0",
+  "pass": true,
+  "why": "0",
+  "data": {
+   "diff": {
+    "rx_bytes": 14013,
+    "frames_ok": 1001,
+    "crc_err": 0,
+    "len_err": 0,
+    "frame_timeouts": 0,
+    "frame_loss_drop": 0,
+    "junk": 0,
+    "resyncs": 0,
+    "rx_drops": 0,
+    "rx_errors": 0,
+    "rx_rearm_fail": 0,
+    "tx_frames": 1104,
+    "tx_timeouts": 0,
+    "tx_q_full": 0,
+    "hello": 1000
+   },
+   "rx_stream_max": 14
+  }
+ }
+]

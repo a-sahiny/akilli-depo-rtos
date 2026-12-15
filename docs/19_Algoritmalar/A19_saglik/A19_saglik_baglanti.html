@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · A-19 / A-14 Sağlık politikası ve bağlantı kaybı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Stil: kullanıcının HTML belge kuralı (bant ritmi, bölüm vurgu renkleri); 17 F1 sayfasıyla aynı token'lar. */
+:root{
+  --ink:#0B0F1A; --ink-2:#131B2C; --ink-line:#26324A;
+  --paper:#FAFAF7; --paper-2:#F0F1EA; --paper-line:#DFE2D8;
+  --text:#14171F; --muted:#565E6E; --text-d:#EEF2F8; --muted-d:#A6B1C4;
+  --lime:#9DBF7E; --cyan:#6FB8CC; --magenta:#D88AAE; --amber:#E2B65C; --violet:#A398DC; --mint:#74C2A4; --red:#E07A80;
+  --lime-band:#E2EBD3;
+  --lime-ink:#456428; --cyan-ink:#2C6878; --magenta-ink:#93406A; --amber-ink:#7A561C; --violet-ink:#5246A6; --mint-ink:#2F6B55;
+  --code-bg:#070A12; --code-text:#E6EDF3;
+  --sans:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",Consolas,"Cascadia Mono",monospace;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;font:16px/1.65 var(--sans);background:var(--paper);color:var(--text)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+@media (min-width:760px){.wrap{padding:0 32px}}
+.band{--bg:var(--paper);--fg:var(--text);--mu:var(--muted);--card:#fff;--card-line:var(--paper-line);--chip:var(--paper-2);
+  background:var(--bg);color:var(--fg);padding:56px 0;position:relative}
+.band.dark{--bg:var(--ink);--fg:var(--text-d);--mu:var(--muted-d);--card:var(--ink-2);--card-line:var(--ink-line);--chip:rgba(255,255,255,.08)}
+.band.dark::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--acc,var(--lime))}
+.band.tint{--bg:#F6F2FF;--card:#fff;--card-line:#E3DBFA;--chip:#ECE6FD}
+.band.neon{--bg:var(--lime-band);--fg:#0B0F1A;--mu:#36421C;--card:rgba(255,255,255,.55);--card-line:rgba(11,15,26,.18);--chip:rgba(11,15,26,.08)}
+.band.amber{--bg:#EDD7A4;--fg:#0B0F1A;--mu:#4A3500;--card:rgba(255,255,255,.6);--card-line:rgba(11,15,26,.2);--chip:rgba(11,15,26,.08)}
+.band a{color:var(--acc-ink,var(--lime-ink))}
+.band.dark a{color:var(--acc,var(--lime))}
+.band.neon a,.band.amber a{color:#0B0F1A;text-decoration-thickness:2px}
+.mu{color:var(--mu)}
+h1,h2,h3{line-height:1.2;margin:0;letter-spacing:-.01em;overflow-wrap:anywhere}
+h1{font-size:clamp(30px,6vw,54px);font-weight:700}
+h2{font-size:clamp(24px,3.6vw,34px);font-weight:700}
+h3{font-size:18px;font-weight:600}
+.eyebrow{font:600 12px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc-ink,var(--lime-ink));margin-bottom:12px}
+.dark .eyebrow{color:var(--acc,var(--lime))}
+.neon .eyebrow,.amber .eyebrow{color:#0B0F1A}
+p{margin:10px 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--chip);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+pre{background:var(--code-bg);color:var(--code-text);border-left:3px solid var(--acc,var(--lime));border-radius:8px;padding:12px 14px;margin:10px 0;overflow-x:auto;font:13.5px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+pre code{background:none;padding:0;font-size:inherit}
+pre .c{color:#8B97AB}
+.hero{--acc:var(--lime);padding:72px 0 56px;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -10% -40% auto;width:620px;height:620px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(216,138,174,.14),rgba(111,184,204,.10) 55%,transparent);pointer-events:none}
+.hero .lead{font-size:18px;max-width:760px;color:var(--muted-d)}
+.hero h1 span{background:linear-gradient(90deg,var(--lime),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpis{display:grid;gap:12px;margin-top:28px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{border:1px solid var(--ink-line);border-radius:var(--r);padding:16px 18px;background:rgba(255,255,255,.03);position:relative;z-index:1;min-width:0}
+.kpi b{display:block;font:800 24px/1.2 var(--mono);color:#fff}
+.kpi b em{font-style:normal;color:var(--lime)}
+.kpi b em.no{color:var(--amber)}
+.kpi b em.cy{color:var(--cyan)}
+.kpi span{color:var(--muted-d);font-size:14px}
+.b{display:inline-block;font:700 11.5px/1.5 var(--mono);letter-spacing:.04em;padding:1px 8px;border-radius:999px;color:#0B0F1A;white-space:nowrap;vertical-align:1px}
+.b-ok{background:var(--lime)} .b-no{background:var(--amber)} .b-dev{background:var(--cyan)} .b-gn{background:#D5D9E0} .b-red{background:#EBA3A8}
+.band.neon .b-ok{background:#0B0F1A;color:var(--lime)}
+.band.amber .b-no{background:#0B0F1A;color:var(--amber)}
+.topnav{position:sticky;top:0;z-index:20;background:rgba(11,15,26,.94);backdrop-filter:saturate(1.4) blur(8px);-webkit-backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--ink-line)}
+.topnav .wrap{display:flex;align-items:center;gap:10px;min-height:56px;overflow-x:auto;scrollbar-width:none}
+.topnav .wrap::-webkit-scrollbar{display:none}
+.pill{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--ink-line);color:var(--text-d);text-decoration:none;font:600 13px/1 var(--mono);transition:border-color .2s,background-color .2s}
+.pill:hover,.pill:focus-visible{border-color:var(--c);background:rgba(255,255,255,.05)}
+.pill i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.pill small{color:var(--muted-d);font-weight:400}
+.grid{display:grid;gap:16px;margin-top:24px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.grid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid>*{min-width:0}
+.card{background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);padding:20px 22px;min-width:0}
+.card.stripe{border-left:5px solid var(--sc,var(--lime))}
+.src{font-size:13.5px;color:var(--mu);margin-top:12px;line-height:1.7}
+.phase-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;align-items:end}
+.num{font:800 clamp(56px,10vw,108px)/.8 var(--mono);color:transparent;-webkit-text-stroke:2px var(--acc-ink,var(--lime-ink));letter-spacing:-.04em}
+.dark .num{-webkit-text-stroke-color:var(--acc);text-shadow:0 0 28px color-mix(in srgb,var(--acc) 35%,transparent)}
+.neon .num,.amber .num{-webkit-text-stroke-color:#0B0F1A}
+.goal{grid-column:1/-1;margin-top:14px;padding:12px 16px;border-radius:10px;background:var(--chip);font-size:15px}
+.goal strong{color:var(--acc-ink)}
+.dark .goal strong{color:var(--acc)}
+.neon .goal strong,.amber .goal strong{color:#0B0F1A}
+.why{border-left:4px solid var(--acc,var(--lime));background:var(--chip);border-radius:0 10px 10px 0;padding:10px 14px;margin:10px 0}
+.why b:first-child{color:var(--acc-ink,var(--lime-ink))}
+.dark .why b:first-child{color:var(--acc)}
+.lbl{font:700 11.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin-top:16px}
+.note{border-radius:10px;padding:12px 16px;margin:12px 0;border:1px solid}
+.note.warn{background:#FFF6D9;border-color:#F3D27A;color:#3E2C00}
+.note.danger{background:#FFE5E8;border-color:#FFB3BC;color:#5A0A14}
+.dark .note.warn{background:rgba(226,182,92,.1);border-color:rgba(226,182,92,.45);color:#EBD9AE}
+.dark .note.danger{background:rgba(224,122,128,.1);border-color:rgba(224,122,128,.5);color:#FFD3D8}
+.tbl{overflow-x:auto;margin-top:16px;border-radius:var(--r);border:1px solid var(--card-line);background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:640px}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--card-line)}
+tr:last-child td{border-bottom:0}
+th{font:700 11.5px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+td code{white-space:normal}
+td.id{font:700 13px/1.4 var(--mono);white-space:nowrap}
+.steps{display:grid;gap:14px;margin-top:22px;grid-template-columns:minmax(0,1fr)}
+.step{background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);padding:18px 20px;min-width:0}
+.step h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.step h3 span{font:700 13px/1.4 var(--mono);color:var(--acc-ink,var(--lime-ink))}
+.dark .step h3 span{color:var(--acc)}
+dl.bnc{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 16px;margin:12px 0 0}
+@media (min-width:640px){dl.bnc{grid-template-columns:110px minmax(0,1fr)}}
+dl.bnc dt{font:700 12px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mu);padding-top:2px}
+dl.bnc dd{margin:0 0 8px}
+.regs{display:grid;gap:10px;margin-top:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.regs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.reg{border:1px solid var(--card-line);border-radius:12px;padding:12px 14px;background:var(--card);min-width:0}
+.reg b{display:block;font:800 18px/1.3 var(--mono);overflow-wrap:anywhere}
+.reg span{font-size:14px;color:var(--mu)}
+footer.band{padding:40px 0;font-size:14px}
+.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease-out,transform .5s ease-out}
+.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}}
+@media print{
+  .topnav,.hero::after{display:none}
+  .band,.band.dark,.band.neon,.band.amber,.band.tint{background:#fff!important;color:#000!important;padding:20px 0;--fg:#000;--mu:#333;--card:#fff;--card-line:#bbb;--chip:#eee}
+  .band.dark::before{display:none}
+  .num{-webkit-text-stroke-color:#000!important;text-shadow:none!important}
+  .js .reveal{opacity:1;transform:none}
+  .kpi b{color:#000}
+  pre{border:1px solid #999;background:#f4f4f4;color:#000}
+  .step,.card,.reg{break-inside:avoid}
+}
+/* 19_Algoritmalar: oynatıcı bileşenleri (laboratuvar, kod görünümü, değişkenler, olay günlüğü). Bant stili 18 sayfasından. */
+.lab{display:grid;gap:16px;margin-top:24px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1000px){.lab.split{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.lab>*{min-width:0}
+.panel{background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);padding:14px 16px;min-width:0}
+.panel h3{font-size:15px;margin-bottom:8px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.ctl .sep{flex:1 1 auto}
+.btn{min-height:44px;min-width:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--card-line);background:var(--chip);color:var(--fg);
+  font:600 14px/1.2 var(--sans);cursor:pointer;transition:background-color .15s,border-color .15s}
+.btn:hover,.btn:focus-visible{border-color:var(--acc,var(--lime))}
+.btn:focus-visible,.chip:focus-visible,.tab:focus-visible{outline:2px solid var(--acc,var(--lime));outline-offset:2px}
+.btn.pri{background:var(--acc,var(--lime));border-color:var(--acc,var(--lime));color:#0B0F1A}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--card-line);background:transparent;color:var(--fg);
+  font:600 13.5px/1.2 var(--sans);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--acc,var(--lime));border-color:var(--acc,var(--lime));color:#0B0F1A}
+.scnote{margin-top:10px;font-size:14.5px;color:var(--mu)}
+select.sel{min-height:44px;border-radius:10px;border:1px solid var(--card-line);background:var(--chip);color:var(--fg);font:600 14px var(--sans);padding:0 10px}
+canvas.plot{display:block;width:100%;height:auto;border-radius:10px;background:#070A12;touch-action:pan-y}
+.readout{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+@media (min-width:640px){.readout{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ro{border:1px solid var(--card-line);border-radius:10px;padding:8px 10px;min-width:0;background:var(--chip)}
+.ro b{display:block;font:800 20px/1.25 var(--mono);overflow-wrap:anywhere}
+.ro span{font-size:12.5px;color:var(--mu)}
+.lv0{color:#9FB0C8}.lv1{color:var(--amber)}.lv2{color:#E58A90}
+.codev{display:flex;flex-direction:column;min-width:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tab{min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--card-line);background:transparent;color:var(--fg);font:600 12.5px var(--mono);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--acc,var(--lime));color:#0B0F1A;border-color:var(--acc,var(--lime))}
+.codepre{position:relative;margin:0;max-height:420px;overflow:auto;white-space:pre;overflow-wrap:normal;font:12.5px/1.55 var(--mono);padding:8px 0;border-left-width:4px;scroll-behavior:auto}
+.codepre .ln{display:block;padding:0 12px 0 0;border-left:3px solid transparent;transition:background-color .25s}
+.codepre .ln i{display:inline-block;width:3.2em;padding-right:10px;text-align:right;color:#56627A;font-style:normal;user-select:none}
+.codepre .ln.seen{background:rgba(157,191,126,.10)}
+.codepre .ln.hit{background:rgba(226,182,92,.28);border-left-color:var(--amber)}
+.codepre .c{color:#8B97AB}
+.codefile{font:12px var(--mono);color:var(--mu);margin-top:6px;overflow-wrap:anywhere}
+.vars{font:12.5px/1.5 var(--mono);margin-top:10px;border-collapse:collapse;width:100%;min-width:0}
+.vars td{padding:3px 8px;border-bottom:1px solid var(--card-line);vertical-align:top;overflow-wrap:anywhere}
+.vars td:first-child{color:var(--mu);white-space:nowrap;width:1%}
+.stepinfo{font:13px/1.5 var(--mono);margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--chip);overflow-wrap:anywhere}
+.evlog{list-style:none;margin:10px 0 0;padding:0;max-height:180px;overflow:auto;font:12.5px/1.6 var(--mono)}
+.evlog li{padding:2px 0;border-bottom:1px dashed var(--card-line)}
+.evlog li b{display:inline-block;min-width:92px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mu);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.pipe{display:grid;gap:10px;margin-top:22px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.pipe{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.stage{background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);padding:14px 16px;min-width:0;position:relative}
+.stage b{display:block;font:700 13px/1.4 var(--mono);color:var(--acc-ink,var(--lime-ink))}
+.dark .stage b{color:var(--acc)}
+.stage.on{outline:2px solid var(--acc,var(--lime))}
+.box-what{border:1px solid var(--card-line);border-left:4px solid var(--acc,var(--lime));background:var(--chip);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.box-what b:first-child{display:block;font:700 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--acc-ink,var(--lime-ink))}
+.dark .box-what b:first-child{color:var(--acc)}
+.where{display:inline-block;font:700 11.5px/1.5 var(--mono);padding:2px 10px;border-radius:999px;background:var(--acc,var(--lime));color:#0B0F1A;margin-top:6px}
+.lcd{font:13px/1.4 var(--mono);background:#0A1020;color:#DDE6F5;border-radius:8px;padding:10px 12px;border:1px solid #2A3550;min-width:0;overflow-wrap:anywhere}
+.lcd .bar{height:10px;border-radius:3px;background:#1C2740;margin:6px 0;overflow:hidden}
+.lcd .bar i{display:block;height:100%;background:var(--mint);width:0;transition:width .2s}
+.wbar{display:grid;grid-template-columns:92px minmax(0,1fr) 84px;gap:8px;align-items:center;font:12.5px var(--mono);margin:4px 0}
+.wbar .tr{height:12px;border-radius:3px;background:var(--chip);position:relative;overflow:hidden;border:1px solid var(--card-line)}
+.wbar .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--mint)}
+.wbar .tr i.bad{background:#E58A90}
+.wbar .tr u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--fg);left:66.6%}
+.mat{font:13px/1.5 var(--mono);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:340px}
+.mat span{background:var(--chip);border-radius:6px;padding:2px 6px;text-align:right}
+.dflow{display:block;width:100%;height:auto}
+.dflow .node rect{fill:#131B2C;stroke:#2A3550;stroke-width:1.5}
+.dflow .node.task rect{stroke:var(--cyan)}
+.dflow .node.obj rect{stroke:var(--amber);stroke-dasharray:0}
+.dflow .node.hw rect{stroke:#56627A}
+.dflow .node.plan rect{stroke-dasharray:6 4}
+.dflow .node text{fill:#EEF2F8;font:600 13px var(--mono)}
+.dflow .node text.s{fill:#A6B1C4;font:400 11px var(--mono)}
+.dflow .node.on rect{fill:#1E2A44;stroke-width:3}
+.dflow .edge{fill:none;stroke:#3A4866;stroke-width:2}
+.dflow .edge.plan{stroke-dasharray:6 5}
+.dflow .edge.on{stroke:var(--amber);stroke-width:3}
+.dflow .tok{fill:var(--amber)}
+@media (prefers-reduced-motion:reduce){.codepre .ln,.lcd .bar i{transition:none}}
+@media print{.ctl,.chips,.tabs{display:none}.codepre{max-height:none}canvas.plot{background:#fff}}
+pre.code .l{display:block;min-height:1.6em}
+pre.code.short{max-height:none}
+details{margin:10px 0;background:var(--card);border:1px solid var(--card-line);border-radius:10px;padding:4px 14px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+details pre.code{max-height:520px}
+.flowwrap{overflow-x:auto;border-radius:10px}
+.flowwrap .dflow{min-width:720px}
+.flowhint{font-size:13px;margin:4px 0 0}
+@media (min-width:900px){.flowhint{display:none}}
+
+.tlwrap{overflow-x:auto;border-radius:10px}
+.tlwrap canvas{min-width:560px;width:100%}
+.evlog li.wr b{color:var(--amber)}
+.evlog li.cr b{color:#E58A90}
+.evlog li.ok b{color:var(--lime)}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font:12.5px/1.4 var(--mono);color:var(--mu)}
+.lgd i{display:inline-block;width:18px;height:10px;border-radius:2px;vertical-align:middle;margin-right:6px}
+</style>
+</head>
+<body>
+
+<header class="band dark hero" style="--acc:var(--amber)">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="eyebrow">Akıllı Depo · 19 Algoritmalar · A-19 / A-14 · 05.12.2026</div>
+    <h1>Bir task takılırsa ne olur:<br><span>sağlık politikası, IWDG ve bağlantı kaybı.</span></h1>
+    <p class="lead">Supervisor 100 ms'de bir her denetlenen task'ın iki kanıtına bakar: kalp atışı (döngü dönüyor) ve ilerleme (iş çıkıyor). İkisi taze ise bekçi (IWDG) beslenir. Biri bayatlarsa task'tan toparlanma istenir; task onay verip yeni iş üretirse sistem resetsiz devam eder. Toparlanamayan kritik task'ta besleme biter ve IWDG kartı yeniden başlatır; bozulabilir task'ta (IMU, ekran) yalnız bayrak kalkar. Ctrl ayrıca TX birikmesini ve PC sessizliğini izler: SAFE mod, sonra yeniden senkron.</p>
+    <div class="kpis">
+      <div class="kpi"><b><em>60</em> + <em>7</em></b><span>birim kontrolü + zaman çizelgesi senaryosu</span></div>
+      <div class="kpi"><b><em class="cy">4370</em> çağrı</b><span>JS ve C'de satır satır aynı</span></div>
+      <div class="kpi"><b><em>700</em> &lt; <em>1362</em> ms</b><span>en uzun beslemesiz toparlanma &lt; en kısa IWDG</span></div>
+      <div class="kpi"><b><em>0</em> reset</b><span>3 s TX tıkanmasında (SAFE ile karşılanır)</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Bölümler"><div class="wrap" id="navWrap"></div></nav>
+
+<section class="band" id="ne" data-name="Ne yapar" style="--acc:var(--amber);--acc-ink:var(--amber-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">01</div>
+      <div><div class="eyebrow">Kalp atışı ≠ ilerleme</div><h2>Denetlenen task'lar ve karar</h2></div>
+      <div class="goal"><strong>Kural:</strong> her task kendi kaydını yazar (<code>health_pulse</code>: döngü başı kalp atışı, iş çıktıysa ilerleme). Supervisor kayıtları kritik bölgede kopyalar ve saf <code>health_step</code> ile karar verir. Yalnız supervisor besler; kendisinin bekçisi IWDG'dir.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Task</th><th>Sınıf</th><th>Kalp atışı</th><th>İlerleme</th><th>Sınır (kalp / ilerleme)</th><th>Toparlanma (task kendi yapar)</th><th>Bütçe bitince</th></tr></thead>
+      <tbody>
+        <tr><td>parser</td><td>KRİTİK</td><td>her akış bekleme dönüşü (≤ 20 ms)</td><td>bayt tüketti ya da akış boş</td><td>600 / 600</td><td>çerçeve FSM ve akış sıfırlanır</td><td>FAULT → reset</td></tr>
+        <tr><td>ctrl</td><td>KRİTİK</td><td>tur başı</td><td>tur tamamlandı</td><td>600 / 600</td><td>kuyruklar boşaltılır, SAFE, SYNC_REQ(RECOVERY)</td><td>FAULT → reset</td></tr>
+        <tr><td>tx</td><td>KRİTİK</td><td>tur başı</td><td>bir çerçeve DMA ile tamamlandı</td><td>600 / <b>5000</b></td><td>TX abort, DMA yeniden</td><td>FAULT → reset</td></tr>
+        <tr><td>imu</td><td>BOZULABİLİR</td><td>DRDY bekleme dönüşü</td><td>FIFO bloğu işlendi</td><td>600 / 600</td><td>SPI abort, yeniden başlatma</td><td><code>imu_lost</code>, besleme sürer</td></tr>
+        <tr><td>display</td><td>İSTEĞE BAĞLI</td><td>kare başı</td><td>kare sunuldu</td><td>600 / 600</td><td>DMA2D / LTDC sıfırlama</td><td><code>display_lost</code>, besleme sürer</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid c2">
+      <div class="card">
+        <h3><code>health_step</code></h3>
+        <pre class="code"><span class="l">FAULT → STOP (kilit)</span><span class="l">RECOVERING:</span><span class="l">  onay ∧ done ≠ baz ∧ yaşlar taze → NORMAL, FEED</span><span class="l">  istekten beri ≥ 500 ms        → FAULT, STOP</span><span class="l">  aksi                          → WAIT (besleme yok)</span><span class="l">yaşlar ≤ sınır                  → FEED</span><span class="l">deneme ≥ 2                      → FAULT, STOP</span><span class="l">deneme++, RECOVERING, baz = done → REQUEST</span></pre>
+        <div class="why"><b>Neden "done ≠ baz":</b> sahte kalp atışı (döngü dönüyor ama iş yok) ya da yalnız onay toparlanma sayılmaz; istekten sonra gerçekten iş çıkmalı.</div>
+      </div>
+      <div class="card">
+        <h3><code>health_combine</code></h3>
+        <ul>
+          <li>Kritik task STOP → besleme yok, FAULT (ilk olan kaydedilir: reset nedeni).</li>
+          <li>Kritik task REQUEST / WAIT → bu turda besleme yok (pencere boyunca).</li>
+          <li>Bozulabilir / isteğe bağlı task STOP → yalnız bayrak; besleme etkilenmez.</li>
+          <li>Toparlanma isteği maskesi supervisor'a, o da her task'ın <code>req</code> sayacını artırır; task onayı <code>ack = req</code> yazar (tek yazar kuralı).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="lab" data-name="Laboratuvar" style="--acc:var(--cyan)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">02</div>
+      <div><div class="eyebrow">Zaman çizelgesi, kodla eşli</div><h2>Arıza laboratuvarı</h2></div>
+      <div class="goal"><strong>Nasıl kullanılır:</strong> bir enjeksiyon senaryosu seçin. <b>Oynat</b> zamanı akıtır; <b>Sonraki karar</b> bir sonraki politika kararına (istek, bekleme, FAULT, SAFE, SYNC) kadar ilerler; <b>Adım</b> o kararın satırlarını gösterir. Şeritler: ctrl modu, PC fail-safe, IWDG (son beslemeden geçen süre; kesikli çizgiler 1,36 / 2,0 / 3,77 s), her task için kalp atışı (ince) ve ilerleme (kalın) yaşı, sınır kırmızı kesikli; amber zemin toparlanıyor, kırmızı zemin FAULT / bozulmuş.</div>
+    </div>
+    <div class="chips" id="scChips" role="group" aria-label="Senaryo"></div>
+    <p class="scnote" id="scNote"></p>
+    <div class="ctl">
+      <button class="btn pri" id="bPlay" type="button">Oynat</button>
+      <button class="btn" id="bStep" type="button">Adım</button>
+      <button class="btn" id="bNext" type="button">Sonraki karar</button>
+      <button class="btn" id="bReset" type="button">Sıfırla</button>
+      <span class="sep"></span>
+      <label class="mu" for="speed">Hız</label>
+      <select class="sel" id="speed"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    </div>
+    <div class="tlwrap"><canvas class="plot" id="cvTl" aria-label="Zaman çizelgesi: mod, PC, IWDG ve task yaşları"></canvas></div>
+    <div class="lgd">
+      <span><i style="background:#74C2A4"></i>READY</span><span><i style="background:#E2B65C"></i>SAFE</span><span><i style="background:#6FB8CC"></i>SYNC</span>
+      <span><i style="background:#E07A80"></i>FAULT / PC fail-safe</span><span><i style="background:#4A5878"></i>RESET</span>
+    </div>
+    <div class="lab split">
+      <div class="panel">
+        <div class="readout">
+          <div class="ro"><b id="roT">0,00 s</b><span>zaman</span></div>
+          <div class="ro"><b id="roM">READY</b><span>ctrl modu</span></div>
+          <div class="ro"><b id="roW">0 ms</b><span>son beslemeden</span></div>
+          <div class="ro"><b id="roF">0</b><span>besleme</span></div>
+          <div class="ro"><b id="roD">-</b><span>bozulmuş</span></div>
+        </div>
+        <h3 style="margin-top:14px">Olaylar</h3>
+        <ul class="evlog" id="evLog"></ul>
+      </div>
+      <div class="panel">
+        <h3>Kod: health_policy.c, link_policy.c</h3>
+        <div class="codev" id="cvCode"></div>
+        <div id="cvVars"></div>
+      </div>
+    </div>
+    <div class="note warn"><b>Model:</b> task davranışları (iş periyotları, enjeksiyonların etkisi, toparlanmanın neyi temizlediği) <code>09_Watchdog</code> bölüm 5 ve 9'a göre modellendi; IWDG nominal 2 s alındı (gerçek süre LSI'ya göre 1,36–3,77 s). Kararlar sadeleştirilmedi: <code>health.js</code> = <code>health_policy.c</code> + <code>link_policy.c</code>. Senkronun süresi (200 ms) PC'nin WORLD_SYNC cevabını temsil eder (A-11).</div>
+  </div>
+</section>
+
+<section class="band tint" id="iwdg" data-name="IWDG" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">03</div>
+      <div><div class="eyebrow">Zaman hesabı</div><h2>Toparlanma bekçiye sığar mı</h2></div>
+      <div class="goal"><strong>Eşitsizlik:</strong> başarılı bir toparlanmada en uzun beslemesiz aralık = son FEED → (≤ 100) REQUEST → (≤ 500) onay + yeni iş → (≤ 100) FEED = 700 ms. En hızlı LSI (47 kHz) ile IWDG 1362 ms: pay 662 ms (%48). <code>RECOVERY_LIMIT + 2·T_SUP &lt; T_IWDG_MIN</code> derlemede <code>_Static_assert</code> ile denetlenir (HT-WD-01).</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Sembol</th><th>Değer</th><th>Anlam</th></tr></thead>
+      <tbody>
+        <tr><td><code>T_SUP</code></td><td>100 ms</td><td>supervisor periyodu (en yüksek öncelik, <code>xTaskDelayUntil</code>)</td></tr>
+        <tr><td><code>HB_LIMIT</code></td><td>600 ms</td><td>kalp atışı yaşı sınırı (dahil); en uzun bloklanma ≤ 50 ms → 12 kat pay</td></tr>
+        <tr><td><code>PROGRESS_LIMIT</code></td><td>600 ms (TX 5000)</td><td>ilerleme yaşı sınırı; TX'in 3 s tıkanması SAFE ile karşılanır, reset değil</td></tr>
+        <tr><td><code>RECOVERY_LIMIT</code></td><td>500 ms</td><td>toparlanma penceresi; bu sürede besleme yok</td></tr>
+        <tr><td><code>MAX_RECOVERIES</code></td><td>2</td><td>task başına, açılıştan beri</td></tr>
+        <tr><td><code>T_IWDG</code></td><td>1362 / 2000 / 3765 ms</td><td>1000 × 64 / f_LSI; f = 47 / 32 / 17 kHz</td></tr>
+      </tbody>
+    </table></div>
+    <div class="why"><b>Arızadan resete:</b> task t0'da durursa supervisor en geç t0 + 700 ms'de fark eder; reset son beslemeden 1,36–3,77 s sonra gelir (nominal t0 + ~2,1 s, en kötü t0 + 4,5 s). Bu sürede robotlar PC'nin 500 ms fail-safe'iyle durur; kart yeni izin üretmez. Açılışta yeni oturum: SYNC olmadan izin yok (şartname slayt 15).</div>
+  </div>
+</section>
+
+<section class="band neon" id="baglanti" data-name="Bağlantı" style="--acc:var(--lime);--acc-ink:var(--lime-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">04</div>
+      <div><div class="eyebrow">A-14 · link_policy_step (ctrl, 10 ms)</div><h2>TX birikmesi ve PC sessizliği</h2></div>
+      <div class="goal"><strong>Reset değil SAFE:</strong> hat tıkanması ya da PC'nin susması kartın arızası değildir. Ctrl yeni izin vermeyi keser (SAFE), neden kalkınca kararlılığı bekler ve gerekirse dünyayı yeniden uzlaştırır.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Koşul</th><th>Eşik</th><th>Karar</th><th>Neden</th></tr></thead>
+      <tbody>
+        <tr><td>TX birikmesi: gönderilecek var ve son tamamlanma</td><td>&gt; 300 ms</td><td>READY → SAFE</td><td>SCENE 20 Hz: normalde ≤ 50 ms; 300 ms çıkışın tıkandığını gösterir</td></tr>
+        <tr><td>PC sessiz: son geçerli çerçeve</td><td>&gt; 500 ms</td><td>READY → SAFE</td><td>PC her 100 ms SENSOR gönderir</td></tr>
+        <tr><td>Neden kalktı</td><td>200 ms kararlı</td><td>SAFE'ten çık</td><td>Kısa titreşimde mod salınmasın</td></tr>
+        <tr><td>Çıkışta SAFE süresi</td><td>&gt; 500 ms ya da PC sessizdi</td><td>SYNC_REQ(LINK) → A-11b</td><td>PC 500 ms'de fail-safe'e girmiş olabilir; robotların nerede durduğu yeniden öğrenilir</td></tr>
+        <tr><td>Çıkışta SAFE süresi</td><td>≤ 500 ms ve yalnız TX</td><td>READY</td><td>PC bir şey kaçırmadı</td></tr>
+        <tr><td>Kural dışı giriş, değişmez ihlali ya da denetim senkronunda ihlal (ctrl, A-07)</td><td>ilk ihlal</td><td>SAFE + STOP ALL, hemen SYNC_REQ(RECOVERY) → tam senkron → READY</td><td>Dünya gerçekle çelişiyor; PC'den yeniden öğrenilir (H-102)</td></tr>
+        <tr><td>Taze PC (yeni sayfa, sekme devri) ilk HELLO cevabında kartı READY görür (PC tarafı, <code>pcbrain.js</code>)</td><td>ilk oturum</td><td>PC 1,2 s susar → kart READY → SAFE (PC sessiz &gt; 500 ms) → dönüşte SYNC_REQ(LINK) → tam senkron</td><td>Kart READY'de HELLO'yu yalnız anahtar yenilemesi sayar (K-27; test sürücüsü 200 ms'de bir HELLO gönderir); başka PC'nin dünyası böyle yenilenir (H-102)</td></tr>
+        <tr><td>PC'nin bir EVENT ya da RELEASE'i 3 denemede (150 ms arayla) karta ulaşmadı (PC tarafı, <code>pcbrain.js</code>)</td><td>3. denemeden sonra cevapsız</td><td>PC robotları durdurur, 1,2 s susar (<code>RELINK_QUIET_MS</code>) → kart SAFE (PC sessiz &gt; 500 ms) → dönüşte SYNC_REQ(LINK) → tam senkron. Kesinti başına bir kez (H-123)</td><td>Olay kayboldu, kartın dünyası PC'ninkinden ayrıldı; olay atılıp devam edilseydi sonraki olaylar kartta ihlal sayılırdı (H-118, 13.12.2026). Kartın şifreli sayacında boşluk görüldüğünde de PC aynı yolu izler. <b>Kesinti başına tek sessizlik (H-123, 13.12.2026 akşam, <code>eventLost()</code>):</b> ilk tükenen olayda o an tükenmiş bütün EVENT / RELEASE'ler birlikte kayıp sayılıp silinir; tam senkron isteği (SYNC_REQ; deprem sonu ve VALIDATE_FAIL denetim senkronları sayılmaz) ya da oturum değişimi gelene dek, en çok 5 s (<code>RELINK_AWAIT_MS</code>), yeni sessizlik kurulmaz: gelecek senkronun anlık görüntüsü hepsini kapsar. Önceden tükenen her olay art arda yeni bir 1,2 s sessizlik kuruyordu: bu sürede sıradaki komutlar (INJECT, JOB) denenmiyor, kart READY olduktan sonra fazladan SAFE / senkron gelebiliyordu. Kart da 300 ms'den uzun susmuşsa kayıt "olay N cevapsız, kart da sessiz (yeniden başlıyor olabilir)" yazar. Test SIL-29: düzeltmesiz sessizlik 3, SAFE 2; düzeltmeli 1 ve 1</td></tr>
+        <tr><td>Denetim senkronu isteği (deprem sonu QUAKE, VALIDATE_FAIL) kart READY değilken (ctrl, A-11)</td><td>her istek</td><td>atlanır (sayaç <code>audit_skipped</code>); READY'de başlamış yarım denetim kart SAFE'e düşünce kapanır</td><td>Süren tam senkronun yerine geçip kartı SYNC'te kilitliyordu; tam senkron dünyayı zaten yeniden kurar (H-116, 13.12.2026)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="why"><b>Bu politikanın sınırı (H-102, 06.12.2026):</b> <code>link_policy_step</code> yalnız READY'de devreye girer ve yalnız kendi açtığı SAFE'i kapatır. İhlal yolları kartı SAFE'e kendileri geçirir; 06.12.2026'ya kadar ardından senkron istemedikleri için kart bir daha READY'ye dönmüyordu: robotlar ve kurtarıcılar durdu, işler atanmadan birikti (QUEUE_FULL). Artık bu yollar <code>safe_resync</code> ile SAFE'ten hemen tam senkrona geçer. Kartta PC-K29, host'ta SIL-18 ve SIL-19 sınar. <b>Aynı sınırın ikinci örneği (H-116, 13.12.2026):</b> deprem sonunun denetim senkronu süren tam senkronu ezince kart SYNC modunda kaldı; <code>link_policy_step</code> READY'de olmadığı için çıkış yoktu. Denetim artık yalnız READY'de başlar (yukarıdaki tablo, A-11 bölüm 03); SIL-24 ve SIL-27 sınar.</div>
+    <div class="why"><b>SAFE'te:</b> yeni GRANT yok: 13.12.2026'dan beri <code>grant</code> READY dışında hiçbir kaynak ayırmaz, güvenlik şeridine çekme, deprem YIELD'i ve kurtarma yolları dahil (sayaç <code>grant_blocked</code>; savunma, hiçbir testte tetiklenmedi, H-117). Deprem seviyesi değişse de SPEED gönderilmez: PC neden alanı SAFE olmayan SPEED'i "kart READY'ye döndü" sayıp STOP'ları kaldırırdı; güncel hız READY'ye geçişte gider (H-117, SIL-25). EVENT ve RELEASE'e NACK NOT_READY verilir, dünya değişmez (SYNC'teki gibi; H-118): kesintide iki dünya ayrışabilir, SAFE'te işlenen olay ayrışmış dünyaya göre ihlal sayılıyordu (SIL-23, 20 ms hat gecikmesiyle). STOP'lar <code>stop_pending</code> ile bekler (düşmez); kuyruk doluysa yazma reddi sayılır (<code>tx_ctrl_full</code>). Heap en düşük değeri değişmez: hiçbir kaynak bu yolda büyümez (şartname slayt 14).</div>
+    <div class="why"><b>Kartta ölçülen (13.12.2026, yeni firmware, <code>tests/hil/baglanti_kesinti.py</code>):</b> sayfa (PC) 300 ms takılınca etki yok (bu ölçüm düzeltmeden önceki firmware'le). 600 ms takılınca kart tasarım gereği PC'yi 500 ms duymaz (PC sessizlik eşiği <code>LP_RX_SILENT_MS</code> 500): takılma başına tam 1 SAFE + 1 senkron, kart ≤ 0,5 s'de READY, ihlal 0 (3 deneme). Deprem sürerken takılma (3 ayrı anda): her birinde SAFE 1, senkron 2, ihlal 0. Deprem sürerken 1,5 s bağlantı kopması (sayfanın senaryosu: PC 1,5 s ne gönderir ne alır; kablo çekilmedi): SAFE 1, senkron 2, READY'ye 1,2 s'de dönüş. Ürün çalışırken SWD ile okuma (SWD, Serial Wire Debug: CubeIDE ve CubeProgrammer'ın kartın belleğini okuduğu hata ayıklama arayüzü; her okuma ~90 ms, 3 deneme) hiç SAFE ya da senkron üretmedi: bağlantı bozulmalarının nedeni sanılıyordu, deney bunu çürüttü; asıl nedenler kesintiden sonraki hatalardı (H-115..H-121; her biri SIL ya da host testinde eski kodla kalıp yeniyle geçti; H-119 ve H-121 kod incelemesinde bulundu, kartta gözlenmedi). 4. turda (H-123'ten önceki sayfa) kart modu sayfasının 16 senaryosunun yeni firmware'le sonucu: <span class="b b-ok">GEÇTİ</span> SystemView derlemesiyle 16 / 16 (SVS-10 ve SVS-11 iki tekrar daha, üç koşuda 3 / 3; her koşuda tasarım gereği 1 SAFE + 1 senkron, ihlal 0), ürün derlemesiyle 16 / 16, ihlal 0. Ürün turunda SVS-12'de (CPU yükü) 2 SAFE / 2 ek senkron görüldü: bugünkü değişikliklerden değil. Önceden var olan iki kaynak: (1) senaryo başladıktan ~2 s sonra, yük komutundan önce bağlantı politikasının SAFE'i ve LINK senkronu (büyük olasılıkla PC / köprü / USB tarafında 500 ms'yi aşan bir gönderim boşluğu; nedeni belirlenmedi, kartın iz kaydı SAFE nedenini TX / RX diye ayırmıyor); (2) yük sırasında tx task'ı işlemciyi alamaz, kart TX tıkanmasıyla SAFE'e geçer, ve önceden var olan iki yol sayacı şişirir (toparlanma senkrondaki kartı yeniden SAFE sayar; bir senkron ötekinin üstüne yeniden başlar). İhlal yok; düzeltmesi kozmetik, açık nokta (test dokümanı 07j). İnceleme sırasında H-123 bulundu ve düzeltildi (yukarıdaki tablo); kartta SVS-12 + SVS-16 üç kez: tek sessizlik, ihlal 0. Son tam tur: SystemView derlemesiyle 13 / 16 (<code>results/sysview_senaryo_1312e</code>; SVS-05, SVS-13, SVS-15 yalnız SystemView kayıt ölçütünden kaldı: adaptörün alma tamponu taştı, <code>CE_OVERRUN</code>, H-122; ürün ölçütleri 16 / 16, ihlal 0; kesintilerde PC tek sessizlik), ürün derlemesiyle 16 / 16 (<code>results/urun_senaryo_1312b</code>; ihlal 0; kesintilerde PC tek sessizlik).</div>
+  </div>
+</section>
+
+<section class="band" id="kademe" data-name="Kademeler" style="--acc:var(--magenta);--acc-ink:var(--magenta-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">05</div>
+      <div><div class="eyebrow">Şartname slayt 13</div><h2>Toparlanma kademeleri</h2></div>
+      <div class="goal"><strong>Sıra:</strong> en küçük müdahaleden en büyüğüne. Reset son çaredir ve açılışta neden kaydı, ardışık reset sayısı ve yeni oturumla gelir.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Kademe</th><th>Ne yapılır</th><th>Kim</th><th>Laboratuvarda</th></tr></thead>
+      <tbody>
+        <tr><td>1. İşi iptal et</td><td>yarım çerçeve, DMA aktarımı, kare bırakılır</td><td>ilgili task (istekle)</td><td>Parser durması</td></tr>
+        <tr><td>2. Alt sistemi uzlaştır</td><td>mod SAFE, SYNC_REQ(RECOVERY / LINK), doğrulama</td><td>ctrl</td><td>Ctrl sahte kalp atışı, TX tıkanması, PC sessizliği</td></tr>
+        <tr><td>3. Bozulmuş çalışma</td><td>isteğe bağlı alt sistem kapatılır, sistem sürer</td><td>supervisor (bayrak)</td><td>IMU kopması, ekran donması</td></tr>
+        <tr><td>4. Reset</td><td>besleme kesilir, IWDG reseti, açılışta yeni oturum + SYNC</td><td>supervisor (FAULT)</td><td>Ctrl onaylamaz</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band tint" id="testler" data-name="Testler" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">06</div>
+      <div><div class="eyebrow">Önce koşullar, sonra kod</div><h2>Test koşulları ve sonuçlar</h2></div>
+      <div class="goal"><strong>Üç katman:</strong> (1) C birim testleri sınır değerlerle, (2) yedi zaman çizelgesi senaryosunun ölçütleri, (3) senaryolardaki her politika çağrısı (health_step, health_combine, link_policy_step) girdileriyle kaydedilir, C'de yeniden oynatılır, satır satır karşılaştırılır. Komut: <code>mingw32-make -C tests/host</code>.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>ID</th><th>Neyi doğrular</th><th>Girdi</th><th>Beklenen / ölçüt</th><th>Yöntem</th><th>Sonuç</th></tr></thead>
+      <tbody>
+        <tr><td class="id">HT-HP-01..04</td><td>Sınırlar</td><td>yaş 0; 600/600; ilerleme 601; kalp 601</td><td>FEED; FEED (dahil); REQUEST; REQUEST</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-HP-05..08</td><td>Toparlanma kanıtı</td><td>onay yeni işsiz; iş onaysız; onay + iş; ilerleme bayat</td><td>WAIT; WAIT; FEED; WAIT</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-HP-09, 10</td><td>Pencere, kilit</td><td>istekten 499 / 500 ms; sonra taze girdi</td><td>WAIT; STOP; STOP (kilit)</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-HP-11, 15..20</td><td>Bütçe, kayıt</td><td>üç arıza; istek anı; pencere sonunda başarı; 600 dahil; 300 ms'de başarı</td><td>üçüncüde STOP; anı ve baz yazılır; başarı önce; FEED</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-HP-12</td><td>Sayaç sarması</td><td>şimdi 0x10, kayıt 0xFFFFFFF0</td><td>yaş 32 ms: FEED</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-HP-13, 14</td><td>TX sınırı</td><td>ilerleme 4999 / 5000 / 5001; kalp 601</td><td>FEED; FEED; REQUEST; REQUEST</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-HC-01..08</td><td>Birleştirme</td><td>kritik / bozulabilir / isteğe bağlı × FEED / REQUEST / WAIT / STOP</td><td>bölüm 01 kuralları</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-LP-01..06</td><td>Bağlantı</td><td>TX 300/301; RX 500/501; READY değil; 199/200 ms; SAFE 500/600 ms; PC sessizliği ve titreşim</td><td>sınırlar; READY; SYNC</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-WD-01</td><td>Zaman zinciri</td><td>500 + 2 × 100 &lt; 1362</td><td>derleme geçer</td><td><code>_Static_assert</code></td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-HP-01..07</td><td>Senaryolar</td><td>bölüm 02</td><td>TX: SAFE 250–320 ms, istek yok, besleme aralığı ≤ 100 ms; ctrl: istek ≤ 700 ms, toparlanma ≤ 200 ms; onaysız: 500 ms'de FAULT, IWDG reseti; IMU/ekran: bayrak, besleme kesilmez; parser toparlanır; PC sessiz: 500–520 ms'de SAFE, 200 ms kararlılık, SYNC</td><td>Node</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-HP-21</td><td>Sayfa = kod</td><td>senaryolardaki her politika çağrısı</td><td>health.js sonucu C ile satır satır aynı</td><td>kayıt + C'de yeniden oynatma</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn"><b>Sınanmayan (kartta yapılacak):</b> WD-01..10 (açılış nedeni, ilk besleme ≤ 500 ms, gerçek enjeksiyonlarla resetsiz toparlanma, RECOVERY_NOACK reseti ve neden kodu, IRQ_OFF / HARDFAULT / ASSERT kayıtları, reset döngüsü → MAINT, debug dondurma, gerçek IWDG süresi). Bunlar ürün entegrasyonunda supervisor_task ve INJECT ile koşulacak.</div>
+    <div class="lbl">Test çıktısı (make, bu sayfa üretilirken)</div>
+    <pre class="code"><span class="l">PASS health HT-HP-01..20</span><span class="l">PASS health HT-HC-01..08</span><span class="l">PASS link HT-LP-01..06</span><span class="l">PASS starve HT-SV-01..03</span><span class="l">PASS starve HT-SV-04</span><span class="l">PASS health_test (60 kontrol, 4370 kayıtlı çağrı yeniden oynatıldı)</span><span class="l">PASS SC-HP-01 TX 3 s tıkanması: SAFE 270 ms, PC fail-safe 470 ms sonra; supervisor TX'e dokunmadı, besleme aralığı en çok 90 ms; bitişte SYNC_REQ(LINK) 210 ms sonra</span><span class="l">PASS SC-HP-02 Ctrl sahte kalp atışı: istek 600 ms sonra, toparlanma 100 ms sonra; en uzun beslemesiz aralık 190 ms (&lt; 1362)</span><span class="l">PASS SC-HP-03 Ctrl onaylamaz: reset: istekten 500 ms sonra FAULT, son beslemeden 2000 ms sonra IWDG reseti; açılışta neden HEALTH_CTRL</span><span class="l">PASS SC-HP-04 IMU kopması: imu_lost 1100 ms sonra; besleme hiç kesilmedi</span><span class="l">PASS SC-HP-05 Ekran donması: display_lost 1100 ms sonra; besleme hiç kesilmedi</span><span class="l">PASS SC-HP-06 Parser durması: parser 700 ms sonra toparlandı</span><span class="l">PASS SC-HP-07 PC sessizliği: son PC çerçevesinden 510 ms sonra SAFE; PC dönünce 200 ms kararlılık, SYNC_REQ(LINK)</span><span class="l">kayıt: 4370 politika çağrısı</span><span class="l">PASS HT-HP-21 health.js = health_policy.c + link_policy.c: 4370 çağrının sonucu satır satır aynı</span></pre>
+  </div>
+</section>
+
+<section class="band" id="kod" data-name="Kod" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">07</div>
+      <div><div class="eyebrow">Tam kaynak</div><h2>Kod</h2></div>
+      <div class="goal"><strong>Sayfa kodla birlikte üretilir:</strong> kod değişip sayfa yeniden üretilmezse <code>make -C tests/host</code> geçmez.</div>
+    </div>
+    <details><summary><b>health_policy.h</b>, <b>health_policy.c</b> · A-19</summary><pre class="code"><span class="l"><span class="c">/* Sağlık politikası (A-19, 09_Watchdog 7.4-7.5): denetlenen task başına kalp atışı ve ilerleme yaşından besleme /</span></span><span class="l"><span class="c">   toparlanma isteği / bekleme / durdurma kararı; sınıflara göre birleştirme. Saf modül, tek çağıran supervisor_task.</span></span><span class="l"><span class="c">   Hafta 8 health_step gövdesinin uyarlaması (sınırlar parametre). JS eşi common/health.js; host testi HT-HP, HT-HC. */</span></span><span class="l">#ifndef HEALTH_POLICY_H</span><span class="l">#define HEALTH_POLICY_H</span><span class="l"></span><span class="l">#include &lt;stdbool.h&gt;</span><span class="l">#include &lt;stdint.h&gt;</span><span class="l"></span><span class="l">#define T_SUP_MS            100U        <span class="c">// supervisor periyodu</span></span><span class="l">#define HB_LIMIT_MS         600U        <span class="c">// kalp atışı yaşı sınırı (dahil); en uzun bloklanma ≤ 50 ms → 12 kat pay</span></span><span class="l">#define PROGRESS_LIMIT_MS   600U        <span class="c">// ilerleme yaşı sınırı (dahil)</span></span><span class="l">#define TX_PROGRESS_MS      5000U       <span class="c">// TX: 3 s tıkanma SAFE ile karşılanır, reset değil (5000 &gt; 3000 + %66)</span></span><span class="l">#define RECOVERY_LIMIT_MS   500U        <span class="c">// toparlanma penceresi: bu sürede besleme yok</span></span><span class="l">#define MAX_RECOVERIES      2U          <span class="c">// task başına, açılıştan beri</span></span><span class="l">#define T_IWDG_MIN_MS       1362U       <span class="c">// LSI 47 kHz, /64, 1000 sayım</span></span><span class="l"></span><span class="l"><span class="c">/* A17 açlık denetimi (kademeli; başlangıç değerleri, kartta ölçülüp ayarlanacak): supervisor 1 s&#x27;lik pencerede</span></span><span class="l"><span class="c">   ctrl&#x27;nin kaçan periyotlarını ve IDLE task&#x27;ının CPU payını verir. */</span></span><span class="l">#define SV_WIN_MS           1000U       <span class="c">// pencere</span></span><span class="l">#define SV_CTRL_MISS        3U          <span class="c">// pencerede bu kadar kaçan ctrl periyodu: ilerlemiyor (toparlanma merdiveni)</span></span><span class="l">#define SV_IDLE_MIN_PM      50U         <span class="c">// IDLE payı binde 50&#x27;nin (%5) altı: düşük pencere</span></span><span class="l">#define SV_LOW_WINS         3U          <span class="c">// art arda düşük pencere: SAFE, yeni iş yok</span></span><span class="l">#define SV_FAULT_MS         10000U      <span class="c">// açlık SAFE&#x27;i bu kadar sürerse: REASON_STARVATION, besleme biter</span></span><span class="l"></span><span class="l"><span class="c">/* Başarılı toparlanmada en uzun beslemesiz aralık IWDG&#x27;nin en kısa süresinden kısa olmalı (09_Watchdog 4.2). */</span></span><span class="l">_Static_assert(RECOVERY_LIMIT_MS + 2U * T_SUP_MS &lt; T_IWDG_MIN_MS, &quot;toparlanma IWDG süresine sığmıyor&quot;);</span><span class="l"></span><span class="l">typedef enum</span><span class="l">{</span><span class="l">    HEALTH_NORMAL = 0,</span><span class="l">    HEALTH_RECOVERING,</span><span class="l">    HEALTH_FAULT                        <span class="c">// kilit: bir daha FEED dönmez</span></span><span class="l">} HealthState;</span><span class="l"></span><span class="l">typedef enum</span><span class="l">{</span><span class="l">    ACTION_FEED = 0,</span><span class="l">    ACTION_REQUEST,                     <span class="c">// toparlanma iste (bu turda)</span></span><span class="l">    ACTION_WAIT,                        <span class="c">// toparlanma penceresinde: besleme yok</span></span><span class="l">    ACTION_STOP</span><span class="l">} HealthAction;</span><span class="l"></span><span class="l">typedef enum</span><span class="l">{</span><span class="l">    CLASS_CRITICAL = 0,                 <span class="c">// STOP → besleme biter → IWDG reseti</span></span><span class="l">    CLASS_DEGRADABLE,                   <span class="c">// STOP → bozulmuş çalışma (ör. imu_lost), besleme sürer</span></span><span class="l">    CLASS_OPTIONAL                      <span class="c">// STOP → bayrak (ör. display_lost), besleme sürer</span></span><span class="l">} HealthClass;</span><span class="l"></span><span class="l">typedef struct</span><span class="l">{</span><span class="l">    uint32_t heartbeat_ms;</span><span class="l">    uint32_t progress_ms;</span><span class="l">    uint32_t recovery_ms;</span><span class="l">    uint32_t max_recoveries;</span><span class="l">} HealthLimits;</span><span class="l"></span><span class="l">typedef struct</span><span class="l">{</span><span class="l">    uint8_t state;                      <span class="c">// HealthState</span></span><span class="l">    uint32_t requested_at;</span><span class="l">    uint32_t baseline_done;</span><span class="l">    uint32_t attempts;</span><span class="l">} HealthPolicy;</span><span class="l"></span><span class="l">typedef struct</span><span class="l">{</span><span class="l">    uint32_t now;</span><span class="l">    uint32_t heartbeat_at;</span><span class="l">    uint32_t progress_at;</span><span class="l">    uint32_t done;</span><span class="l">    bool recovery_ack;                  <span class="c">// ack == req</span></span><span class="l">} HealthInput;</span><span class="l"></span><span class="l">typedef struct</span><span class="l">{</span><span class="l">    bool feed;                          <span class="c">// IWDG beslensin mi</span></span><span class="l">    bool fault;                         <span class="c">// kritik task FAULT&#x27;ta</span></span><span class="l">    uint8_t fault_task;                 <span class="c">// ilk FAULT olan kritik task (n: yok)</span></span><span class="l">    uint8_t request_mask;               <span class="c">// bu turda toparlanma istenen task&#x27;lar</span></span><span class="l">    uint8_t degraded_mask;              <span class="c">// FAULT&#x27;a düşmüş DEGRADE / OPSİYONEL task&#x27;lar</span></span><span class="l">} HealthDecision;</span><span class="l"></span><span class="l">typedef struct</span><span class="l">{</span><span class="l">    uint8_t low;                        <span class="c">// art arda düşük IDLE penceresi</span></span><span class="l">    uint8_t safe;                       <span class="c">// açlık SAFE&#x27;i sürüyor</span></span><span class="l">    uint8_t fault;                      <span class="c">// kilit</span></span><span class="l">    uint32_t safe_since;</span><span class="l">} StarvePolicy;</span><span class="l"></span><span class="l">typedef struct</span><span class="l">{</span><span class="l">    bool ctrl_stall;                    <span class="c">// bu pencerede ctrl ilerlemiyor</span></span><span class="l">    bool safe;                          <span class="c">// açlık SAFE&#x27;i: yeni iş yok; kalkınca ctrl tam senkron ister (S12)</span></span><span class="l">    bool fault;                         <span class="c">// REASON_STARVATION, besleme yok</span></span><span class="l">} StarveDecision;</span><span class="l"></span><span class="l">HealthAction health_step(HealthPolicy *p, const HealthLimits *lim, HealthInput in);</span><span class="l">StarveDecision starve_step(StarvePolicy *p, uint32_t now, uint16_t idle_pm, uint32_t ctrl_miss);   <span class="c">// pencere başına bir</span></span><span class="l">uint32_t starve_miss_base(uint32_t base, uint32_t misses, HealthState before, HealthState after);   <span class="c">// tur sonunda; yeni taban</span></span><span class="l">HealthDecision health_combine(const HealthAction act[], const HealthClass cls[], uint32_t n);</span><span class="l"></span><span class="l">#endif</span></pre><pre class="code"><span class="l"><span class="c">/* Sağlık politikası (A-19): saf karar mantığı, kart ve host testinde aynı kaynak. Yaşlar uint32 farkıyla (sarmaya</span></span><span class="l"><span class="c">   dayanıklı, ufuk &lt; 2^31 ms). Kalp atışı &quot;döngü dönüyor&quot;, ilerleme &quot;iş çıkıyor&quot; demektir: ikisi ayrı denetlenir. */</span></span><span class="l">#include &quot;health_policy.h&quot;</span><span class="l"></span><span class="l">static uint32_t age(uint32_t now, uint32_t t)</span><span class="l">{</span><span class="l">    return (uint32_t)(now - t);</span><span class="l">}</span><span class="l"></span><span class="l">HealthAction health_step(HealthPolicy *p, const HealthLimits *lim, HealthInput in)</span><span class="l">{</span><span class="l">    if (p-&gt;state == HEALTH_FAULT)</span><span class="l">    {</span><span class="l">        return ACTION_STOP;                     <span class="c">// kilit</span></span><span class="l">    }</span><span class="l">    if (p-&gt;state == HEALTH_RECOVERING)</span><span class="l">    {</span><span class="l">        if (in.recovery_ack &amp;&amp; (in.done != p-&gt;baseline_done) &amp;&amp; (age(in.now, in.progress_at) &lt;= lim-&gt;progress_ms) &amp;&amp;</span><span class="l">            (age(in.now, in.heartbeat_at) &lt;= lim-&gt;heartbeat_ms))</span><span class="l">        {</span><span class="l">            p-&gt;state = HEALTH_NORMAL;           <span class="c">// onay + istekten sonra yeni iş + taze: toparlandı</span></span><span class="l">            return ACTION_FEED;</span><span class="l">        }</span><span class="l">        if (age(in.now, p-&gt;requested_at) &gt;= lim-&gt;recovery_ms)</span><span class="l">        {</span><span class="l">            p-&gt;state = HEALTH_FAULT;            <span class="c">// pencere bitti</span></span><span class="l">            return ACTION_STOP;</span><span class="l">        }</span><span class="l">        return ACTION_WAIT;                     <span class="c">// pencere boyunca besleme yok</span></span><span class="l">    }</span><span class="l">    if ((age(in.now, in.heartbeat_at) &lt;= lim-&gt;heartbeat_ms) &amp;&amp; (age(in.now, in.progress_at) &lt;= lim-&gt;progress_ms))</span><span class="l">    {</span><span class="l">        return ACTION_FEED;</span><span class="l">    }</span><span class="l">    if (p-&gt;attempts &gt;= lim-&gt;max_recoveries)</span><span class="l">    {</span><span class="l">        p-&gt;state = HEALTH_FAULT;                <span class="c">// toparlanma bütçesi bitti</span></span><span class="l">        return ACTION_STOP;</span><span class="l">    }</span><span class="l">    ++p-&gt;attempts;</span><span class="l">    p-&gt;state = HEALTH_RECOVERING;</span><span class="l">    p-&gt;requested_at = in.now;</span><span class="l">    p-&gt;baseline_done = in.done;                 <span class="c">// onaydan sonra bundan farklı done görülmeli (sahte heartbeat yetmez)</span></span><span class="l">    return ACTION_REQUEST;</span><span class="l">}</span><span class="l"></span><span class="l"><span class="c">/* A17: düşük IDLE penceresi art arda SV_LOW_WINS olunca SAFE; bir iyi pencere SAFE&#x27;i kaldırır; SAFE SV_FAULT_MS</span></span><span class="l"><span class="c">   sürerse kilit. ctrl&#x27;nin kaçan periyotları ayrıca bu pencerenin kararıdır (merdiveni supervisor uygular). */</span></span><span class="l">StarveDecision starve_step(StarvePolicy *p, uint32_t now, uint16_t idle_pm, uint32_t ctrl_miss)</span><span class="l">{</span><span class="l">    StarveDecision d = { ctrl_miss &gt;= SV_CTRL_MISS, false, false };</span><span class="l"></span><span class="l">    if (p-&gt;fault == 0U)</span><span class="l">    {</span><span class="l">        if (idle_pm &lt; SV_IDLE_MIN_PM)</span><span class="l">        {</span><span class="l">            p-&gt;low = (uint8_t)((p-&gt;low &lt; 255U) ? (p-&gt;low + 1U) : 255U);</span><span class="l">        }</span><span class="l">        else</span><span class="l">        {</span><span class="l">            p-&gt;low = 0U;</span><span class="l">            p-&gt;safe = 0U;</span><span class="l">        }</span><span class="l">        if ((p-&gt;safe == 0U) &amp;&amp; (p-&gt;low &gt;= SV_LOW_WINS))</span><span class="l">        {</span><span class="l">            p-&gt;safe = 1U;</span><span class="l">            p-&gt;safe_since = now;</span><span class="l">        }</span><span class="l">        if ((p-&gt;safe != 0U) &amp;&amp; (age(now, p-&gt;safe_since) &gt;= SV_FAULT_MS))</span><span class="l">        {</span><span class="l">            p-&gt;fault = 1U;</span><span class="l">        }</span><span class="l">    }</span><span class="l">    d.safe = (p-&gt;safe != 0U);</span><span class="l">    d.fault = (p-&gt;fault != 0U);</span><span class="l">    return d;</span><span class="l">}</span><span class="l"></span><span class="l"><span class="c">/* A17 penceresinin ctrl kaçan periyot tabanı (H-113): ctrl&#x27;nin politikası turun başında ya da sonunda NORMAL değilse taban</span></span><span class="l"><span class="c">   açılıştan beri kaçan sayısına çekilir. Takılma boyunca birikip ctrl dönünce tek seferde eklenen kaçanlar açlık penceresine</span></span><span class="l"><span class="c">   girmez: o takılmayı ilerleme denetimi zaten yakaladı, ikinci toparlanma istenmez. NORMAL&#x27;de taban yalnız pencere sonunda</span></span><span class="l"><span class="c">   değişir (supervisor). Dönüş: yeni taban. */</span></span><span class="l">uint32_t starve_miss_base(uint32_t base, uint32_t misses, HealthState before, HealthState after)</span><span class="l">{</span><span class="l">    if ((before != HEALTH_NORMAL) || (after != HEALTH_NORMAL))</span><span class="l">    {</span><span class="l">        return misses;</span><span class="l">    }</span><span class="l">    return base;</span><span class="l">}</span><span class="l"></span><span class="l">HealthDecision health_combine(const HealthAction act[], const HealthClass cls[], uint32_t n)</span><span class="l">{</span><span class="l">    HealthDecision d = { true, false, (uint8_t)n, 0U, 0U };</span><span class="l"></span><span class="l">    for (uint32_t i = 0; i &lt; n; ++i)</span><span class="l">    {</span><span class="l">        if (act[i] == ACTION_REQUEST)</span><span class="l">        {</span><span class="l">            d.request_mask |= (uint8_t)(1U &lt;&lt; i);</span><span class="l">        }</span><span class="l">        if (cls[i] == CLASS_CRITICAL)</span><span class="l">        {</span><span class="l">            if (act[i] == ACTION_STOP)</span><span class="l">            {</span><span class="l">                d.fault = true;</span><span class="l">                d.feed = false;</span><span class="l">                if (d.fault_task == n)</span><span class="l">                {</span><span class="l">                    d.fault_task = (uint8_t)i;  <span class="c">// ilk FAULT olan</span></span><span class="l">                }</span><span class="l">            }</span><span class="l">            else if (act[i] != ACTION_FEED)</span><span class="l">            {</span><span class="l">                d.feed = false;                 <span class="c">// REQUEST / WAIT: pencere boyunca besleme yok</span></span><span class="l">            }</span><span class="l">        }</span><span class="l">        else if (act[i] == ACTION_STOP)</span><span class="l">        {</span><span class="l">            d.degraded_mask |= (uint8_t)(1U &lt;&lt; i);  <span class="c">// besleme etkilenmez</span></span><span class="l">        }</span><span class="l">    }</span><span class="l">    return d;</span><span class="l">}</span></pre></details>
+    <details><summary><b>link_policy.h</b>, <b>link_policy.c</b> · A-14</summary><pre class="code"><span class="l"><span class="c">/* Bağlantı politikası (A-14 ctrl tarafı): TX birikmesi ve PC sessizliğinde READY → SAFE, neden kalkıp 200 ms kararlı</span></span><span class="l"><span class="c">   olunca SYNC_REQ(LINK). S12: SAFE&#x27;ten her dönüş tam senkronla; eski GRANT&#x27;lar kendiliğinden sürmez. Saf modül, tek çağıran ctrl_task (10 ms). JS eşi common/health.js; host testi HT-LP. */</span></span><span class="l">#ifndef LINK_POLICY_H</span><span class="l">#define LINK_POLICY_H</span><span class="l"></span><span class="l">#include &lt;stdint.h&gt;</span><span class="l"></span><span class="l">#define LP_TX_STUCK_MS      300U        <span class="c">// SCENE 20 Hz: normalde son TX tamamlanması ≤ 50 ms önce</span></span><span class="l">#define LP_RX_SILENT_MS     500U        <span class="c">// PC her 100 ms SENSOR gönderir</span></span><span class="l">#define LP_STABLE_MS        200U        <span class="c">// SAFE&#x27;ten çıkmadan önce neden bu kadar yok olmalı</span></span><span class="l"></span><span class="l">typedef enum</span><span class="l">{</span><span class="l">    LA_NONE = 0,</span><span class="l">    LA_ENTER_SAFE,                      <span class="c">// yeni GRANT yok, STOP&#x27;lar bekler</span></span><span class="l">    LA_SYNC                             <span class="c">// SYNC_REQ(LINK) → A-11b (S12: kısa kesintide de)</span></span><span class="l">} LinkAction;</span><span class="l"></span><span class="l">typedef enum</span><span class="l">{</span><span class="l">    LC_TX = 0x01,                       <span class="c">// TX birikmesi</span></span><span class="l">    LC_RX = 0x02                        <span class="c">// PC sessiz</span></span><span class="l">} LinkCause;</span><span class="l"></span><span class="l">typedef struct</span><span class="l">{</span><span class="l">    uint8_t safe;                       <span class="c">// politikanın açtığı SAFE sürüyor</span></span><span class="l">    uint8_t cause;                      <span class="c">// LinkCause bitleri (SAFE boyunca görülenler birikir)</span></span><span class="l">    uint8_t stable;                     <span class="c">// neden yok, kararlılık sayılıyor</span></span><span class="l">    uint32_t safe_since;</span><span class="l">    uint32_t stable_since;</span><span class="l">    uint32_t safe_count;</span><span class="l">} LinkPolicy;</span><span class="l"></span><span class="l">typedef struct</span><span class="l">{</span><span class="l">    uint32_t now;</span><span class="l">    uint32_t tx_last_done_ms;           <span class="c">// tek yazar tx_task</span></span><span class="l">    uint32_t last_rx_ms;                <span class="c">// son geçerli PC çerçevesi (parser)</span></span><span class="l">    uint8_t tx_pending;                 <span class="c">// tx_ctrl_q&#x27;da öğe var ya da periyodik çerçeve zamanı geldi</span></span><span class="l">    uint8_t mode_ready;                 <span class="c">// ctrl modu READY (SAFE&#x27;e yalnız READY&#x27;den girilir)</span></span><span class="l">} LinkInput;</span><span class="l"></span><span class="l">void link_policy_init(LinkPolicy *p);</span><span class="l">LinkAction link_policy_step(LinkPolicy *p, const LinkInput *in);</span><span class="l"></span><span class="l">#endif</span></pre><pre class="code"><span class="l"><span class="c">/* Bağlantı politikası (A-14): TX birikmesi (son tamamlanma &gt; 300 ms önce ve gönderilecek var) ya da PC sessizliği</span></span><span class="l"><span class="c">   (&gt; 500 ms) READY&#x27;yi SAFE&#x27;e alır. Neden kalkıp 200 ms kararlı kalınca SYNC_REQ(LINK): S12, SAFE&#x27;ten her dönüş tam</span></span><span class="l"><span class="c">   senkronla (kısa kesintide de PC fail-safe&#x27;e girmiş, GRANT&#x27;lar kaybolmuş olabilir). Saf modül. */</span></span><span class="l">#include &quot;link_policy.h&quot;</span><span class="l"></span><span class="l">#include &lt;string.h&gt;</span><span class="l"></span><span class="l">void link_policy_init(LinkPolicy *p)</span><span class="l">{</span><span class="l">    memset(p, 0, sizeof(*p));</span><span class="l">}</span><span class="l"></span><span class="l">LinkAction link_policy_step(LinkPolicy *p, const LinkInput *in)</span><span class="l">{</span><span class="l">    uint8_t now_cause = 0U;</span><span class="l"></span><span class="l">    if ((in-&gt;tx_pending != 0U) &amp;&amp; ((uint32_t)(in-&gt;now - in-&gt;tx_last_done_ms) &gt; LP_TX_STUCK_MS))</span><span class="l">    {</span><span class="l">        now_cause |= LC_TX;</span><span class="l">    }</span><span class="l">    if ((uint32_t)(in-&gt;now - in-&gt;last_rx_ms) &gt; LP_RX_SILENT_MS)</span><span class="l">    {</span><span class="l">        now_cause |= LC_RX;</span><span class="l">    }</span><span class="l">    if (p-&gt;safe == 0U)</span><span class="l">    {</span><span class="l">        if ((in-&gt;mode_ready == 0U) || (now_cause == 0U))</span><span class="l">        {</span><span class="l">            return LA_NONE;</span><span class="l">        }</span><span class="l">        p-&gt;safe = 1U;</span><span class="l">        p-&gt;cause = now_cause;</span><span class="l">        p-&gt;stable = 0U;</span><span class="l">        p-&gt;safe_since = in-&gt;now;</span><span class="l">        ++p-&gt;safe_count;</span><span class="l">        return LA_ENTER_SAFE;</span><span class="l">    }</span><span class="l">    if (now_cause != 0U)</span><span class="l">    {</span><span class="l">        p-&gt;cause |= now_cause;                  <span class="c">// SAFE boyunca görülen nedenler birikir (RX sessizliği SYNC gerektirir)</span></span><span class="l">        p-&gt;stable = 0U;</span><span class="l">        return LA_NONE;</span><span class="l">    }</span><span class="l">    if (p-&gt;stable == 0U)</span><span class="l">    {</span><span class="l">        p-&gt;stable = 1U;</span><span class="l">        p-&gt;stable_since = in-&gt;now;</span><span class="l">        return LA_NONE;</span><span class="l">    }</span><span class="l">    if ((uint32_t)(in-&gt;now - p-&gt;stable_since) &lt; LP_STABLE_MS)</span><span class="l">    {</span><span class="l">        return LA_NONE;</span><span class="l">    }</span><span class="l">    p-&gt;safe = 0U;</span><span class="l">    p-&gt;stable = 0U;</span><span class="l">    return LA_SYNC;                             <span class="c">// dünya yeniden uzlaştırılır, GRANT&#x27;lar senkrondan yeniden kurulur (S12)</span></span><span class="l">}</span></pre></details>
+    <details><summary><b>health.js</b> · sayfadaki JS eşi</summary><pre class="code"><span class="l"><span class="c">/* Sağlık politikası (health_policy.c, A-19) ve bağlantı politikası (link_policy.c, A-14) JS eşi: aynı adlar, aynı sıra,</span></span><span class="l"><span class="c">   uint32 ms. tr(id, vars): kod görünümü izi. test_hp_js.js sayfa senaryolarındaki her çağrıyı C&#x27;de yeniden oynatıp</span></span><span class="l"><span class="c">   karşılaştırır (HT-HP-21). */</span></span><span class="l">(function (root) {</span><span class="l">&#x27;use strict&#x27;;</span><span class="l">const ST = { NORMAL: 0, RECOVERING: 1, FAULT: 2 };</span><span class="l">const ACT = { FEED: 0, REQUEST: 1, WAIT: 2, STOP: 3 };</span><span class="l">const CLS = { CRITICAL: 0, DEGRADABLE: 1, OPTIONAL: 2 };</span><span class="l">const LA = { NONE: 0, ENTER_SAFE: 1, SYNC: 2 };                 <span class="c">// S12: READY yolu yok, SAFE&#x27;ten dönüş hep SYNC</span></span><span class="l">const LC = { TX: 1, RX: 2 };</span><span class="l">const LP = { TX_STUCK_MS: 300, RX_SILENT_MS: 500, STABLE_MS: 200 };</span><span class="l">const ACTN = [&#x27;FEED&#x27;, &#x27;REQUEST&#x27;, &#x27;WAIT&#x27;, &#x27;STOP&#x27;];</span><span class="l">const u32 = x =&gt; x &gt;&gt;&gt; 0;</span><span class="l">const age = (now, t) =&gt; u32(now - t);</span><span class="l"></span><span class="l">function health_step(p, lim, i, tr, name) {</span><span class="l">  if (p.state === ST.FAULT) return ACT.STOP;</span><span class="l">  if (p.state === ST.RECOVERING) {</span><span class="l">    if (i.recovery_ack &amp;&amp; i.done !== p.baseline_done &amp;&amp; age(i.now, i.progress_at) &lt;= lim.progress_ms &amp;&amp; age(i.now, i.heartbeat_at) &lt;= lim.heartbeat_ms) {</span><span class="l">      p.state = ST.NORMAL;</span><span class="l">      if (tr) tr(&#x27;h.ok&#x27;, { task: name, onay: &#x27;var&#x27;, &#x27;yeni iş&#x27;: (i.done - p.baseline_done) + &#x27; adım&#x27;, sonuç: &#x27;NORMAL, FEED&#x27; });</span><span class="l">      return ACT.FEED;</span><span class="l">    }</span><span class="l">    if (age(i.now, p.requested_at) &gt;= lim.recovery_ms) {</span><span class="l">      p.state = ST.FAULT;</span><span class="l">      if (tr) tr(&#x27;h.window&#x27;, { task: name, &#x27;istekten beri&#x27;: age(i.now, p.requested_at) + &#x27; ms&#x27;, onay: i.recovery_ack ? &#x27;var&#x27; : &#x27;yok&#x27;, sonuç: &#x27;FAULT, STOP&#x27; });</span><span class="l">      return ACT.STOP;</span><span class="l">    }</span><span class="l">    if (tr) tr(&#x27;h.wait&#x27;, { task: name, &#x27;istekten beri&#x27;: age(i.now, p.requested_at) + &#x27; ms&#x27;, onay: i.recovery_ack ? &#x27;var&#x27; : &#x27;yok&#x27;,</span><span class="l">                           &#x27;yeni iş&#x27;: i.done !== p.baseline_done ? &#x27;var&#x27; : &#x27;yok&#x27;, sonuç: &#x27;WAIT (besleme yok)&#x27; });</span><span class="l">    return ACT.WAIT;</span><span class="l">  }</span><span class="l">  if (age(i.now, i.heartbeat_at) &lt;= lim.heartbeat_ms &amp;&amp; age(i.now, i.progress_at) &lt;= lim.progress_ms) return ACT.FEED;</span><span class="l">  if (p.attempts &gt;= lim.max_recoveries) {</span><span class="l">    p.state = ST.FAULT;</span><span class="l">    if (tr) tr(&#x27;h.budget&#x27;, { task: name, deneme: p.attempts, sonuç: &#x27;bütçe bitti: FAULT&#x27; });</span><span class="l">    return ACT.STOP;</span><span class="l">  }</span><span class="l">  p.attempts++;</span><span class="l">  p.state = ST.RECOVERING;</span><span class="l">  p.requested_at = i.now;</span><span class="l">  p.baseline_done = i.done;</span><span class="l">  if (tr) tr(&#x27;h.req&#x27;, { task: name, &#x27;kalp atışı yaşı&#x27;: age(i.now, i.heartbeat_at) + &#x27; ms&#x27;, &#x27;ilerleme yaşı&#x27;: age(i.now, i.progress_at) + &#x27; ms&#x27;,</span><span class="l">                        sınır: lim.heartbeat_ms + &#x27; / &#x27; + lim.progress_ms + &#x27; ms&#x27;, deneme: p.attempts });</span><span class="l">  return ACT.REQUEST;</span><span class="l">}</span><span class="l">function health_combine(act, cls, n, tr) {</span><span class="l">  const d = { feed: true, fault: false, fault_task: n, request_mask: 0, degraded_mask: 0 };</span><span class="l">  for (let i = 0; i &lt; n; i++) {</span><span class="l">    if (act[i] === ACT.REQUEST) d.request_mask |= 1 &lt;&lt; i;</span><span class="l">    if (cls[i] === CLS.CRITICAL) {</span><span class="l">      if (act[i] === ACT.STOP) { d.fault = true; d.feed = false; if (d.fault_task === n) d.fault_task = i; }</span><span class="l">      else if (act[i] !== ACT.FEED) d.feed = false;</span><span class="l">    } else if (act[i] === ACT.STOP) d.degraded_mask |= 1 &lt;&lt; i;</span><span class="l">  }</span><span class="l">  if (tr &amp;&amp; (!d.feed || d.degraded_mask)) tr(&#x27;h.comb&#x27;, { kararlar: act.map(a =&gt; ACTN[a]).join(&#x27; &#x27;), besleme: d.feed ? &#x27;var&#x27; : &#x27;YOK&#x27;, fault: d.fault ? &#x27;var&#x27; : &#x27;yok&#x27;,</span><span class="l">                                                         bozulmuş: d.degraded_mask ? &#x27;0x&#x27; + d.degraded_mask.toString(16) : &#x27;-&#x27; });</span><span class="l">  return d;</span><span class="l">}</span><span class="l"></span><span class="l">function link_policy_init() { return { safe: 0, cause: 0, stable: 0, safe_since: 0, stable_since: 0, safe_count: 0 }; }</span><span class="l">function link_policy_step(p, i, tr) {</span><span class="l">  let now_cause = 0;</span><span class="l">  if (i.tx_pending !== 0 &amp;&amp; age(i.now, i.tx_last_done_ms) &gt; LP.TX_STUCK_MS) now_cause |= LC.TX;</span><span class="l">  if (age(i.now, i.last_rx_ms) &gt; LP.RX_SILENT_MS) now_cause |= LC.RX;</span><span class="l">  const cn = c =&gt; [(c &amp; LC.TX) ? &#x27;TX birikmesi&#x27; : &#x27;&#x27;, (c &amp; LC.RX) ? &#x27;PC sessiz&#x27; : &#x27;&#x27;].filter(Boolean).join(&#x27; + &#x27;) || &#x27;-&#x27;;</span><span class="l">  if (p.safe === 0) {</span><span class="l">    if (i.mode_ready === 0 || now_cause === 0) return LA.NONE;</span><span class="l">    p.safe = 1; p.cause = now_cause; p.stable = 0; p.safe_since = i.now; p.safe_count++;</span><span class="l">    if (tr) tr(&#x27;l.safe&#x27;, { neden: cn(now_cause), &#x27;son TX&#x27;: age(i.now, i.tx_last_done_ms) + &#x27; ms önce&#x27;, &#x27;son PC çerçevesi&#x27;: age(i.now, i.last_rx_ms) + &#x27; ms önce&#x27; });</span><span class="l">    return LA.ENTER_SAFE;</span><span class="l">  }</span><span class="l">  if (now_cause !== 0) { p.cause |= now_cause; p.stable = 0; return LA.NONE; }</span><span class="l">  if (p.stable === 0) {</span><span class="l">    p.stable = 1; p.stable_since = i.now;</span><span class="l">    if (tr) tr(&#x27;l.stable&#x27;, { &#x27;SAFE süresi&#x27;: age(i.now, p.safe_since) + &#x27; ms&#x27;, sonuç: &#x27;neden kalktı, 200 ms kararlılık sayılıyor&#x27; });</span><span class="l">    return LA.NONE;</span><span class="l">  }</span><span class="l">  if (age(i.now, p.stable_since) &lt; LP.STABLE_MS) return LA.NONE;</span><span class="l">  p.safe = 0; p.stable = 0;</span><span class="l">  if (tr) tr(&#x27;l.sync&#x27;, { &#x27;SAFE süresi&#x27;: age(i.now, p.safe_since) + &#x27; ms&#x27;, neden: cn(p.cause), sonuç: &#x27;SYNC_REQ(LINK)&#x27; });</span><span class="l">  return LA.SYNC;</span><span class="l">}</span><span class="l"></span><span class="l">const api = { ST, ACT, CLS, LA, LC, LP, ACTN, health_step, health_combine, link_policy_init, link_policy_step };</span><span class="l">if (typeof module !== &#x27;undefined&#x27; &amp;&amp; module.exports) module.exports = api;</span><span class="l">else root.HLTH = api;</span><span class="l">})(this);</span></pre></details>
+    <details><summary><b>scen.js</b> · zaman çizelgesi modeli ve yedi senaryo</summary><pre class="code"><span class="l"><span class="c">/* A-19 / A-14 senaryoları (SC-HP-01..07, 09_Watchdog 9): beş denetlenen task, 100 ms supervisor (health_step +</span></span><span class="l"><span class="c">   health_combine), IWDG, ctrl&#x27;un 10 ms bağlantı politikası (link_policy_step) ve PC&#x27;nin 500 ms fail-safe&#x27;i. Kararlar</span></span><span class="l"><span class="c">   health.js&#x27;ten (C ile aynı); task davranışı ve enjeksiyonların etkisi bu dosyadaki modeldir (09_Watchdog 5 ve 4.1.3). */</span></span><span class="l">(function (root) {</span><span class="l">&#x27;use strict&#x27;;</span><span class="l">const H = (typeof module !== &#x27;undefined&#x27; &amp;&amp; module.exports) ? require(&#x27;../common/health.js&#x27;) : root.HLTH;</span><span class="l">const TASKS = [&#x27;parser&#x27;, &#x27;ctrl&#x27;, &#x27;tx&#x27;, &#x27;imu&#x27;, &#x27;display&#x27;];</span><span class="l">const CLS = [H.CLS.CRITICAL, H.CLS.CRITICAL, H.CLS.CRITICAL, H.CLS.DEGRADABLE, H.CLS.OPTIONAL];</span><span class="l">const LIMS = TASKS.map((n, i) =&gt; ({ heartbeat_ms: 600, progress_ms: i === 2 ? 5000 : 600, recovery_ms: 500, max_recoveries: 2 }));</span><span class="l">const PERIOD = [10, 10, 50, 20, 40];             <span class="c">// ms: iş çıkışı (parser bayt/boş bekleme, ctrl turu, SCENE, IMU bloğu, kare)</span></span><span class="l">const T_IWDG = 2000;                             <span class="c">// nominal (LSI 32 kHz); en kısa 1362, en uzun 3765 ms</span></span><span class="l">const REASON = [&#x27;&#x27;, &#x27;&#x27;, &#x27;HEALTH_PARSER&#x27;, &#x27;HEALTH_CTRL&#x27;, &#x27;HEALTH_TX&#x27;];</span><span class="l"></span><span class="l">const SCEN = [</span><span class="l">  { id: &#x27;SC-HP-01&#x27;, title: &#x27;TX 3 s tıkanması&#x27;, dur: 6000, inject: [{ t: 1000, k: &#x27;tx&#x27;, d: 3000 }],</span><span class="l">    note: &quot;INJECT TX_STALL 3000: tx döngüsü döner (kalp atışı taze) ama çerçeve tamamlanmaz. 300 ms sonra ctrl TX birikmesini görür: SAFE, yeni GRANT yok. 500 ms sonra PC karttan çerçeve alamaz: yerel fail-safe. Supervisor TX&#x27;e dokunmaz (ilerleme sınırı 5000 ms): besleme sürer, reset yok. Tıkanma bitince SAFE 500 ms&#x27;den uzun sürdüğü için SYNC_REQ(LINK) → READY.&quot;,</span><span class="l">    expect: { reset: false, safe: true, sync: true, degraded: 0 } },</span><span class="l">  { id: &#x27;SC-HP-02&#x27;, title: &#x27;Ctrl sahte kalp atışı&#x27;, dur: 4000, inject: [{ t: 1000, k: &#x27;ctrl&#x27;, d: 5000 }],</span><span class="l">    note: &quot;INJECT CTRL_HANG 5000: ctrl yalnız kalp atışı verir, tur işini yapmaz. Supervisor ilerleme yaşı 600&#x27;ü geçince toparlanma ister (besleme durur). Ctrl isteği bir sonraki turda görür: enjeksiyonu temizler, kuyrukları boşaltır, SAFE ve SYNC_REQ(RECOVERY), onay verir. Yeni iş görülünce FEED. Reset yok.&quot;,</span><span class="l">    expect: { reset: false, safe: true, sync: true, degraded: 0 } },</span><span class="l">  { id: &#x27;SC-HP-03&#x27;, title: &#x27;Ctrl onaylamaz: reset&#x27;, dur: 6000, inject: [{ t: 1000, k: &#x27;ctrl&#x27;, d: 99999 }, { t: 1000, k: &#x27;noack&#x27;, task: 1 }],</span><span class="l">    note: &quot;INJECT RECOVERY_NOACK ctrl + CTRL_HANG: istek gelir ama onay gelmez. 500 ms pencere boyunca besleme yok, sonra STOP: kritik task FAULT, supervisor kilitlenir, neden HEALTH_CTRL yedek SRAM&#x27;e yazılır, besleme hiç yapılmaz. Son beslemeden IWDG süresi sonra reset (nominal 2 s; en kısa 1,36, en uzun 3,77 s). Açılışta yeni oturum: SYNC olmadan izin yok.&quot;,</span><span class="l">    expect: { reset: true, reason: &#x27;HEALTH_CTRL&#x27;, degraded: 0 } },</span><span class="l">  { id: &#x27;SC-HP-04&#x27;, title: &#x27;IMU kopması&#x27;, dur: 4000, inject: [{ t: 1000, k: &#x27;imu&#x27;, d: 10000 }],</span><span class="l">    note: &quot;INJECT IMU_OFF 10000: DRDY gelmez, imu döngüsü 20 ms zaman aşımıyla döner (kalp atışı taze) ama blok işlenmez. Toparlanma istenir, yeniden başlatma enjeksiyon sürdüğü için yeni blok getirmez: pencere sonunda STOP. IMU bozulabilir sınıfta: imu_lost bayrağı, deprem algılama kapalı, besleme hiç kesilmez.&quot;,</span><span class="l">    expect: { reset: false, degraded: 0x08 } },</span><span class="l">  { id: &#x27;SC-HP-05&#x27;, title: &#x27;Ekran donması&#x27;, dur: 4000, inject: [{ t: 1000, k: &#x27;display&#x27;, d: 10000 }],</span><span class="l">    note: &quot;INJECT DISPLAY_HANG: kare sunulmaz. Ekran isteğe bağlı sınıfta: toparlanamazsa display_lost, PC aynası sürer, besleme sürer.&quot;,</span><span class="l">    expect: { reset: false, degraded: 0x10 } },</span><span class="l">  { id: &#x27;SC-HP-06&#x27;, title: &#x27;Parser durması&#x27;, dur: 4000, inject: [{ t: 1000, k: &#x27;parser&#x27;, d: 2000 }],</span><span class="l">    note: &quot;INJECT PARSER_HANG 2000: parser akıştan okumaz (PC&#x27;nin SENSOR&#x27;leri birikir). Toparlanma isteği: çerçeve durum makinesi ve akış sıfırlanır (atılan baytlar sayılır), enjeksiyon temizlenir, onay. Yeni bayt tüketilince FEED.&quot;,</span><span class="l">    expect: { reset: false, degraded: 0 } },</span><span class="l">  { id: &#x27;SC-HP-07&#x27;, title: &#x27;PC sessizliği&#x27;, dur: 4000, inject: [{ t: 1000, k: &#x27;pc&#x27;, d: 1200 }],</span><span class="l">    note: &quot;PC 1,2 s hiç çerçeve göndermez (kablo, PC uygulaması). Ctrl 500 ms sessizlikte SAFE. PC dönünce neden kalkar, 200 ms kararlılıktan sonra SYNC_REQ(LINK): PC&#x27;nin bu arada ne yaptığı bilinmediği için dünya yeniden uzlaştırılır (kısa SAFE&#x27;te de).&quot;,</span><span class="l">    expect: { reset: false, safe: true, sync: true, degraded: 0 } }</span><span class="l">];</span><span class="l"></span><span class="l">function make(i, opts) {</span><span class="l">  const sc = SCEN[i], tr = opts &amp;&amp; opts.tr, rec = opts &amp;&amp; opts.rec;</span><span class="l">  const sim = { sc: sc, t: 0, done: false, log: [], hist: [], feeds: 0, lastFeed: 0, reset: -1, boot: -1, reason: &#x27;&#x27;, mode: &#x27;READY&#x27;,</span><span class="l">                syncUntil: -1, pcFail: false, degraded: 0, supFault: false, stats: { safe: 0, sync: 0, req: 0 } };</span><span class="l">  const T = TASKS.map(() =&gt; ({ hb: 0, prog: 0, done: 0, req: 0, ack: 0, next: 0 }));</span><span class="l">  const P = TASKS.map(() =&gt; ({ state: 0, requested_at: 0, baseline_done: 0, attempts: 0 }));</span><span class="l">  const lp = H.link_policy_init();</span><span class="l">  const inj = { parser: 0, ctrl: 0, tx: 0, imu: 0, display: 0, pc: 0, noack: [0, 0, 0, 0, 0] };</span><span class="l">  let txLast = 0, rxLast = 0;</span><span class="l">  sim.T = T; sim.P = P; sim.lp = lp; sim.inj = inj;</span><span class="l">  const log = (txt, cls) =&gt; sim.log.push({ t: sim.t, txt: txt, cls: cls || &#x27;&#x27; });</span><span class="l">  const live = k =&gt; inj[k] &gt; sim.t;</span><span class="l"></span><span class="l"><span class="c">  /* C&#x27;deki çağrılarla aynı girdiler; kayıt (HT-HP-21) ve iz burada */</span></span><span class="l">  function step(i, inp) {</span><span class="l">    const lim = LIMS[i], p = P[i];</span><span class="l">    if (rec) rec.calls.push([&#x27;1&#x27;, lim.heartbeat_ms, lim.progress_ms, lim.recovery_ms, lim.max_recoveries, p.state, p.requested_at, p.baseline_done, p.attempts,</span><span class="l">                             inp.now, inp.heartbeat_at, inp.progress_at, inp.done, inp.recovery_ack ? 1 : 0].join(&#x27; &#x27;));</span><span class="l">    const a = H.health_step(p, lim, inp, tr, TASKS[i]);</span><span class="l">    if (rec) rec.outs.push([&#x27;1&#x27;, a, p.state, p.requested_at, p.baseline_done, p.attempts].join(&#x27; &#x27;));</span><span class="l">    return a;</span><span class="l">  }</span><span class="l">  function combine(act) {</span><span class="l">    if (rec) rec.calls.push([&#x27;2&#x27;, act.length].concat(act, CLS).join(&#x27; &#x27;));</span><span class="l">    const d = H.health_combine(act, CLS, act.length, tr);</span><span class="l">    if (rec) rec.outs.push([&#x27;2&#x27;, d.feed ? 1 : 0, d.fault ? 1 : 0, d.fault_task, d.request_mask, d.degraded_mask].join(&#x27; &#x27;));</span><span class="l">    return d;</span><span class="l">  }</span><span class="l">  function link(inp) {</span><span class="l">    if (rec) rec.calls.push([&#x27;3&#x27;, lp.safe, lp.cause, lp.stable, lp.safe_since, lp.stable_since, lp.safe_count,</span><span class="l">                             inp.now, inp.tx_last_done_ms, inp.last_rx_ms, inp.tx_pending, inp.mode_ready].join(&#x27; &#x27;));</span><span class="l">    const a = H.link_policy_step(lp, inp, tr);</span><span class="l">    if (rec) rec.outs.push([&#x27;3&#x27;, a, lp.safe, lp.cause, lp.stable, lp.safe_since, lp.stable_since, lp.safe_count].join(&#x27; &#x27;));</span><span class="l">    return a;</span><span class="l">  }</span><span class="l">  function setMode(m, why) { if (sim.mode !== m) { sim.mode = m; log(&#x27;mod &#x27; + m + (why ? &#x27;: &#x27; + why : &#x27;&#x27;), m === &#x27;READY&#x27; ? &#x27;ok&#x27; : (m === &#x27;FAULT&#x27; ? &#x27;cr&#x27; : &#x27;wr&#x27;)); } }</span><span class="l"></span><span class="l">  sim.step = function () {</span><span class="l">    if (sim.done) return;</span><span class="l">    sim.t += 10;</span><span class="l">    const t = sim.t;</span><span class="l">    sc.inject.forEach(e =&gt; {</span><span class="l">      if (e.t !== t) return;</span><span class="l">      if (e.k === &#x27;noack&#x27;) { inj.noack[e.task] = 1; log(&#x27;INJECT RECOVERY_NOACK &#x27; + TASKS[e.task], &#x27;wr&#x27;); }</span><span class="l">      else { inj[e.k] = t + e.d; log(&#x27;INJECT &#x27; + { tx: &#x27;TX_STALL&#x27;, ctrl: &#x27;CTRL_HANG&#x27;, imu: &#x27;IMU_OFF&#x27;, display: &#x27;DISPLAY_HANG&#x27;, parser: &#x27;PARSER_HANG&#x27;, pc: &#x27;PC sessiz&#x27; }[e.k] + &#x27; &#x27; + e.d + &#x27; ms&#x27;, &#x27;wr&#x27;); }</span><span class="l">    });</span><span class="l">    if (sim.reset &gt;= 0) {                                       <span class="c">// reset sonrası: açılış</span></span><span class="l">      if (t === sim.reset + 400) { log(&#x27;açılış: prev_reason &#x27; + sim.reason + &#x27;, streak 1, yeni SESSION; HELLO → SYNC_REQ(BOOT)&#x27;, &#x27;wr&#x27;); setMode(&#x27;SYNC&#x27;, &#x27;açılış senkronu&#x27;); }</span><span class="l">      if (t === sim.reset + 700) { setMode(&#x27;READY&#x27;, &#x27;SYNC tamam: yeni izinler&#x27;); sim.pcFail = false; log(&#x27;PC fail-safe bitti&#x27;, &#x27;ok&#x27;); }</span><span class="l">      if (t &gt;= sim.sc.dur) sim.done = true;</span><span class="l">      record();</span><span class="l">      return;</span><span class="l">    }</span><span class="l"><span class="c">    /* görevler: kalp atışı, toparlanma isteğine cevap, iş */</span></span><span class="l">    TASKS.forEach((name, i) =&gt; {</span><span class="l">      const k = T[i];</span><span class="l">      k.hb = t;                                                 <span class="c">// döngü döner (zaman aşımıyla bile)</span></span><span class="l">      if (k.req !== k.ack &amp;&amp; !inj.noack[i]) {</span><span class="l">        k.ack = k.req;</span><span class="l">        if (name !== &#x27;imu&#x27; &amp;&amp; name !== &#x27;display&#x27;) inj[name] = 0;   <span class="c">// parser/ctrl/tx enjeksiyonu toparlanmayla temizlenir</span></span><span class="l">        log(name + &#x27; toparlanma isteğini gördü: &#x27; + ({ parser: &#x27;FSM ve akış sıfırlandı&#x27;, ctrl: &#x27;kuyruklar boşaltıldı, SAFE, SYNC_REQ(RECOVERY)&#x27;, tx: &#x27;TX DMA yeniden kuruldu&#x27;,</span><span class="l">                                                       imu: &#x27;yeniden başlatma (DRDY hâlâ yok)&#x27;, display: &#x27;DMA2D/LTDC sıfırlandı (kare hâlâ yok)&#x27; }[name]) + &#x27;; onay&#x27;, &#x27;ok&#x27;);</span><span class="l">        if (name === &#x27;ctrl&#x27;) { setMode(&#x27;SAFE&#x27;, &#x27;toparlanma&#x27;); setMode(&#x27;SYNC&#x27;, &#x27;SYNC_REQ(RECOVERY)&#x27;); sim.syncUntil = t + 200; sim.stats.sync++; }</span><span class="l">      }</span><span class="l">      if (t &lt; k.next) return;</span><span class="l">      k.next = t + PERIOD[i];</span><span class="l">      if (live(name)) return;                                   <span class="c">// enjeksiyon: iş çıkmaz</span></span><span class="l">      k.done++; k.prog = t;</span><span class="l">      if (name === &#x27;tx&#x27;) txLast = t;</span><span class="l">    });</span><span class="l"><span class="c">    /* PC: 100 ms&#x27;de bir SENSOR; karttan 500 ms çerçeve gelmezse fail-safe */</span></span><span class="l">    if (!live(&#x27;pc&#x27;) &amp;&amp; t % 100 === 0) rxLast = t;</span><span class="l">    const pcF = t - txLast &gt; 500;</span><span class="l">    if (pcF !== sim.pcFail) { sim.pcFail = pcF; log(pcF ? &#x27;PC: karttan 500 ms çerçeve yok → yerel fail-safe (robotlar düğümde durur)&#x27; : &#x27;PC fail-safe bitti&#x27;, pcF ? &#x27;cr&#x27; : &#x27;ok&#x27;); }</span><span class="l"><span class="c">    /* ctrl turu (asılı değilse): bağlantı politikası ve senkron */</span></span><span class="l">    if (!live(&#x27;ctrl&#x27;) &amp;&amp; !sim.supFault) {</span><span class="l">      const a = link({ now: t, tx_last_done_ms: txLast, last_rx_ms: rxLast, tx_pending: 1, mode_ready: sim.mode === &#x27;READY&#x27; ? 1 : 0 });</span><span class="l">      if (a === H.LA.ENTER_SAFE) { setMode(&#x27;SAFE&#x27;, (lp.cause &amp; 1) ? &#x27;TX birikmesi&#x27; : &#x27;PC sessiz&#x27;); sim.stats.safe++; }</span><span class="l">      else if (a === H.LA.SYNC) { setMode(&#x27;SYNC&#x27;, &#x27;SYNC_REQ(LINK)&#x27;); sim.syncUntil = t + 200; sim.stats.sync++; }</span><span class="l">      if (sim.mode === &#x27;SYNC&#x27; &amp;&amp; sim.syncUntil &gt;= 0 &amp;&amp; t &gt;= sim.syncUntil) { sim.syncUntil = -1; setMode(&#x27;READY&#x27;, &#x27;SYNC tamam&#x27;); }</span><span class="l">    }</span><span class="l"><span class="c">    /* supervisor 100 ms */</span></span><span class="l">    if (t % 100 === 0) {</span><span class="l">      const before = P.map(p =&gt; p.state);</span><span class="l">      const act = TASKS.map((n, i) =&gt; (sim.degraded &amp; (1 &lt;&lt; i)) ? H.ACT.FEED</span><span class="l">        : step(i, { now: t, heartbeat_at: T[i].hb, progress_at: T[i].prog, done: T[i].done, recovery_ack: T[i].ack === T[i].req }));</span><span class="l">      TASKS.forEach((n, i) =&gt; { if (before[i] === H.ST.RECOVERING &amp;&amp; P[i].state === H.ST.NORMAL) log(&#x27;supervisor: &#x27; + n + &#x27; toparlandı (onay + yeni iş), besleme sürüyor&#x27;, &#x27;ok&#x27;); });</span><span class="l">      const d = combine(act);</span><span class="l">      TASKS.forEach((n, i) =&gt; { if (d.request_mask &amp; (1 &lt;&lt; i)) { T[i].req++; sim.stats.req++; log(&#x27;supervisor: &#x27; + n + &#x27; toparlanma isteği (deneme &#x27; + P[i].attempts + &#x27;)&#x27;, &#x27;wr&#x27;); } });</span><span class="l">      const nd = d.degraded_mask &amp; ~sim.degraded;</span><span class="l">      if (nd) { sim.degraded |= nd; TASKS.forEach((n, i) =&gt; { if (nd &amp; (1 &lt;&lt; i)) log(n === &#x27;imu&#x27; ? &#x27;imu_lost: deprem algılama kapalı, besleme sürüyor&#x27; : &#x27;display_lost: PC aynası sürüyor, besleme sürüyor&#x27;, &#x27;cr&#x27;); }); }</span><span class="l">      if (d.feed &amp;&amp; !sim.supFault) { sim.lastFeed = t; sim.feeds++; }</span><span class="l">      if (d.fault &amp;&amp; !sim.supFault) {</span><span class="l">        sim.supFault = true;</span><span class="l">        sim.reason = REASON[2 + d.fault_task] || &#x27;HEALTH&#x27;;</span><span class="l">        log(&#x27;supervisor FAULT: &#x27; + TASKS[d.fault_task] + &#x27; toparlanamadı; neden &#x27; + sim.reason + &#x27; yedek SRAM\&#x27;e; STOP(ALL); besleme yok&#x27;, &#x27;cr&#x27;);</span><span class="l">        setMode(&#x27;FAULT&#x27;, &#x27;kritik task&#x27;);</span><span class="l">      }</span><span class="l">    }</span><span class="l">    if (t - sim.lastFeed &gt;= T_IWDG) { sim.reset = t; log(&#x27;IWDG RESET (son beslemeden &#x27; + (t - sim.lastFeed) + &#x27; ms)&#x27;, &#x27;cr&#x27;); setMode(&#x27;RESET&#x27;); sim.pcFail = true; }</span><span class="l">    if (t &gt;= sc.dur) sim.done = true;</span><span class="l">    record();</span><span class="l">  };</span><span class="l">  function record() {</span><span class="l">    sim.hist.push({ t: sim.t, hb: T.map(k =&gt; sim.reset &gt;= 0 ? 0 : sim.t - k.hb), pg: T.map(k =&gt; sim.reset &gt;= 0 ? 0 : sim.t - k.prog), st: P.map(p =&gt; p.state),</span><span class="l">                    wd: sim.reset &gt;= 0 ? 0 : sim.t - sim.lastFeed, mode: sim.mode, pc: sim.pcFail ? 1 : 0, deg: sim.degraded });</span><span class="l">  }</span><span class="l">  return sim;</span><span class="l">}</span><span class="l"></span><span class="l">const api = { SCEN, TASKS, CLS, LIMS, T_IWDG, make };</span><span class="l">if (typeof module !== &#x27;undefined&#x27; &amp;&amp; module.exports) module.exports = api;</span><span class="l">else root.HPSCEN = api;</span><span class="l">})(this);</span></pre></details>
+    <details><summary><b>health_test.c</b> · host testi</summary><pre class="code"><span class="l"><span class="c">/* A-19 sağlık politikası + A-14 bağlantı politikası host testi: App/Src/{health_policy,link_policy}.c.</span></span><span class="l"><span class="c">   1) HT-HP-01..20, HT-HC-01..08, HT-LP-01..06, HT-SV-01..04 (A17 açlık; 04 toparlanmadan sonra kaçan tabanı, H-113) (HT-WD-01: health_policy.h&#x27;deki _Static_assert derlemede).</span></span><span class="l"><span class="c">   2) Sayfanın zaman çizelgesi modelinin kaydettiği çağrıları yeniden oynatır (HT-HP-21: test_hp_js.js karşılaştırır).</span></span><span class="l"><span class="c">   Kullanım: health_test [&lt;hp_calls.txt&gt; &lt;hp_c_out.txt&gt;] */</span></span><span class="l">#include &quot;health_policy.h&quot;</span><span class="l">#include &quot;link_policy.h&quot;</span><span class="l"></span><span class="l">#include &lt;stdio.h&gt;</span><span class="l">#include &lt;stdlib.h&gt;</span><span class="l">#include &lt;string.h&gt;</span><span class="l"></span><span class="l">static unsigned checks;</span><span class="l"></span><span class="l">static void check(int ok, const char *id, const char *what)</span><span class="l">{</span><span class="l">    if (!ok)</span><span class="l">    {</span><span class="l">        fprintf(stderr, &quot;FAIL %s: %s\n&quot;, id, what);</span><span class="l">        exit(1);</span><span class="l">    }</span><span class="l">    ++checks;</span><span class="l">}</span><span class="l"></span><span class="l">static const HealthLimits LIM = { 600U, 600U, 500U, 2U };</span><span class="l">static const HealthLimits LIM_TX = { 600U, 5000U, 500U, 2U };</span><span class="l"></span><span class="l">static HealthInput in(uint32_t now, uint32_t hb_age, uint32_t prog_age, uint32_t done, bool ack)</span><span class="l">{</span><span class="l">    HealthInput i = { now, now - hb_age, now - prog_age, done, ack };</span><span class="l">    return i;</span><span class="l">}</span><span class="l"></span><span class="l">static void test_step(void)</span><span class="l">{</span><span class="l">    HealthPolicy p;</span><span class="l"></span><span class="l">    memset(&amp;p, 0, sizeof(p));</span><span class="l">    check(health_step(&amp;p, &amp;LIM, in(10000, 0, 0, 5, false)) == ACTION_FEED, &quot;HT-HP-01&quot;, &quot;taze: FEED&quot;);</span><span class="l">    check(health_step(&amp;p, &amp;LIM, in(10000, 600, 600, 5, false)) == ACTION_FEED, &quot;HT-HP-02&quot;, &quot;600 dahil: FEED&quot;);</span><span class="l">    check(health_step(&amp;p, &amp;LIM, in(10000, 0, 601, 5, false)) == ACTION_REQUEST, &quot;HT-HP-03&quot;, &quot;ilerleme 601: REQUEST&quot;);</span><span class="l">    check((p.state == HEALTH_RECOVERING) &amp;&amp; (p.attempts == 1U) &amp;&amp; (p.baseline_done == 5U) &amp;&amp; (p.requested_at == 10000U), &quot;HT-HP-15&quot;,</span><span class="l">          &quot;istek anı ve baz done yazıldı&quot;);</span><span class="l">    memset(&amp;p, 0, sizeof(p));</span><span class="l">    check(health_step(&amp;p, &amp;LIM, in(10000, 601, 0, 5, false)) == ACTION_REQUEST, &quot;HT-HP-04&quot;, &quot;kalp atışı 601: REQUEST&quot;);</span><span class="l"></span><span class="l"><span class="c">    /* toparlanma penceresi */</span></span><span class="l">    memset(&amp;p, 0, sizeof(p));</span><span class="l">    (void)health_step(&amp;p, &amp;LIM, in(10000, 0, 700, 5, false));</span><span class="l">    check(health_step(&amp;p, &amp;LIM, in(10100, 0, 0, 5, true)) == ACTION_WAIT, &quot;HT-HP-05&quot;, &quot;onay var, yeni iş yok: WAIT&quot;);</span><span class="l">    check(health_step(&amp;p, &amp;LIM, in(10200, 0, 0, 6, false)) == ACTION_WAIT, &quot;HT-HP-06&quot;, &quot;yeni iş var, onay yok: WAIT&quot;);</span><span class="l">    check(health_step(&amp;p, &amp;LIM, in(10300, 0, 601, 6, true)) == ACTION_WAIT, &quot;HT-HP-08&quot;, &quot;onay + iş ama ilerleme bayat: WAIT&quot;);</span><span class="l">    check(health_step(&amp;p, &amp;LIM, in(10300, 0, 0, 6, true)) == ACTION_FEED, &quot;HT-HP-07&quot;, &quot;onay + yeni iş + taze: FEED&quot;);</span><span class="l">    check(p.state == HEALTH_NORMAL, &quot;HT-HP-07&quot;, &quot;NORMAL&#x27;e döndü&quot;);</span><span class="l">    check(p.attempts == 1U, &quot;HT-HP-16&quot;, &quot;deneme sayısı açılıştan beri korunur&quot;);</span><span class="l"></span><span class="l">    memset(&amp;p, 0, sizeof(p));</span><span class="l">    (void)health_step(&amp;p, &amp;LIM, in(20000, 0, 700, 5, false));</span><span class="l">    check(health_step(&amp;p, &amp;LIM, in(20499, 0, 900, 5, false)) == ACTION_WAIT, &quot;HT-HP-09&quot;, &quot;499 ms: WAIT&quot;);</span><span class="l">    check(health_step(&amp;p, &amp;LIM, in(20500, 0, 900, 5, false)) == ACTION_STOP, &quot;HT-HP-09&quot;, &quot;500 ms: STOP&quot;);</span><span class="l">    check(health_step(&amp;p, &amp;LIM, in(20600, 0, 0, 9, true)) == ACTION_STOP, &quot;HT-HP-10&quot;, &quot;FAULT kilidi&quot;);</span><span class="l"></span><span class="l">    memset(&amp;p, 0, sizeof(p));</span><span class="l">    (void)health_step(&amp;p, &amp;LIM, in(30000, 0, 700, 1, false));</span><span class="l">    check(health_step(&amp;p, &amp;LIM, in(30500, 0, 0, 2, true)) == ACTION_FEED, &quot;HT-HP-17&quot;, &quot;tam pencere sonunda başarı: FEED önce&quot;);</span><span class="l">    check(health_step(&amp;p, &amp;LIM, in(31200, 0, 700, 2, false)) == ACTION_REQUEST, &quot;HT-HP-18&quot;, &quot;ikinci arıza: REQUEST&quot;);</span><span class="l">    check(p.attempts == 2U, &quot;HT-HP-18&quot;, &quot;deneme 2&quot;);</span><span class="l">    check(health_step(&amp;p, &amp;LIM, in(31300, 0, 600, 3, true)) == ACTION_FEED, &quot;HT-HP-19&quot;, &quot;ilerleme 600 dahil: FEED&quot;);</span><span class="l">    check(health_step(&amp;p, &amp;LIM, in(32000, 0, 700, 3, false)) == ACTION_STOP, &quot;HT-HP-11&quot;, &quot;bütçe 2 bitti: STOP&quot;);</span><span class="l"></span><span class="l">    memset(&amp;p, 0, sizeof(p));</span><span class="l">    (void)health_step(&amp;p, &amp;LIM, in(40000, 0, 700, 1, false));</span><span class="l">    check(health_step(&amp;p, &amp;LIM, in(40300, 0, 0, 2, true)) == ACTION_FEED, &quot;HT-HP-20&quot;, &quot;300 ms&#x27;de başarı&quot;);</span><span class="l"></span><span class="l">    memset(&amp;p, 0, sizeof(p));</span><span class="l">    HealthInput w = { 0x10U, 0xFFFFFFF0U, 0xFFFFFFF0U, 1U, false };</span><span class="l">    check(health_step(&amp;p, &amp;LIM, w) == ACTION_FEED, &quot;HT-HP-12&quot;, &quot;sayaç sarması: yaş 32 ms&quot;);</span><span class="l"></span><span class="l">    memset(&amp;p, 0, sizeof(p));</span><span class="l">    check(health_step(&amp;p, &amp;LIM_TX, in(50000, 0, 4999, 1, false)) == ACTION_FEED, &quot;HT-HP-13&quot;, &quot;TX 4999: FEED&quot;);</span><span class="l">    check(health_step(&amp;p, &amp;LIM_TX, in(50000, 0, 5000, 1, false)) == ACTION_FEED, &quot;HT-HP-13&quot;, &quot;TX 5000 dahil: FEED&quot;);</span><span class="l">    check(health_step(&amp;p, &amp;LIM_TX, in(50000, 0, 5001, 1, false)) == ACTION_REQUEST, &quot;HT-HP-13&quot;, &quot;TX 5001: REQUEST&quot;);</span><span class="l">    memset(&amp;p, 0, sizeof(p));</span><span class="l">    check(health_step(&amp;p, &amp;LIM_TX, in(50000, 601, 0, 1, false)) == ACTION_REQUEST, &quot;HT-HP-14&quot;, &quot;TX kalp atışı 601: REQUEST&quot;);</span><span class="l">    printf(&quot;PASS health HT-HP-01..20\n&quot;);</span><span class="l">}</span><span class="l"></span><span class="l">static void test_combine(void)</span><span class="l">{</span><span class="l">    const HealthClass cls[5] = { CLASS_CRITICAL, CLASS_CRITICAL, CLASS_CRITICAL, CLASS_DEGRADABLE, CLASS_OPTIONAL };</span><span class="l">    HealthAction a[5] = { ACTION_FEED, ACTION_FEED, ACTION_FEED, ACTION_FEED, ACTION_FEED };</span><span class="l">    HealthDecision d = health_combine(a, cls, 5);</span><span class="l"></span><span class="l">    check(d.feed &amp;&amp; !d.fault &amp;&amp; (d.fault_task == 5U) &amp;&amp; (d.request_mask == 0U) &amp;&amp; (d.degraded_mask == 0U), &quot;HT-HC-01&quot;, &quot;hepsi FEED&quot;);</span><span class="l">    a[1] = ACTION_STOP;</span><span class="l">    d = health_combine(a, cls, 5);</span><span class="l">    check(!d.feed &amp;&amp; d.fault &amp;&amp; (d.fault_task == 1U), &quot;HT-HC-02&quot;, &quot;kritik STOP&quot;);</span><span class="l">    a[0] = ACTION_STOP;</span><span class="l">    d = health_combine(a, cls, 5);</span><span class="l">    check(d.fault_task == 0U, &quot;HT-HC-03&quot;, &quot;ilk FAULT olan&quot;);</span><span class="l">    a[0] = ACTION_WAIT;</span><span class="l">    a[1] = ACTION_FEED;</span><span class="l">    d = health_combine(a, cls, 5);</span><span class="l">    check(!d.feed &amp;&amp; !d.fault, &quot;HT-HC-04&quot;, &quot;kritik WAIT: besleme yok&quot;);</span><span class="l">    a[0] = ACTION_REQUEST;</span><span class="l">    d = health_combine(a, cls, 5);</span><span class="l">    check(!d.feed &amp;&amp; (d.request_mask == 0x01U), &quot;HT-HC-05&quot;, &quot;kritik REQUEST: besleme yok, istek biti&quot;);</span><span class="l">    a[0] = ACTION_FEED;</span><span class="l">    a[3] = ACTION_STOP;</span><span class="l">    d = health_combine(a, cls, 5);</span><span class="l">    check(d.feed &amp;&amp; !d.fault &amp;&amp; (d.degraded_mask == 0x08U), &quot;HT-HC-06&quot;, &quot;DEGRADE STOP: besleme var, bozulmuş&quot;);</span><span class="l">    a[3] = ACTION_FEED;</span><span class="l">    a[4] = ACTION_REQUEST;</span><span class="l">    d = health_combine(a, cls, 5);</span><span class="l">    check(d.feed &amp;&amp; (d.request_mask == 0x10U), &quot;HT-HC-07&quot;, &quot;OPSİYONEL REQUEST: besleme var&quot;);</span><span class="l">    a[4] = ACTION_STOP;</span><span class="l">    d = health_combine(a, cls, 5);</span><span class="l">    check(d.feed &amp;&amp; !d.fault &amp;&amp; (d.degraded_mask == 0x10U), &quot;HT-HC-08&quot;, &quot;OPSİYONEL STOP: besleme var&quot;);</span><span class="l">    printf(&quot;PASS health HT-HC-01..08\n&quot;);</span><span class="l">}</span><span class="l"></span><span class="l">static LinkAction lstep(LinkPolicy *p, uint32_t now, uint32_t tx_done, uint32_t rx, uint8_t pend, uint8_t ready)</span><span class="l">{</span><span class="l">    LinkInput i = { now, tx_done, rx, pend, ready };</span><span class="l">    return link_policy_step(p, &amp;i);</span><span class="l">}</span><span class="l"></span><span class="l">static void test_link(void)</span><span class="l">{</span><span class="l">    LinkPolicy p;</span><span class="l"></span><span class="l">    link_policy_init(&amp;p);</span><span class="l">    check(lstep(&amp;p, 300, 0, 300, 1, 1) == LA_NONE, &quot;HT-LP-01&quot;, &quot;TX 300: yok&quot;);</span><span class="l">    check((lstep(&amp;p, 301, 0, 301, 1, 1) == LA_ENTER_SAFE) &amp;&amp; (p.cause == LC_TX), &quot;HT-LP-01&quot;, &quot;TX 301: SAFE&quot;);</span><span class="l">    link_policy_init(&amp;p);</span><span class="l">    check(lstep(&amp;p, 900, 0, 900, 0, 1) == LA_NONE, &quot;HT-LP-01&quot;, &quot;gönderilecek yokken eski tamamlanma SAFE değil&quot;);</span><span class="l"></span><span class="l">    link_policy_init(&amp;p);</span><span class="l">    check(lstep(&amp;p, 500, 500, 0, 1, 1) == LA_NONE, &quot;HT-LP-02&quot;, &quot;RX 500: yok&quot;);</span><span class="l">    check((lstep(&amp;p, 501, 501, 0, 1, 1) == LA_ENTER_SAFE) &amp;&amp; (p.cause == LC_RX), &quot;HT-LP-02&quot;, &quot;RX 501: SAFE&quot;);</span><span class="l"></span><span class="l">    link_policy_init(&amp;p);</span><span class="l">    check(lstep(&amp;p, 2000, 0, 0, 1, 0) == LA_NONE, &quot;HT-LP-03&quot;, &quot;READY değilken SAFE yok&quot;);</span><span class="l"></span><span class="l">    link_policy_init(&amp;p);</span><span class="l">    check(lstep(&amp;p, 1000, 600, 1000, 1, 1) == LA_ENTER_SAFE, &quot;HT-LP-04&quot;, &quot;SAFE 1000&quot;);</span><span class="l">    check(lstep(&amp;p, 1100, 1100, 1100, 1, 1) == LA_NONE, &quot;HT-LP-04&quot;, &quot;neden kalktı: kararlılık başladı&quot;);</span><span class="l">    check(lstep(&amp;p, 1299, 1299, 1299, 1, 1) == LA_NONE, &quot;HT-LP-04&quot;, &quot;199 ms: bekle&quot;);</span><span class="l">    check(lstep(&amp;p, 1300, 1300, 1300, 1, 1) == LA_SYNC, &quot;HT-LP-04&quot;, &quot;200 ms kararlı, SAFE 300 ms: SYNC (S12)&quot;);</span><span class="l"></span><span class="l">    link_policy_init(&amp;p);</span><span class="l">    (void)lstep(&amp;p, 1000, 600, 1000, 1, 1);</span><span class="l">    (void)lstep(&amp;p, 1300, 1300, 1300, 1, 1);</span><span class="l">    check(lstep(&amp;p, 1500, 1500, 1500, 1, 1) == LA_SYNC, &quot;HT-LP-05&quot;, &quot;SAFE tam 500 ms: SYNC (S12)&quot;);</span><span class="l">    link_policy_init(&amp;p);</span><span class="l">    (void)lstep(&amp;p, 1000, 600, 1000, 1, 1);</span><span class="l">    (void)lstep(&amp;p, 1400, 1400, 1400, 1, 1);</span><span class="l">    check(lstep(&amp;p, 1600, 1600, 1600, 1, 1) == LA_SYNC, &quot;HT-LP-05&quot;, &quot;SAFE 600 ms: SYNC_REQ(LINK)&quot;);</span><span class="l"></span><span class="l">    link_policy_init(&amp;p);</span><span class="l">    (void)lstep(&amp;p, 501, 501, 0, 1, 1);</span><span class="l">    (void)lstep(&amp;p, 600, 600, 600, 1, 1);</span><span class="l">    check(lstep(&amp;p, 650, 650, 0, 1, 1) == LA_NONE, &quot;HT-LP-06&quot;, &quot;neden geri geldi: kararlılık sıfır&quot;);</span><span class="l">    (void)lstep(&amp;p, 700, 700, 700, 1, 1);</span><span class="l">    check(lstep(&amp;p, 899, 899, 899, 1, 1) == LA_NONE, &quot;HT-LP-06&quot;, &quot;kararlılık yeniden sayılıyor&quot;);</span><span class="l">    check(lstep(&amp;p, 900, 900, 900, 1, 1) == LA_SYNC, &quot;HT-LP-06&quot;, &quot;PC sessizliği vardı: kısa SAFE&#x27;te de SYNC&quot;);</span><span class="l">    printf(&quot;PASS link HT-LP-01..06\n&quot;);</span><span class="l">}</span><span class="l"></span><span class="l"><span class="c">/* A17: 1 s pencereler; ctrl kaçanı, IDLE payı düşük pencereler, SAFE ve STARVATION */</span></span><span class="l">static void test_starve(void)</span><span class="l">{</span><span class="l">    StarvePolicy p;</span><span class="l">    memset(&amp;p, 0, sizeof(p));</span><span class="l">    StarveDecision d = starve_step(&amp;p, 1000, 40, 2);</span><span class="l">    check(!d.ctrl_stall &amp;&amp; !d.safe &amp;&amp; !d.fault, &quot;HT-SV-01&quot;, &quot;kaçan 2: ilerliyor; 1 düşük pencere&quot;);</span><span class="l">    d = starve_step(&amp;p, 2000, 40, 3);</span><span class="l">    check(d.ctrl_stall &amp;&amp; !d.safe, &quot;HT-SV-01&quot;, &quot;kaçan 3: ilerlemiyor&quot;);</span><span class="l">    d = starve_step(&amp;p, 3000, 49, 0);</span><span class="l">    check(d.safe &amp;&amp; !d.fault &amp;&amp; (p.safe_since == 3000U), &quot;HT-SV-02&quot;, &quot;3 ardışık düşük pencere: SAFE&quot;);</span><span class="l">    d = starve_step(&amp;p, 4000, 50, 0);</span><span class="l">    check(!d.safe &amp;&amp; (p.low == 0U), &quot;HT-SV-02&quot;, &quot;IDLE binde 50: iyi pencere, SAFE kalkar&quot;);</span><span class="l">    for (uint32_t t = 5000U; t &lt;= 7000U; t += 1000U)</span><span class="l">    {</span><span class="l">        d = starve_step(&amp;p, t, 10, 0);</span><span class="l">    }</span><span class="l">    check(d.safe &amp;&amp; (p.safe_since == 7000U), &quot;HT-SV-03&quot;, &quot;yeniden SAFE 7000&quot;);</span><span class="l">    d = starve_step(&amp;p, 16999, 10, 0);</span><span class="l">    check(d.safe &amp;&amp; !d.fault, &quot;HT-SV-03&quot;, &quot;SAFE 9999 ms: FAULT yok&quot;);</span><span class="l">    d = starve_step(&amp;p, 17000, 10, 0);</span><span class="l">    check(d.fault, &quot;HT-SV-03&quot;, &quot;SAFE 10 s: STARVATION&quot;);</span><span class="l">    d = starve_step(&amp;p, 18000, 900, 0);</span><span class="l">    check(d.fault &amp;&amp; d.safe, &quot;HT-SV-03&quot;, &quot;FAULT kilit: IDLE dönse de kalkmaz&quot;);</span><span class="l">    printf(&quot;PASS starve HT-SV-01..03\n&quot;);</span><span class="l">}</span><span class="l"></span><span class="l"><span class="c">/* HT-SV-04 (H-113): supervisor turu product.c supervisor_task ile aynı sırada modellenir (100 ms tur, 1 s pencere).</span></span><span class="l"><span class="c">   ctrl takılır; 700&#x27;deki turda toparlanma istenir; ctrl 710&#x27;da döner ve takılma boyunca kaçan 64 periyot tek seferde</span></span><span class="l"><span class="c">   eklenir; 800&#x27;de politika NORMAL. 3600&#x27;den önce gerçek 3 kaçan periyot. use_base 0 eski akış (taban yalnız pencere</span></span><span class="l"><span class="c">   sonunda), 1 starve_miss_base. Dönüş: ctrl NORMAL&#x27;ken ctrl_stall veren pencere sayısı; ilki first&#x27;e. */</span></span><span class="l">static int stall_windows(int use_base, uint32_t *first)</span><span class="l">{</span><span class="l">    StarvePolicy sp;</span><span class="l">    memset(&amp;sp, 0, sizeof(sp));</span><span class="l">    uint32_t misses = 0U;</span><span class="l">    uint32_t base = 0U;</span><span class="l">    uint32_t sv_at = 0U;</span><span class="l">    HealthState st = HEALTH_NORMAL;</span><span class="l">    int n = 0;</span><span class="l"></span><span class="l">    *first = 0U;</span><span class="l">    for (uint32_t now = 100U; now &lt;= 5000U; now += 100U)</span><span class="l">    {</span><span class="l">        if (now == 800U)</span><span class="l">        {</span><span class="l">            misses += 64U;                      <span class="c">// ctrl 710&#x27;da döndü: ~650 ms&#x27;lik aralık tek seferde (ts_tick)</span></span><span class="l">        }</span><span class="l">        if (now == 3600U)</span><span class="l">        {</span><span class="l">            misses += 3U;                       <span class="c">// gerçek kaçan periyotlar</span></span><span class="l">        }</span><span class="l">        HealthState before = st;</span><span class="l">        if ((now - sv_at) &gt;= SV_WIN_MS)</span><span class="l">        {</span><span class="l">            StarveDecision d = starve_step(&amp;sp, now, 900U, misses - base);</span><span class="l">            sv_at = now;</span><span class="l">            base = misses;</span><span class="l">            if (d.ctrl_stall &amp;&amp; (before == HEALTH_NORMAL))</span><span class="l">            {</span><span class="l">                ++n;                            <span class="c">// product.c: progress_at eskitilir, toparlanma istenir</span></span><span class="l">                *first = (*first == 0U) ? now : *first;</span><span class="l">            }</span><span class="l">        }</span><span class="l">        if (now == 700U)</span><span class="l">        {</span><span class="l">            st = HEALTH_RECOVERING;             <span class="c">// health_step: toparlanma isteği</span></span><span class="l">        }</span><span class="l">        else if (now == 800U)</span><span class="l">        {</span><span class="l">            st = HEALTH_NORMAL;                 <span class="c">// onay + taze ilerleme</span></span><span class="l">        }</span><span class="l">        if (use_base != 0)</span><span class="l">        {</span><span class="l">            base = starve_miss_base(base, misses, before, st);</span><span class="l">        }</span><span class="l">    }</span><span class="l">    return n;</span><span class="l">}</span><span class="l"></span><span class="l">static void test_starve_base(void)</span><span class="l">{</span><span class="l">    uint32_t first = 0U;</span><span class="l">    check((stall_windows(0, &amp;first) == 2) &amp;&amp; (first == 1000U), &quot;HT-SV-04&quot;, &quot;eski akış: toparlanmadan sonra gereksiz ikinci istek (hata üretildi)&quot;);</span><span class="l">    check((stall_windows(1, &amp;first) == 1) &amp;&amp; (first == 4000U), &quot;HT-SV-04&quot;, &quot;taban: geriye dönük kaçanlar sayılmaz, gerçek 3 kaçan yakalanır&quot;);</span><span class="l">    check(starve_miss_base(5U, 70U, HEALTH_NORMAL, HEALTH_NORMAL) == 5U, &quot;HT-SV-04&quot;, &quot;NORMAL&#x27;de taban sabit&quot;);</span><span class="l">    check(starve_miss_base(5U, 70U, HEALTH_FAULT, HEALTH_FAULT) == 70U, &quot;HT-SV-04&quot;, &quot;FAULT&#x27;ta taban izler&quot;);</span><span class="l">    printf(&quot;PASS starve HT-SV-04\n&quot;);</span><span class="l">}</span><span class="l"></span><span class="l"><span class="c">/* ---------- kayıt yeniden oynatma: satır &quot;fn ...&quot; ---------- */</span></span><span class="l">static unsigned replay(const char *in_path, const char *out_path)</span><span class="l">{</span><span class="l">    FILE *f = fopen(in_path, &quot;r&quot;);</span><span class="l">    FILE *o = fopen(out_path, &quot;w&quot;);</span><span class="l">    unsigned n = 0U;</span><span class="l">    int fn;</span><span class="l"></span><span class="l">    check((f != NULL) &amp;&amp; (o != NULL), &quot;HT-HP-21&quot;, &quot;kayıt dosyası&quot;);</span><span class="l">    while (fscanf(f, &quot;%d&quot;, &amp;fn) == 1)</span><span class="l">    {</span><span class="l">        if (fn == 1)                            <span class="c">// health_step: lim(4) p(4) in(5)</span></span><span class="l">        {</span><span class="l">            unsigned v[13];</span><span class="l">            for (int i = 0; i &lt; 13; ++i)</span><span class="l">            {</span><span class="l">                check(fscanf(f, &quot;%u&quot;, &amp;v[i]) == 1, &quot;HT-HP-21&quot;, &quot;satır&quot;);</span><span class="l">            }</span><span class="l">            HealthLimits lim = { v[0], v[1], v[2], v[3] };</span><span class="l">            HealthPolicy p = { (uint8_t)v[4], v[5], v[6], v[7] };</span><span class="l">            HealthInput i = { v[8], v[9], v[10], v[11], v[12] != 0U };</span><span class="l">            HealthAction a = health_step(&amp;p, &amp;lim, i);</span><span class="l">            fprintf(o, &quot;1 %d %u %lu %lu %lu\n&quot;, (int)a, p.state, (unsigned long)p.requested_at, (unsigned long)p.baseline_done,</span><span class="l">                    (unsigned long)p.attempts);</span><span class="l">        }</span><span class="l">        else if (fn == 2)                       <span class="c">// health_combine: n, act[n], cls[n]</span></span><span class="l">        {</span><span class="l">            unsigned cnt;</span><span class="l">            HealthAction act[8];</span><span class="l">            HealthClass cls[8];</span><span class="l">            check((fscanf(f, &quot;%u&quot;, &amp;cnt) == 1) &amp;&amp; (cnt &lt;= 8U), &quot;HT-HP-21&quot;, &quot;n&quot;);</span><span class="l">            for (unsigned i = 0; i &lt; cnt; ++i)</span><span class="l">            {</span><span class="l">                unsigned x;</span><span class="l">                check(fscanf(f, &quot;%u&quot;, &amp;x) == 1, &quot;HT-HP-21&quot;, &quot;act&quot;);</span><span class="l">                act[i] = (HealthAction)x;</span><span class="l">            }</span><span class="l">            for (unsigned i = 0; i &lt; cnt; ++i)</span><span class="l">            {</span><span class="l">                unsigned x;</span><span class="l">                check(fscanf(f, &quot;%u&quot;, &amp;x) == 1, &quot;HT-HP-21&quot;, &quot;cls&quot;);</span><span class="l">                cls[i] = (HealthClass)x;</span><span class="l">            }</span><span class="l">            HealthDecision d = health_combine(act, cls, cnt);</span><span class="l">            fprintf(o, &quot;2 %d %d %u %u %u\n&quot;, d.feed ? 1 : 0, d.fault ? 1 : 0, d.fault_task, d.request_mask, d.degraded_mask);</span><span class="l">        }</span><span class="l">        else if (fn == 3)                       <span class="c">// link_policy_step: p(6) in(5)</span></span><span class="l">        {</span><span class="l">            unsigned v[11];</span><span class="l">            for (int i = 0; i &lt; 11; ++i)</span><span class="l">            {</span><span class="l">                check(fscanf(f, &quot;%u&quot;, &amp;v[i]) == 1, &quot;HT-HP-21&quot;, &quot;satır&quot;);</span><span class="l">            }</span><span class="l">            LinkPolicy p = { (uint8_t)v[0], (uint8_t)v[1], (uint8_t)v[2], v[3], v[4], v[5] };</span><span class="l">            LinkInput i = { v[6], v[7], v[8], (uint8_t)v[9], (uint8_t)v[10] };</span><span class="l">            LinkAction a = link_policy_step(&amp;p, &amp;i);</span><span class="l">            fprintf(o, &quot;3 %d %u %u %u %lu %lu %lu\n&quot;, (int)a, p.safe, p.cause, p.stable, (unsigned long)p.safe_since,</span><span class="l">                    (unsigned long)p.stable_since, (unsigned long)p.safe_count);</span><span class="l">        }</span><span class="l">        else</span><span class="l">        {</span><span class="l">            check(0, &quot;HT-HP-21&quot;, &quot;bilinmeyen çağrı&quot;);</span><span class="l">        }</span><span class="l">        ++n;</span><span class="l">    }</span><span class="l">    fclose(f);</span><span class="l">    fclose(o);</span><span class="l">    return n;</span><span class="l">}</span><span class="l"></span><span class="l">int main(int argc, char **argv)</span><span class="l">{</span><span class="l">    test_step();</span><span class="l">    test_combine();</span><span class="l">    test_link();</span><span class="l">    test_starve();</span><span class="l">    test_starve_base();</span><span class="l">    unsigned unit = checks;</span><span class="l">    unsigned n = 0U;</span><span class="l">    if (argc == 3)</span><span class="l">    {</span><span class="l">        n = replay(argv[1], argv[2]);</span><span class="l">    }</span><span class="l">    printf(&quot;PASS health_test (%u kontrol, %u kayıtlı çağrı yeniden oynatıldı)\n&quot;, unit, n);</span><span class="l">    return 0;</span><span class="l">}</span></pre></details>
+    <details><summary><b>test_hp_js.js</b> · senaryo denetimi ve kayıt karşılaştırması</summary><pre class="code"><span class="l"><span class="c">// A-19 / A-14: zaman çizelgesi senaryolarının ölçütleri (SC-HP-01..07) ve JS = C kayıt karşılaştırması (HT-HP-21).</span></span><span class="l"><span class="c">//   node test_hp_js.js gen   &lt;hp_calls.txt&gt; &lt;hp_js_out.txt&gt;</span></span><span class="l"><span class="c">//   node test_hp_js.js check &lt;hp_js_out.txt&gt; &lt;hp_c_out.txt&gt;</span></span><span class="l">&#x27;use strict&#x27;;</span><span class="l">const fs = require(&#x27;fs&#x27;);</span><span class="l">const path = require(&#x27;path&#x27;);</span><span class="l">const S = require(path.join(__dirname, &#x27;..&#x27;, &#x27;..&#x27;, &#x27;tools&#x27;, &#x27;html&#x27;, &#x27;19_algo&#x27;, &#x27;a19_saglik&#x27;, &#x27;scen.js&#x27;));</span><span class="l"></span><span class="l">const [mode, f1, f2] = process.argv.slice(2);</span><span class="l">if (mode === &#x27;gen&#x27;) {</span><span class="l">  let fails = 0;</span><span class="l">  const check = (ok, id, what) =&gt; { if (!ok) { console.error(&#x27;FAIL &#x27; + id + &#x27;: &#x27; + what); fails++; } return ok; };</span><span class="l">  const rec = { calls: [], outs: [] };</span><span class="l">  const at = (s, re) =&gt; { const l = s.log.find(x =&gt; re.test(x.txt)); return l ? l.t : -1; };</span><span class="l">  const maxGap = s =&gt; { let g = 0, last = 0; s.hist.forEach(h =&gt; { if (h.wd &gt; g) g = h.wd; }); return g; };</span><span class="l">  S.SCEN.forEach((sc, i) =&gt; {</span><span class="l">    const s = S.make(i, { rec: rec });</span><span class="l">    while (!s.done) s.step();</span><span class="l">    const e = sc.expect, id = sc.id;</span><span class="l">    const n0 = fails;</span><span class="l">    check((s.reset &gt;= 0) === e.reset, id, &#x27;reset &#x27; + (s.reset &gt;= 0) + &#x27; beklenen &#x27; + e.reset);</span><span class="l">    if (e.reason) check(s.reason === e.reason, id, &#x27;neden &#x27; + s.reason);</span><span class="l">    check(s.degraded === e.degraded, id, &#x27;bozulmuş &#x27; + s.degraded);</span><span class="l">    if (e.safe) check(s.stats.safe + (at(s, /SAFE: toparlanma/) &gt; 0 ? 1 : 0) &gt;= 1, id, &#x27;SAFE olmadı&#x27;);</span><span class="l">    if (e.sync) check(s.stats.sync &gt;= 1 &amp;&amp; s.mode === &#x27;READY&#x27;, id, &#x27;SYNC → READY olmadı (mod &#x27; + s.mode + &#x27;)&#x27;);</span><span class="l">    let msg = &#x27;&#x27;;</span><span class="l">    if (id === &#x27;SC-HP-01&#x27;) {</span><span class="l">      const ts = at(s, /mod SAFE/), tp = at(s, /PC: karttan/), ty = at(s, /SYNC_REQ\(LINK\)/);</span><span class="l">      check(ts - 1000 &gt; 250 &amp;&amp; ts - 1000 &lt;= 320 &amp;&amp; tp - 1000 &lt;= 520 &amp;&amp; s.stats.req === 0, id, &#x27;SAFE &#x27; + ts + &#x27;, PC &#x27; + tp + &#x27;, istek &#x27; + s.stats.req);</span><span class="l">      check(maxGap(s) &lt;= 100, id, &#x27;besleme aralığı &#x27; + maxGap(s));</span><span class="l">      msg = &#x27;SAFE &#x27; + (ts - 1000) + &#x27; ms, PC fail-safe &#x27; + (tp - 1000) + &#x27; ms sonra; supervisor TX\&#x27;e dokunmadı, besleme aralığı en çok &#x27; + maxGap(s) + &#x27; ms; bitişte SYNC_REQ(LINK) &#x27; + (ty - 4000) + &#x27; ms sonra&#x27;;</span><span class="l">    } else if (id === &#x27;SC-HP-02&#x27;) {</span><span class="l">      const tq = at(s, /ctrl toparlanma isteği/), tok = at(s, /ctrl toparlandı/);</span><span class="l">      check(tq - 1000 &lt;= 700 &amp;&amp; tok &gt; tq &amp;&amp; tok - tq &lt;= 200, id, &#x27;istek &#x27; + tq + &#x27;, toparlanma &#x27; + tok);</span><span class="l">      check(maxGap(s) &lt; S.T_IWDG &amp;&amp; maxGap(s) &lt;= 300, id, &#x27;en uzun beslemesiz &#x27; + maxGap(s));</span><span class="l">      msg = &#x27;istek &#x27; + (tq - 1000) + &#x27; ms sonra, toparlanma &#x27; + (tok - tq) + &#x27; ms sonra; en uzun beslemesiz aralık &#x27; + maxGap(s) + &#x27; ms (&lt; 1362)&#x27;;</span><span class="l">    } else if (id === &#x27;SC-HP-03&#x27;) {</span><span class="l">      const tf = at(s, /supervisor FAULT/);</span><span class="l">      check(tf - at(s, /ctrl toparlanma isteği/) === 500 &amp;&amp; s.reset - s.lastFeed === S.T_IWDG, id, &#x27;FAULT &#x27; + tf + &#x27;, reset &#x27; + s.reset);</span><span class="l">      msg = &#x27;istekten 500 ms sonra FAULT, son beslemeden &#x27; + S.T_IWDG + &#x27; ms sonra IWDG reseti; açılışta neden &#x27; + s.reason;</span><span class="l">    } else if (id === &#x27;SC-HP-04&#x27; || id === &#x27;SC-HP-05&#x27;) {</span><span class="l">      check(maxGap(s) &lt;= 100, id, &#x27;besleme kesildi: &#x27; + maxGap(s));</span><span class="l">      msg = (id === &#x27;SC-HP-04&#x27; ? &#x27;imu_lost&#x27; : &#x27;display_lost&#x27;) + &#x27; &#x27; + (at(s, /_lost/) - 1000) + &#x27; ms sonra; besleme hiç kesilmedi&#x27;;</span><span class="l">    } else if (id === &#x27;SC-HP-06&#x27;) {</span><span class="l">      check(at(s, /parser toparlandı/) &gt; 0, id, &#x27;parser toparlanmadı&#x27;);</span><span class="l">      msg = &#x27;parser &#x27; + (at(s, /parser toparlandı/) - 1000) + &#x27; ms sonra toparlandı&#x27;;</span><span class="l">    } else if (id === &#x27;SC-HP-07&#x27;) {</span><span class="l">      const ts = at(s, /mod SAFE/), ty = at(s, /SYNC_REQ\(LINK\)/);</span><span class="l">      check(ts - 900 &gt; 500 &amp;&amp; ts - 900 &lt;= 520 &amp;&amp; ty - 2200 &gt;= 200 &amp;&amp; ty - 2200 &lt;= 220, id, &#x27;SAFE &#x27; + ts + &#x27;, SYNC &#x27; + ty);</span><span class="l">      msg = &#x27;son PC çerçevesinden &#x27; + (ts - 900) + &#x27; ms sonra SAFE; PC dönünce &#x27; + (ty - 2200) + &#x27; ms kararlılık, SYNC_REQ(LINK)&#x27;;</span><span class="l">    }</span><span class="l">    if (fails === n0) console.log(&#x27;PASS &#x27; + id + &#x27; &#x27; + sc.title + &#x27;: &#x27; + msg);</span><span class="l">  });</span><span class="l">  fs.writeFileSync(f1, rec.calls.join(&#x27;\n&#x27;) + &#x27;\n&#x27;);</span><span class="l">  fs.writeFileSync(f2, rec.outs.join(&#x27;\n&#x27;) + &#x27;\n&#x27;);</span><span class="l">  console.log(&#x27;kayıt: &#x27; + rec.calls.length + &#x27; politika çağrısı&#x27;);</span><span class="l">  if (fails) process.exit(1);</span><span class="l">} else if (mode === &#x27;check&#x27;) {</span><span class="l">  const a = fs.readFileSync(f1, &#x27;utf8&#x27;).replace(/\r/g, &#x27;&#x27;).trim().split(&#x27;\n&#x27;);</span><span class="l">  const b = fs.readFileSync(f2, &#x27;utf8&#x27;).replace(/\r/g, &#x27;&#x27;).trim().split(&#x27;\n&#x27;);</span><span class="l">  if (a.length !== b.length) { console.error(&#x27;FAIL HT-HP-21: satır sayısı JS &#x27; + a.length + &#x27;, C &#x27; + b.length); process.exit(1); }</span><span class="l">  for (let i = 0; i &lt; a.length; i++) {</span><span class="l">    if (a[i] !== b[i]) { console.error(&#x27;FAIL HT-HP-21 satır &#x27; + (i + 1) + &#x27;\n  JS: &#x27; + a[i] + &#x27;\n  C : &#x27; + b[i]); process.exit(1); }</span><span class="l">  }</span><span class="l">  console.log(&#x27;PASS HT-HP-21 health.js = health_policy.c + link_policy.c: &#x27; + a.length + &#x27; çağrının sonucu satır satır aynı&#x27;);</span><span class="l">} else {</span><span class="l">  console.error(&#x27;kullanım: node test_hp_js.js gen|check ...&#x27;);</span><span class="l">  process.exit(2);</span><span class="l">}</span></pre></details>
+  </div>
+</section>
+
+<footer class="band dark" style="--acc:var(--amber)">
+  <div class="wrap">
+    <p><a href="../algoritmalar_dizini.html">19 · Algoritmalar dizini</a> · <a href="../00_mimari/mimari_akis.html">Mimari</a> · <a href="../A03_komut/A03_komut_yolu.html">A-01..A-05 Komut yolu</a> · Tasarım kaynağı: <code>docs/09_Watchdog</code> 4–9, <code>docs/07_Algoritmalar</code> A-14, A-19.</p>
+    <p class="mu">Bu dosya üretilmiştir: kaynak <code>tools/html/19_algo/a19_saglik/</code>. Elle düzenlemeyin.</p>
+  </div>
+</footer>
+
+<script>
+const CODE = {"blocks": [{"id": "step", "title": "health_step() · A-19", "file": "App/Src/health_policy.c", "start": 10, "html": ["HealthAction health_step(HealthPolicy *p, const HealthLimits *lim, HealthInput in)", "{", "    if (p-&gt;state == HEALTH_FAULT)", "    {", "        return ACTION_STOP;                     <span class=\"c\">// kilit<\/span>", "    }", "    if (p-&gt;state == HEALTH_RECOVERING)", "    {", "        if (in.recovery_ack &amp;&amp; (in.done != p-&gt;baseline_done) &amp;&amp; (age(in.now, in.progress_at) &lt;= lim-&gt;progress_ms) &amp;&amp;", "            (age(in.now, in.heartbeat_at) &lt;= lim-&gt;heartbeat_ms))", "        {", "            p-&gt;state = HEALTH_NORMAL;           <span class=\"c\">// onay + istekten sonra yeni iş + taze: toparlandı<\/span>", "            return ACTION_FEED;", "        }", "        if (age(in.now, p-&gt;requested_at) &gt;= lim-&gt;recovery_ms)", "        {", "            p-&gt;state = HEALTH_FAULT;            <span class=\"c\">// pencere bitti<\/span>", "            return ACTION_STOP;", "        }", "        return ACTION_WAIT;                     <span class=\"c\">// pencere boyunca besleme yok<\/span>", "    }", "    if ((age(in.now, in.heartbeat_at) &lt;= lim-&gt;heartbeat_ms) &amp;&amp; (age(in.now, in.progress_at) &lt;= lim-&gt;progress_ms))", "    {", "        return ACTION_FEED;", "    }", "    if (p-&gt;attempts &gt;= lim-&gt;max_recoveries)", "    {", "        p-&gt;state = HEALTH_FAULT;                <span class=\"c\">// toparlanma bütçesi bitti<\/span>", "        return ACTION_STOP;", "    }", "    ++p-&gt;attempts;", "    p-&gt;state = HEALTH_RECOVERING;", "    p-&gt;requested_at = in.now;", "    p-&gt;baseline_done = in.done;                 <span class=\"c\">// onaydan sonra bundan farklı done görülmeli (sahte heartbeat yetmez)<\/span>", "    return ACTION_REQUEST;", "}"]}, {"id": "combine", "title": "health_combine()", "file": "App/Src/health_policy.c", "start": 92, "html": ["HealthDecision health_combine(const HealthAction act[], const HealthClass cls[], uint32_t n)", "{", "    HealthDecision d = { true, false, (uint8_t)n, 0U, 0U };", "", "    for (uint32_t i = 0; i &lt; n; ++i)", "    {", "        if (act[i] == ACTION_REQUEST)", "        {", "            d.request_mask |= (uint8_t)(1U &lt;&lt; i);", "        }", "        if (cls[i] == CLASS_CRITICAL)", "        {", "            if (act[i] == ACTION_STOP)", "            {", "                d.fault = true;", "                d.feed = false;", "                if (d.fault_task == n)", "                {", "                    d.fault_task = (uint8_t)i;  <span class=\"c\">// ilk FAULT olan<\/span>", "                }", "            }", "            else if (act[i] != ACTION_FEED)", "            {", "                d.feed = false;                 <span class=\"c\">// REQUEST / WAIT: pencere boyunca besleme yok<\/span>", "            }", "        }", "        else if (act[i] == ACTION_STOP)", "        {", "            d.degraded_mask |= (uint8_t)(1U &lt;&lt; i);  <span class=\"c\">// besleme etkilenmez<\/span>", "        }", "    }", "    return d;", "}"]}, {"id": "link", "title": "link_policy_step() · A-14", "file": "App/Src/link_policy.c", "start": 13, "html": ["LinkAction link_policy_step(LinkPolicy *p, const LinkInput *in)", "{", "    uint8_t now_cause = 0U;", "", "    if ((in-&gt;tx_pending != 0U) &amp;&amp; ((uint32_t)(in-&gt;now - in-&gt;tx_last_done_ms) &gt; LP_TX_STUCK_MS))", "    {", "        now_cause |= LC_TX;", "    }", "    if ((uint32_t)(in-&gt;now - in-&gt;last_rx_ms) &gt; LP_RX_SILENT_MS)", "    {", "        now_cause |= LC_RX;", "    }", "    if (p-&gt;safe == 0U)", "    {", "        if ((in-&gt;mode_ready == 0U) || (now_cause == 0U))", "        {", "            return LA_NONE;", "        }", "        p-&gt;safe = 1U;", "        p-&gt;cause = now_cause;", "        p-&gt;stable = 0U;", "        p-&gt;safe_since = in-&gt;now;", "        ++p-&gt;safe_count;", "        return LA_ENTER_SAFE;", "    }", "    if (now_cause != 0U)", "    {", "        p-&gt;cause |= now_cause;                  <span class=\"c\">// SAFE boyunca görülen nedenler birikir (RX sessizliği SYNC gerektirir)<\/span>", "        p-&gt;stable = 0U;", "        return LA_NONE;", "    }", "    if (p-&gt;stable == 0U)", "    {", "        p-&gt;stable = 1U;", "        p-&gt;stable_since = in-&gt;now;", "        return LA_NONE;", "    }", "    if ((uint32_t)(in-&gt;now - p-&gt;stable_since) &lt; LP_STABLE_MS)", "    {", "        return LA_NONE;", "    }", "    p-&gt;safe = 0U;", "    p-&gt;stable = 0U;", "    return LA_SYNC;                             <span class=\"c\">// dünya yeniden uzlaştırılır, GRANT'lar senkrondan yeniden kurulur (S12)<\/span>", "}"]}], "anchors": {"h.ok": [0, 11], "h.window": [0, 16], "h.wait": [0, 19], "h.budget": [0, 27], "h.req": [0, 33], "h.comb": [1, 31], "l.safe": [2, 21], "l.stable": [2, 34], "l.sync": [2, 43]}};
+/* 19_Algoritmalar ortak oynatıcı.
+   CODE (build.py üretir): blocks[] = {id, title, file, start, html[]}; anchors{id: [blok, satır]}.
+   Algoritmanın JS eşi tr(id, vars) çağırır; CodeView o çapanın satırını vurgular, VarView değişkenleri gösterir.
+   Çapa metinleri build.py'de C kaynağında tek tek aranır: kod değişip çapa kaybolursa sayfa üretilmez. */
+'use strict';
+const ALGO = (function () {
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function fmt(v) {
+    if (v === null || v === undefined) return '-';
+    if (Array.isArray(v) || ArrayBuffer.isView(v)) return '[' + Array.from(v).map(fmt).join(', ') + ']';
+    if (typeof v === 'number') {
+      if (Number.isInteger(v)) return String(v);
+      const a = Math.abs(v);
+      if (a !== 0 && (a < 1e-3 || a >= 1e5)) return v.toExponential(3);
+      return v.toFixed(4);
+    }
+    return String(v);
+  }
+
+  /* Gömülü kod görünümü: sekmeler (blok başına) + satır numaralı pre. */
+  function CodeView(root, code, ids) {
+    const blocks = ids.map(id => code.blocks.findIndex(b => b.id === id));
+    const tabs = el('div', 'tabs');
+    tabs.setAttribute('role', 'tablist');
+    const file = el('div', 'codefile');
+    const pres = [];
+    const lines = [];
+    let cur = -1;
+    let hit = null;
+    const seen = new Set();
+    blocks.forEach((bi, k) => {
+      if (bi < 0) throw new Error('kod bloğu yok: ' + ids[k]);
+      const b = code.blocks[bi];
+      const t = el('button', 'tab', b.title);
+      t.type = 'button';
+      t.setAttribute('role', 'tab');
+      t.addEventListener('click', () => show(k));
+      tabs.appendChild(t);
+      const pre = el('pre', 'codepre');
+      pre.setAttribute('role', 'tabpanel');
+      pre.tabIndex = 0;
+      const ls = b.html.map((h, i) => {
+        const s = el('span', 'ln');
+        s.innerHTML = '<i>' + (b.start + i) + '</i>' + h;
+        pre.appendChild(s);
+        return s;
+      });
+      pre.hidden = true;
+      pres.push(pre);
+      lines.push(ls);
+    });
+    root.appendChild(tabs);
+    pres.forEach(p => root.appendChild(p));
+    root.appendChild(file);
+
+    function show(k) {
+      if (k === cur) return;
+      cur = k;
+      pres.forEach((p, i) => { p.hidden = i !== k; });
+      Array.from(tabs.children).forEach((t, i) => t.setAttribute('aria-selected', i === k ? 'true' : 'false'));
+      const b = code.blocks[blocks[k]];
+      file.textContent = b.file + ' : ' + b.start + '–' + (b.start + b.html.length - 1);
+    }
+
+    function locate(id) {
+      const a = code.anchors[id];
+      if (!a) return null;
+      const k = blocks.indexOf(a[0]);
+      return k < 0 ? null : { k: k, line: lines[k][a[1]] };
+    }
+
+    /* Satırı vurgular; pre kendi içinde kayar, sayfa kaymaz. */
+    function mark(id) {
+      const p = locate(id);
+      if (!p) return;
+      show(p.k);
+      if (hit) hit.classList.remove('hit');
+      hit = p.line;
+      hit.classList.add('hit');
+      hit.classList.add('seen');
+      seen.add(hit);
+      const pre = pres[p.k];
+      const top = hit.offsetTop - pre.clientHeight / 2 + hit.offsetHeight / 2;
+      pre.scrollTop = Math.max(0, top);
+    }
+
+    function trail(ids2) { ids2.forEach(id => { const p = locate(id); if (p) { p.line.classList.add('seen'); seen.add(p.line); } }); }
+    function clear() { seen.forEach(l => l.classList.remove('seen')); seen.clear(); if (hit) hit.classList.remove('hit'); hit = null; }
+
+    show(0);
+    return { mark, trail, clear, show };
+  }
+
+  /* Değişken tablosu: son çapadaki değerler. */
+  function VarView(root) {
+    const info = el('div', 'stepinfo', 'Adım bekleniyor.');
+    const tbl = el('table', 'vars');
+    root.appendChild(info);
+    root.appendChild(tbl);
+    return {
+      show(title, vars) {
+        info.textContent = title;
+        tbl.textContent = '';
+        Object.keys(vars || {}).forEach(k => {
+          const tr = el('tr');
+          tr.appendChild(el('td', '', k));
+          tr.appendChild(el('td', '', fmt(vars[k])));
+          tbl.appendChild(tr);
+        });
+      }
+    };
+  }
+
+  /* İz kaydı: algoritmanın tr çağrılarını toplar. */
+  function Recorder() {
+    const ev = [];
+    return { ev, tr: (id, vars) => ev.push({ id, vars }) };
+  }
+
+  /* Üst gezinme: data-name taşıyan her bölüm için renkli nokta + sıra numarası. */
+  function nav() {
+    const wrap = document.getElementById('navWrap');
+    if (!wrap) return;
+    document.querySelectorAll('section[data-name]').forEach((s, i) => {
+      let c = getComputedStyle(s).getPropertyValue('--acc').trim() || '#9DBF7E';
+      if (c === '#0B0F1A') c = '#9DBF7E';
+      const a = el('a', 'pill');
+      a.href = '#' + s.id;
+      a.style.setProperty('--c', c);
+      a.innerHTML = '<i></i>' + s.getAttribute('data-name') + ' <small>' + String(i + 1).padStart(2, '0') + '</small>';
+      wrap.appendChild(a);
+    });
+  }
+
+  /* Bölüm görünür olunca yumuşak giriş (hareket azaltılmışsa yok). */
+  function reveal() {
+    nav();
+    document.documentElement.classList.add('js');
+    const els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(e => io.observe(e));
+  }
+
+  /* Tuval: CSS genişliğine göre piksel yoğunluğu. */
+  function fitCanvas(cv, h) {
+    const w = cv.clientWidth || 600;
+    const r = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) {
+      cv.width = Math.round(w * r);
+      cv.height = Math.round(h * r);
+      cv.style.height = h + 'px';
+    }
+    const g = cv.getContext('2d');
+    g.setTransform(r, 0, 0, r, 0, 0);
+    return { g, w, h };
+  }
+
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  return { el, fmt, CodeView, VarView, Recorder, reveal, fitCanvas, reduced };
+})();
+/* Sağlık politikası (health_policy.c, A-19) ve bağlantı politikası (link_policy.c, A-14) JS eşi: aynı adlar, aynı sıra,
+   uint32 ms. tr(id, vars): kod görünümü izi. test_hp_js.js sayfa senaryolarındaki her çağrıyı C'de yeniden oynatıp
+   karşılaştırır (HT-HP-21). */
+(function (root) {
+'use strict';
+const ST = { NORMAL: 0, RECOVERING: 1, FAULT: 2 };
+const ACT = { FEED: 0, REQUEST: 1, WAIT: 2, STOP: 3 };
+const CLS = { CRITICAL: 0, DEGRADABLE: 1, OPTIONAL: 2 };
+const LA = { NONE: 0, ENTER_SAFE: 1, SYNC: 2 };                 // S12: READY yolu yok, SAFE'ten dönüş hep SYNC
+const LC = { TX: 1, RX: 2 };
+const LP = { TX_STUCK_MS: 300, RX_SILENT_MS: 500, STABLE_MS: 200 };
+const ACTN = ['FEED', 'REQUEST', 'WAIT', 'STOP'];
+const u32 = x => x >>> 0;
+const age = (now, t) => u32(now - t);
+
+function health_step(p, lim, i, tr, name) {
+  if (p.state === ST.FAULT) return ACT.STOP;
+  if (p.state === ST.RECOVERING) {
+    if (i.recovery_ack && i.done !== p.baseline_done && age(i.now, i.progress_at) <= lim.progress_ms && age(i.now, i.heartbeat_at) <= lim.heartbeat_ms) {
+      p.state = ST.NORMAL;
+      if (tr) tr('h.ok', { task: name, onay: 'var', 'yeni iş': (i.done - p.baseline_done) + ' adım', sonuç: 'NORMAL, FEED' });
+      return ACT.FEED;
+    }
+    if (age(i.now, p.requested_at) >= lim.recovery_ms) {
+      p.state = ST.FAULT;
+      if (tr) tr('h.window', { task: name, 'istekten beri': age(i.now, p.requested_at) + ' ms', onay: i.recovery_ack ? 'var' : 'yok', sonuç: 'FAULT, STOP' });
+      return ACT.STOP;
+    }
+    if (tr) tr('h.wait', { task: name, 'istekten beri': age(i.now, p.requested_at) + ' ms', onay: i.recovery_ack ? 'var' : 'yok',
+                           'yeni iş': i.done !== p.baseline_done ? 'var' : 'yok', sonuç: 'WAIT (besleme yok)' });
+    return ACT.WAIT;
+  }
+  if (age(i.now, i.heartbeat_at) <= lim.heartbeat_ms && age(i.now, i.progress_at) <= lim.progress_ms) return ACT.FEED;
+  if (p.attempts >= lim.max_recoveries) {
+    p.state = ST.FAULT;
+    if (tr) tr('h.budget', { task: name, deneme: p.attempts, sonuç: 'bütçe bitti: FAULT' });
+    return ACT.STOP;
+  }
+  p.attempts++;
+  p.state = ST.RECOVERING;
+  p.requested_at = i.now;
+  p.baseline_done = i.done;
+  if (tr) tr('h.req', { task: name, 'kalp atışı yaşı': age(i.now, i.heartbeat_at) + ' ms', 'ilerleme yaşı': age(i.now, i.progress_at) + ' ms',
+                        sınır: lim.heartbeat_ms + ' / ' + lim.progress_ms + ' ms', deneme: p.attempts });
+  return ACT.REQUEST;
+}
+function health_combine(act, cls, n, tr) {
+  const d = { feed: true, fault: false, fault_task: n, request_mask: 0, degraded_mask: 0 };
+  for (let i = 0; i < n; i++) {
+    if (act[i] === ACT.REQUEST) d.request_mask |= 1 << i;
+    if (cls[i] === CLS.CRITICAL) {
+      if (act[i] === ACT.STOP) { d.fault = true; d.feed = false; if (d.fault_task === n) d.fault_task = i; }
+      else if (act[i] !== ACT.FEED) d.feed = false;
+    } else if (act[i] === ACT.STOP) d.degraded_mask |= 1 << i;
+  }
+  if (tr && (!d.feed || d.degraded_mask)) tr('h.comb', { kararlar: act.map(a => ACTN[a]).join(' '), besleme: d.feed ? 'var' : 'YOK', fault: d.fault ? 'var' : 'yok',
+                                                         bozulmuş: d.degraded_mask ? '0x' + d.degraded_mask.toString(16) : '-' });
+  return d;
+}
+
+function link_policy_init() { return { safe: 0, cause: 0, stable: 0, safe_since: 0, stable_since: 0, safe_count: 0 }; }
+function link_policy_step(p, i, tr) {
+  let now_cause = 0;
+  if (i.tx_pending !== 0 && age(i.now, i.tx_last_done_ms) > LP.TX_STUCK_MS) now_cause |= LC.TX;
+  if (age(i.now, i.last_rx_ms) > LP.RX_SILENT_MS) now_cause |= LC.RX;
+  const cn = c => [(c & LC.TX) ? 'TX birikmesi' : '', (c & LC.RX) ? 'PC sessiz' : ''].filter(Boolean).join(' + ') || '-';
+  if (p.safe === 0) {
+    if (i.mode_ready === 0 || now_cause === 0) return LA.NONE;
+    p.safe = 1; p.cause = now_cause; p.stable = 0; p.safe_since = i.now; p.safe_count++;
+    if (tr) tr('l.safe', { neden: cn(now_cause), 'son TX': age(i.now, i.tx_last_done_ms) + ' ms önce', 'son PC çerçevesi': age(i.now, i.last_rx_ms) + ' ms önce' });
+    return LA.ENTER_SAFE;
+  }
+  if (now_cause !== 0) { p.cause |= now_cause; p.stable = 0; return LA.NONE; }
+  if (p.stable === 0) {
+    p.stable = 1; p.stable_since = i.now;
+    if (tr) tr('l.stable', { 'SAFE süresi': age(i.now, p.safe_since) + ' ms', sonuç: 'neden kalktı, 200 ms kararlılık sayılıyor' });
+    return LA.NONE;
+  }
+  if (age(i.now, p.stable_since) < LP.STABLE_MS) return LA.NONE;
+  p.safe = 0; p.stable = 0;
+  if (tr) tr('l.sync', { 'SAFE süresi': age(i.now, p.safe_since) + ' ms', neden: cn(p.cause), sonuç: 'SYNC_REQ(LINK)' });
+  return LA.SYNC;
+}
+
+const api = { ST, ACT, CLS, LA, LC, LP, ACTN, health_step, health_combine, link_policy_init, link_policy_step };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+else root.HLTH = api;
+})(this);
+/* A-19 / A-14 senaryoları (SC-HP-01..07, 09_Watchdog 9): beş denetlenen task, 100 ms supervisor (health_step +
+   health_combine), IWDG, ctrl'un 10 ms bağlantı politikası (link_policy_step) ve PC'nin 500 ms fail-safe'i. Kararlar
+   health.js'ten (C ile aynı); task davranışı ve enjeksiyonların etkisi bu dosyadaki modeldir (09_Watchdog 5 ve 4.1.3). */
+(function (root) {
+'use strict';
+const H = (typeof module !== 'undefined' && module.exports) ? require('../common/health.js') : root.HLTH;
+const TASKS = ['parser', 'ctrl', 'tx', 'imu', 'display'];
+const CLS = [H.CLS.CRITICAL, H.CLS.CRITICAL, H.CLS.CRITICAL, H.CLS.DEGRADABLE, H.CLS.OPTIONAL];
+const LIMS = TASKS.map((n, i) => ({ heartbeat_ms: 600, progress_ms: i === 2 ? 5000 : 600, recovery_ms: 500, max_recoveries: 2 }));
+const PERIOD = [10, 10, 50, 20, 40];             // ms: iş çıkışı (parser bayt/boş bekleme, ctrl turu, SCENE, IMU bloğu, kare)
+const T_IWDG = 2000;                             // nominal (LSI 32 kHz); en kısa 1362, en uzun 3765 ms
+const REASON = ['', '', 'HEALTH_PARSER', 'HEALTH_CTRL', 'HEALTH_TX'];
+
+const SCEN = [
+  { id: 'SC-HP-01', title: 'TX 3 s tıkanması', dur: 6000, inject: [{ t: 1000, k: 'tx', d: 3000 }],
+    note: "INJECT TX_STALL 3000: tx döngüsü döner (kalp atışı taze) ama çerçeve tamamlanmaz. 300 ms sonra ctrl TX birikmesini görür: SAFE, yeni GRANT yok. 500 ms sonra PC karttan çerçeve alamaz: yerel fail-safe. Supervisor TX'e dokunmaz (ilerleme sınırı 5000 ms): besleme sürer, reset yok. Tıkanma bitince SAFE 500 ms'den uzun sürdüğü için SYNC_REQ(LINK) → READY.",
+    expect: { reset: false, safe: true, sync: true, degraded: 0 } },
+  { id: 'SC-HP-02', title: 'Ctrl sahte kalp atışı', dur: 4000, inject: [{ t: 1000, k: 'ctrl', d: 5000 }],
+    note: "INJECT CTRL_HANG 5000: ctrl yalnız kalp atışı verir, tur işini yapmaz. Supervisor ilerleme yaşı 600'ü geçince toparlanma ister (besleme durur). Ctrl isteği bir sonraki turda görür: enjeksiyonu temizler, kuyrukları boşaltır, SAFE ve SYNC_REQ(RECOVERY), onay verir. Yeni iş görülünce FEED. Reset yok.",
+    expect: { reset: false, safe: true, sync: true, degraded: 0 } },
+  { id: 'SC-HP-03', title: 'Ctrl onaylamaz: reset', dur: 6000, inject: [{ t: 1000, k: 'ctrl', d: 99999 }, { t: 1000, k: 'noack', task: 1 }],
+    note: "INJECT RECOVERY_NOACK ctrl + CTRL_HANG: istek gelir ama onay gelmez. 500 ms pencere boyunca besleme yok, sonra STOP: kritik task FAULT, supervisor kilitlenir, neden HEALTH_CTRL yedek SRAM'e yazılır, besleme hiç yapılmaz. Son beslemeden IWDG süresi sonra reset (nominal 2 s; en kısa 1,36, en uzun 3,77 s). Açılışta yeni oturum: SYNC olmadan izin yok.",
+    expect: { reset: true, reason: 'HEALTH_CTRL', degraded: 0 } },
+  { id: 'SC-HP-04', title: 'IMU kopması', dur: 4000, inject: [{ t: 1000, k: 'imu', d: 10000 }],
+    note: "INJECT IMU_OFF 10000: DRDY gelmez, imu döngüsü 20 ms zaman aşımıyla döner (kalp atışı taze) ama blok işlenmez. Toparlanma istenir, yeniden başlatma enjeksiyon sürdüğü için yeni blok getirmez: pencere sonunda STOP. IMU bozulabilir sınıfta: imu_lost bayrağı, deprem algılama kapalı, besleme hiç kesilmez.",
+    expect: { reset: false, degraded: 0x08 } },
+  { id: 'SC-HP-05', title: 'Ekran donması', dur: 4000, inject: [{ t: 1000, k: 'display', d: 10000 }],
+    note: "INJECT DISPLAY_HANG: kare sunulmaz. Ekran isteğe bağlı sınıfta: toparlanamazsa display_lost, PC aynası sürer, besleme sürer.",
+    expect: { reset: false, degraded: 0x10 } },
+  { id: 'SC-HP-06', title: 'Parser durması', dur: 4000, inject: [{ t: 1000, k: 'parser', d: 2000 }],
+    note: "INJECT PARSER_HANG 2000: parser akıştan okumaz (PC'nin SENSOR'leri birikir). Toparlanma isteği: çerçeve durum makinesi ve akış sıfırlanır (atılan baytlar sayılır), enjeksiyon temizlenir, onay. Yeni bayt tüketilince FEED.",
+    expect: { reset: false, degraded: 0 } },
+  { id: 'SC-HP-07', title: 'PC sessizliği', dur: 4000, inject: [{ t: 1000, k: 'pc', d: 1200 }],
+    note: "PC 1,2 s hiç çerçeve göndermez (kablo, PC uygulaması). Ctrl 500 ms sessizlikte SAFE. PC dönünce neden kalkar, 200 ms kararlılıktan sonra SYNC_REQ(LINK): PC'nin bu arada ne yaptığı bilinmediği için dünya yeniden uzlaştırılır (kısa SAFE'te de).",
+    expect: { reset: false, safe: true, sync: true, degraded: 0 } }
+];
+
+function make(i, opts) {
+  const sc = SCEN[i], tr = opts && opts.tr, rec = opts && opts.rec;
+  const sim = { sc: sc, t: 0, done: false, log: [], hist: [], feeds: 0, lastFeed: 0, reset: -1, boot: -1, reason: '', mode: 'READY',
+                syncUntil: -1, pcFail: false, degraded: 0, supFault: false, stats: { safe: 0, sync: 0, req: 0 } };
+  const T = TASKS.map(() => ({ hb: 0, prog: 0, done: 0, req: 0, ack: 0, next: 0 }));
+  const P = TASKS.map(() => ({ state: 0, requested_at: 0, baseline_done: 0, attempts: 0 }));
+  const lp = H.link_policy_init();
+  const inj = { parser: 0, ctrl: 0, tx: 0, imu: 0, display: 0, pc: 0, noack: [0, 0, 0, 0, 0] };
+  let txLast = 0, rxLast = 0;
+  sim.T = T; sim.P = P; sim.lp = lp; sim.inj = inj;
+  const log = (txt, cls) => sim.log.push({ t: sim.t, txt: txt, cls: cls || '' });
+  const live = k => inj[k] > sim.t;
+
+  /* C'deki çağrılarla aynı girdiler; kayıt (HT-HP-21) ve iz burada */
+  function step(i, inp) {
+    const lim = LIMS[i], p = P[i];
+    if (rec) rec.calls.push(['1', lim.heartbeat_ms, lim.progress_ms, lim.recovery_ms, lim.max_recoveries, p.state, p.requested_at, p.baseline_done, p.attempts,
+                             inp.now, inp.heartbeat_at, inp.progress_at, inp.done, inp.recovery_ack ? 1 : 0].join(' '));
+    const a = H.health_step(p, lim, inp, tr, TASKS[i]);
+    if (rec) rec.outs.push(['1', a, p.state, p.requested_at, p.baseline_done, p.attempts].join(' '));
+    return a;
+  }
+  function combine(act) {
+    if (rec) rec.calls.push(['2', act.length].concat(act, CLS).join(' '));
+    const d = H.health_combine(act, CLS, act.length, tr);
+    if (rec) rec.outs.push(['2', d.feed ? 1 : 0, d.fault ? 1 : 0, d.fault_task, d.request_mask, d.degraded_mask].join(' '));
+    return d;
+  }
+  function link(inp) {
+    if (rec) rec.calls.push(['3', lp.safe, lp.cause, lp.stable, lp.safe_since, lp.stable_since, lp.safe_count,
+                             inp.now, inp.tx_last_done_ms, inp.last_rx_ms, inp.tx_pending, inp.mode_ready].join(' '));
+    const a = H.link_policy_step(lp, inp, tr);
+    if (rec) rec.outs.push(['3', a, lp.safe, lp.cause, lp.stable, lp.safe_since, lp.stable_since, lp.safe_count].join(' '));
+    return a;
+  }
+  function setMode(m, why) { if (sim.mode !== m) { sim.mode = m; log('mod ' + m + (why ? ': ' + why : ''), m === 'READY' ? 'ok' : (m === 'FAULT' ? 'cr' : 'wr')); } }
+
+  sim.step = function () {
+    if (sim.done) return;
+    sim.t += 10;
+    const t = sim.t;
+    sc.inject.forEach(e => {
+      if (e.t !== t) return;
+      if (e.k === 'noack') { inj.noack[e.task] = 1; log('INJECT RECOVERY_NOACK ' + TASKS[e.task], 'wr'); }
+      else { inj[e.k] = t + e.d; log('INJECT ' + { tx: 'TX_STALL', ctrl: 'CTRL_HANG', imu: 'IMU_OFF', display: 'DISPLAY_HANG', parser: 'PARSER_HANG', pc: 'PC sessiz' }[e.k] + ' ' + e.d + ' ms', 'wr'); }
+    });
+    if (sim.reset >= 0) {                                       // reset sonrası: açılış
+      if (t === sim.reset + 400) { log('açılış: prev_reason ' + sim.reason + ', streak 1, yeni SESSION; HELLO → SYNC_REQ(BOOT)', 'wr'); setMode('SYNC', 'açılış senkronu'); }
+      if (t === sim.reset + 700) { setMode('READY', 'SYNC tamam: yeni izinler'); sim.pcFail = false; log('PC fail-safe bitti', 'ok'); }
+      if (t >= sim.sc.dur) sim.done = true;
+      record();
+      return;
+    }
+    /* görevler: kalp atışı, toparlanma isteğine cevap, iş */
+    TASKS.forEach((name, i) => {
+      const k = T[i];
+      k.hb = t;                                                 // döngü döner (zaman aşımıyla bile)
+      if (k.req !== k.ack && !inj.noack[i]) {
+        k.ack = k.req;
+        if (name !== 'imu' && name !== 'display') inj[name] = 0;   // parser/ctrl/tx enjeksiyonu toparlanmayla temizlenir
+        log(name + ' toparlanma isteğini gördü: ' + ({ parser: 'FSM ve akış sıfırlandı', ctrl: 'kuyruklar boşaltıldı, SAFE, SYNC_REQ(RECOVERY)', tx: 'TX DMA yeniden kuruldu',
+                                                       imu: 'yeniden başlatma (DRDY hâlâ yok)', display: 'DMA2D/LTDC sıfırlandı (kare hâlâ yok)' }[name]) + '; onay', 'ok');
+        if (name === 'ctrl') { setMode('SAFE', 'toparlanma'); setMode('SYNC', 'SYNC_REQ(RECOVERY)'); sim.syncUntil = t + 200; sim.stats.sync++; }
+      }
+      if (t < k.next) return;
+      k.next = t + PERIOD[i];
+      if (live(name)) return;                                   // enjeksiyon: iş çıkmaz
+      k.done++; k.prog = t;
+      if (name === 'tx') txLast = t;
+    });
+    /* PC: 100 ms'de bir SENSOR; karttan 500 ms çerçeve gelmezse fail-safe */
+    if (!live('pc') && t % 100 === 0) rxLast = t;
+    const pcF = t - txLast > 500;
+    if (pcF !== sim.pcFail) { sim.pcFail = pcF; log(pcF ? 'PC: karttan 500 ms çerçeve yok → yerel fail-safe (robotlar düğümde durur)' : 'PC fail-safe bitti', pcF ? 'cr' : 'ok'); }
+    /* ctrl turu (asılı değilse): bağlantı politikası ve senkron */
+    if (!live('ctrl') && !sim.supFault) {
+      const a = link({ now: t, tx_last_done_ms: txLast, last_rx_ms: rxLast, tx_pending: 1, mode_ready: sim.mode === 'READY' ? 1 : 0 });
+      if (a === H.LA.ENTER_SAFE) { setMode('SAFE', (lp.cause & 1) ? 'TX birikmesi' : 'PC sessiz'); sim.stats.safe++; }
+      else if (a === H.LA.SYNC) { setMode('SYNC', 'SYNC_REQ(LINK)'); sim.syncUntil = t + 200; sim.stats.sync++; }
+      if (sim.mode === 'SYNC' && sim.syncUntil >= 0 && t >= sim.syncUntil) { sim.syncUntil = -1; setMode('READY', 'SYNC tamam'); }
+    }
+    /* supervisor 100 ms */
+    if (t % 100 === 0) {
+      const before = P.map(p => p.state);
+      const act = TASKS.map((n, i) => (sim.degraded & (1 << i)) ? H.ACT.FEED
+        : step(i, { now: t, heartbeat_at: T[i].hb, progress_at: T[i].prog, done: T[i].done, recovery_ack: T[i].ack === T[i].req }));
+      TASKS.forEach((n, i) => { if (before[i] === H.ST.RECOVERING && P[i].state === H.ST.NORMAL) log('supervisor: ' + n + ' toparlandı (onay + yeni iş), besleme sürüyor', 'ok'); });
+      const d = combine(act);
+      TASKS.forEach((n, i) => { if (d.request_mask & (1 << i)) { T[i].req++; sim.stats.req++; log('supervisor: ' + n + ' toparlanma isteği (deneme ' + P[i].attempts + ')', 'wr'); } });
+      const nd = d.degraded_mask & ~sim.degraded;
+      if (nd) { sim.degraded |= nd; TASKS.forEach((n, i) => { if (nd & (1 << i)) log(n === 'imu' ? 'imu_lost: deprem algılama kapalı, besleme sürüyor' : 'display_lost: PC aynası sürüyor, besleme sürüyor', 'cr'); }); }
+      if (d.feed && !sim.supFault) { sim.lastFeed = t; sim.feeds++; }
+      if (d.fault && !sim.supFault) {
+        sim.supFault = true;
+        sim.reason = REASON[2 + d.fault_task] || 'HEALTH';
+        log('supervisor FAULT: ' + TASKS[d.fault_task] + ' toparlanamadı; neden ' + sim.reason + ' yedek SRAM\'e; STOP(ALL); besleme yok', 'cr');
+        setMode('FAULT', 'kritik task');
+      }
+    }
+    if (t - sim.lastFeed >= T_IWDG) { sim.reset = t; log('IWDG RESET (son beslemeden ' + (t - sim.lastFeed) + ' ms)', 'cr'); setMode('RESET'); sim.pcFail = true; }
+    if (t >= sc.dur) sim.done = true;
+    record();
+  };
+  function record() {
+    sim.hist.push({ t: sim.t, hb: T.map(k => sim.reset >= 0 ? 0 : sim.t - k.hb), pg: T.map(k => sim.reset >= 0 ? 0 : sim.t - k.prog), st: P.map(p => p.state),
+                    wd: sim.reset >= 0 ? 0 : sim.t - sim.lastFeed, mode: sim.mode, pc: sim.pcFail ? 1 : 0, deg: sim.degraded });
+  }
+  return sim;
+}
+
+const api = { SCEN, TASKS, CLS, LIMS, T_IWDG, make };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+else root.HPSCEN = api;
+})(this);
+/* A-19 / A-14 sayfası: zaman çizelgesi laboratuvarı. Model a19_saglik/scen.js, kararlar health.js (C ile aynı).
+   Çizim: mod ve PC şeritleri, IWDG (son beslemeden geçen süre), her task için kalp atışı ve ilerleme yaşı. */
+(function () {
+'use strict';
+const { el, CodeView, VarView, fitCanvas } = ALGO;
+ALGO.reveal();
+
+const STEP = {
+  'h.req': 'Kalp atışı ya da ilerleme yaşı sınırı aştı: toparlanma istendi. Baz done yazıldı; onaydan sonra bundan farklı done görülmeli (sahte kalp atışı yetmez). Besleme bu turdan itibaren yok.',
+  'h.wait': 'Toparlanma penceresi sürüyor: onay ya da yeni iş henüz yok. Besleme yapılmaz (IWDG geri sayıyor).',
+  'h.ok': 'Onay geldi, istekten sonra yeni iş görüldü, yaşlar taze: NORMAL, besleme sürer.',
+  'h.window': 'Pencere (500 ms) doldu: task FAULT. Kritikse besleme biter; bozulabilir / isteğe bağlıysa bayrak.',
+  'h.budget': 'Toparlanma bütçesi (açılıştan beri 2) bitti: doğrudan FAULT.',
+  'h.comb': 'Birleştirme: kritik task REQUEST / WAIT / STOP ise besleme yok; bozulabilir / isteğe bağlı STOP yalnız bayrak.',
+  'l.safe': 'Ctrl: TX birikmesi (> 300 ms) ya da PC sessizliği (> 500 ms): READY → SAFE, yeni GRANT yok.',
+  'l.stable': 'Neden kalktı: SAFE\'ten çıkmadan önce 200 ms kararlılık sayılıyor.',
+  'l.sync': 'Kararlı: SYNC_REQ(LINK), dünya yeniden uzlaştırılır. S12: kısa kesintide de (PC fail-safe\'e girmiş, GRANT kaybolmuş olabilir); eski GRANT\'lar kendiliğinden sürmez.'
+};
+const MODEC = { READY: '#74C2A4', SAFE: '#E2B65C', SYNC: '#6FB8CC', FAULT: '#E07A80', RESET: '#4A5878' };
+const TC = ['#6FB8CC', '#A398DC', '#E2B65C', '#74C2A4', '#D88AAE'];
+
+let si = 0, sim = null, play = false, raf = 0, lastT = 0, acc = 0, speed = 1, buf = [], queue = [], logN = 0;
+const code = CodeView(document.getElementById('cvCode'), CODE, CODE.blocks.map(b => b.id));
+const vars = VarView(document.getElementById('cvVars'));
+const cv = document.getElementById('cvTl');
+const bPlay = document.getElementById('bPlay');
+const evLog = document.getElementById('evLog');
+const chipBox = document.getElementById('scChips');
+HPSCEN.SCEN.forEach((s, i) => {
+  const b = el('button', 'chip', s.title);
+  b.type = 'button';
+  b.addEventListener('click', () => load(i));
+  chipBox.appendChild(b);
+});
+const sec = ms => (ms / 1000).toFixed(2).replace('.', ',') + ' s';
+
+function load(i) {
+  stop();
+  si = i;
+  queue = [];
+  logN = 0;
+  sim = HPSCEN.make(i, { tr: (id, v) => { if (CODE.anchors[id] !== undefined) buf.push({ id: id, vars: v, t: sim ? sim.t : 0 }); } });
+  Array.from(chipBox.children).forEach((c, j) => c.setAttribute('aria-pressed', j === i ? 'true' : 'false'));
+  document.getElementById('scNote').textContent = sim.sc.note;
+  evLog.textContent = '';
+  code.clear();
+  code.show(0);
+  vars.show('Oynat, Sonraki karar ya da Adım ile başlayın.', {});
+  render();
+}
+function tick() { buf = []; sim.step(); return buf.length ? buf.slice() : null; }
+function stop() { play = false; cancelAnimationFrame(raf); bPlay.textContent = 'Oynat'; }
+function showNext() {
+  const e = queue.shift();
+  if (!e) return false;
+  code.mark(e.id);
+  vars.show(sec(e.t) + ' · ' + (STEP[e.id] || e.id) + (queue.length ? '  (bu turda ' + queue.length + ' satır daha)' : ''), e.vars);
+  return true;
+}
+function frame(t) {
+  if (!play) return;
+  const dt = Math.min(100, t - lastT);
+  lastT = t;
+  acc += dt * speed;
+  let shown = null;
+  while (acc >= 10 && !sim.done) { acc -= 10; const tr = tick(); if (tr) shown = tr; }
+  if (shown) { code.clear(); code.trail(shown.map(e => e.id)); queue = shown.slice(); showNext(); queue = []; }
+  render();
+  if (sim.done) { stop(); vars.show('Senaryo bitti. Sıfırla ya da başka senaryo seçin.', {}); return; }
+  raf = requestAnimationFrame(frame);
+}
+function runTo() {
+  stop();
+  while (!sim.done) {
+    const tr = tick();
+    if (tr) { code.clear(); code.trail(tr.map(e => e.id)); queue = tr; render(); showNext(); return; }
+  }
+  render();
+  vars.show('Senaryonun sonuna kadar başka karar yok.', {});
+}
+bPlay.addEventListener('click', () => {
+  if (play) { stop(); return; }
+  if (sim.done) load(si);
+  play = true;
+  bPlay.textContent = 'Duraklat';
+  lastT = performance.now();
+  raf = requestAnimationFrame(frame);
+});
+document.getElementById('bStep').addEventListener('click', () => { if (!showNext()) runTo(); });
+document.getElementById('bNext').addEventListener('click', () => { queue = []; runTo(); });
+document.getElementById('bReset').addEventListener('click', () => load(si));
+document.getElementById('speed').addEventListener('change', e => { speed = parseFloat(e.target.value); });
+
+function render() { draw(); readouts(); }
+/* Zaman çizelgesi: x = zaman (senaryo süresi), şeritler yukarıdan aşağı. */
+function draw() {
+  const W = Math.max(340, cv.clientWidth || 340), lanes = 8, LH = 44, top = 18;
+  const { g } = fitCanvas(cv, top + LH * lanes + 22);
+  const dur = sim.sc.dur, x0 = 84, x1 = W - 10, X = t => x0 + (x1 - x0) * t / dur;
+  g.fillStyle = '#070A12'; g.fillRect(0, 0, W, top + LH * lanes + 22);
+  g.font = '11px JetBrains Mono, Consolas, monospace'; g.textBaseline = 'middle';
+  for (let s = 0; s <= dur; s += 1000) {                      // saniye çizgileri
+    g.strokeStyle = 'rgba(166,177,196,.12)'; g.beginPath(); g.moveTo(X(s), top); g.lineTo(X(s), top + LH * lanes); g.stroke();
+    g.fillStyle = '#7F8AA0'; g.textAlign = 'center'; g.fillText((s / 1000) + ' s', X(s), top + LH * lanes + 11);
+  }
+  const H = sim.hist, label = (y, txt, c) => { g.fillStyle = c || '#A6B1C4'; g.textAlign = 'left'; g.fillText(txt, 6, y); };
+  /* 0: mod, 1: PC */
+  label(top + LH * 0.5, 'ctrl modu');
+  label(top + LH * 1.5, 'PC');
+  H.forEach((h, k) => {
+    const xa = X(h.t - 10), xb = X(h.t);
+    g.fillStyle = MODEC[h.mode] || '#4A5878'; g.fillRect(xa, top + 10, xb - xa + 0.6, LH - 20);
+    g.fillStyle = h.pc ? '#E07A80' : '#2E3A55'; g.fillRect(xa, top + LH + 14, xb - xa + 0.6, LH - 28);
+  });
+  /* 2: IWDG */
+  const yW = top + LH * 2, sc = v => yW + LH - 6 - (LH - 12) * Math.min(v, 4000) / 4000;
+  label(yW + LH / 2, 'IWDG');
+  [[1362, '#E07A80'], [2000, '#E2B65C'], [3765, '#7F8AA0']].forEach(([v, c]) => { g.strokeStyle = c; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x0, sc(v)); g.lineTo(x1, sc(v)); g.stroke(); g.setLineDash([]); });
+  g.strokeStyle = '#E6EBF2'; g.beginPath(); H.forEach((h, k) => { const x = X(h.t), y = sc(h.wd); if (k) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke();
+  /* 3..7: task'lar: kalp atışı (ince) ve ilerleme (kalın) yaşı, 0..1000 ms ölçek; sınır 600 */
+  HPSCEN.TASKS.forEach((n, i) => {
+    const y0 = top + LH * (3 + i), lim = i === 2 ? 5000 : 600, full = i === 2 ? 6000 : 1000;
+    const sy = v => y0 + LH - 6 - (LH - 12) * Math.min(v, full) / full;
+    label(y0 + LH / 2, n, TC[i]);
+    g.strokeStyle = 'rgba(224,122,128,.7)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x0, sy(lim)); g.lineTo(x1, sy(lim)); g.stroke(); g.setLineDash([]);
+    H.forEach((h, k) => {                                     // durum arka planı: toparlanıyor amber, FAULT kırmızı
+      if (h.st[i] === 0 && !(h.deg & (1 << i))) return;
+      g.fillStyle = (h.st[i] === 2 || (h.deg & (1 << i))) ? 'rgba(224,122,128,.22)' : 'rgba(226,182,92,.22)';
+      g.fillRect(X(h.t - 10), y0 + 4, X(h.t) - X(h.t - 10) + 0.6, LH - 8);
+    });
+    [['hb', 1, 0.55], ['pg', 2, 1]].forEach(([key, lw, al]) => {
+      g.strokeStyle = TC[i]; g.globalAlpha = al; g.lineWidth = lw;
+      g.beginPath(); H.forEach((h, k) => { const x = X(h.t), y = sy(h[key][i]); if (k) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke();
+      g.globalAlpha = 1; g.lineWidth = 1;
+    });
+  });
+  g.strokeStyle = '#E6EBF2'; g.beginPath(); g.moveTo(X(sim.t), top); g.lineTo(X(sim.t), top + LH * lanes); g.stroke();
+}
+function readouts() {
+  const set = (id, v, cls) => { const e = document.getElementById(id); e.textContent = String(v); e.className = cls || ''; };
+  set('roT', sec(sim.t));
+  set('roM', sim.mode, sim.mode === 'READY' ? '' : (sim.mode === 'SAFE' || sim.mode === 'SYNC' ? 'lv1' : 'lv2'));
+  set('roW', (sim.reset >= 0 ? 'reset' : (sim.t - sim.lastFeed) + ' ms'), sim.t - sim.lastFeed > 300 && sim.reset < 0 ? 'lv1' : '');
+  set('roF', sim.feeds);
+  set('roD', sim.degraded ? ((sim.degraded & 8) ? 'imu_lost ' : '') + ((sim.degraded & 16) ? 'display_lost' : '') : '-', sim.degraded ? 'lv1' : '');
+  for (; logN < sim.log.length; logN++) {
+    const l = sim.log[logN];
+    const li = el('li', l.cls);
+    li.innerHTML = '<b>' + sec(l.t) + '</b> ';
+    li.appendChild(document.createTextNode(l.txt));
+    evLog.appendChild(li);
+  }
+  evLog.scrollTop = evLog.scrollHeight;
+}
+window.addEventListener('resize', render);
+load(0);
+})();
+</script>
+</body>
+</html>

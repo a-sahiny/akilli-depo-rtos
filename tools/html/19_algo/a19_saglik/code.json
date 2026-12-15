@@ -1,0 +1,19 @@
+{
+  "scope": ["h.", "l."],
+  "blocks": [
+    {"id": "step",    "title": "health_step() · A-19",     "file": "App/Src/health_policy.c", "func": "health_step"},
+    {"id": "combine", "title": "health_combine()",         "file": "App/Src/health_policy.c", "func": "health_combine"},
+    {"id": "link",    "title": "link_policy_step() · A-14", "file": "App/Src/link_policy.c",  "func": "link_policy_step"}
+  ],
+  "anchors": {
+    "h.ok":     ["step",    "p->state = HEALTH_NORMAL;"],
+    "h.window": ["step",    "// pencere bitti"],
+    "h.wait":   ["step",    "return ACTION_WAIT;"],
+    "h.budget": ["step",    "// toparlanma bütçesi bitti"],
+    "h.req":    ["step",    "p->baseline_done = in.done;"],
+    "h.comb":   ["combine", "return d;"],
+    "l.safe":   ["link",    "p->safe_since = in->now;"],
+    "l.stable": ["link",    "p->stable_since = in->now;"],
+    "l.sync":   ["link",    "return LA_SYNC;"]
+  }
+}

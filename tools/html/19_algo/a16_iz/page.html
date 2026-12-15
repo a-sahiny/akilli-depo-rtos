@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · A-16 / A-17 İz halkası ve gecikme ölçümü</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@@STYLE@@
+.cvwrap{overflow-x:auto;border-radius:10px}
+.cvwrap canvas{min-width:340px;width:100%}
+.evlog li.wr b{color:var(--amber)}
+.evlog li.cr b{color:#E58A90}
+.evlog li.ok b{color:var(--lime)}
+</style>
+</head>
+<body>
+
+<header class="band dark hero" style="--acc:var(--violet)">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="eyebrow">Akıllı Depo · 19 Algoritmalar · A-16 / A-17 · 05.12.2026</div>
+    <h1>Kanıt nasıl toplanır:<br><span>iz halkası ve gecikme ölçümü.</span></h1>
+    <p class="lead">Kart verdiği her kararı (GRANT, ROUTE, NACK, SAFE …) 14 baytlık bir iz kaydı olarak 512'lik halkaya yazar; tx bunları boş bant buldukça PC'ye aktarır. Halka dolarsa en eski kayıt ezilir ve sayılır: bellek hiç büyümez, kayıp görünür. Gecikme ölçümü de aynı ilkeyle çalışır: ISR'ın bayt damgası, parser'ın çerçeve sonu eşlemesi ve ctrl'un karar anı; PC yüzdelikleri hesaplar. Ölçülen aralıkta UART'a yazı yazılmaz.</p>
+    <div class="kpis">
+      <div class="kpi"><b><em>@@KPI_CHECKS:trace_test@@</em> + <em>4</em></b><span>birim kontrolü + senaryo</span></div>
+      <div class="kpi"><b><em class="cy">@@NUM:tr_js:işlemin@@</em> işlem</b><span>JS ve C'de satır satır aynı</span></div>
+      <div class="kpi"><b>yazılan = <em>gönderilen</em> + <em>ezilen</em> + <em>bekleyen</em></b><span>her an tutan değişmez</span></div>
+      <div class="kpi"><b><em>8 KB</em></b><span>512 × 16 B, sabit (SRAM1)</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Bölümler"><div class="wrap" id="navWrap"></div></nav>
+
+<section class="band" id="iz" data-name="İz" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">01</div>
+      <div><div class="eyebrow">A-16 · trace.c</div><h2>İz halkası</h2></div>
+      <div class="goal"><strong>Kural:</strong> kayıt kısa kritik bölgede kopyalanır (yalnız kopya, başka iş yok); ISR'dan çağrılmaz (ISR sayaç tutar). Okuyan yalnız tx: turda en çok 2 TRACE çerçevesi, her biri en çok 7 kayıt (1 + 7 × 14 = 99 B ≤ 101: şifreli çerçevenin yük sınırı, K-27).</div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>Kayıt (14 B, büyük endian)</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>Alan</th><th>Boy</th><th>Anlamı</th></tr></thead>
+          <tbody>
+            <tr><td><code>t_ms</code></td><td>4</td><td>kart saati (tick)</td></tr>
+            <tr><td><code>seq</code></td><td>2</td><td>ilgili PC komutunun SEQ'i (yoksa 0): PC iz ile kendi komutunu eşler</td></tr>
+            <tr><td><code>actor</code></td><td>1</td><td>ISR_RX, PARSER, CTRL, TX, IMU, DISPLAY, SUPERVISOR</td></tr>
+            <tr><td><code>event</code></td><td>1</td><td>BOOT … INJECT (40 olay, <code>trace.h</code>)</td></tr>
+            <tr><td><code>robot</code>, <code>res</code>, <code>result</code></td><td>3</td><td>robot, kaynak, sonuç kodu</td></tr>
+            <tr><td><code>arg</code></td><td>3</td><td>olaya özgü 24 bit</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h3>Doluluk</h3>
+        <pre class="code"><span class="l">trace_put: rec[head % 512] = …; head++</span><span class="l">           head − tail > 512 → tail++, lost++   // en eski ezilir</span><span class="l">trace_take: k = min(head − tail, 7) kopya; tail += k; sent += k</span><span class="l">değişmez: head == sent + lost + (head − tail)</span></pre>
+        <div class="why"><b>Neden en eskiyi ez:</b> en yeni kayıtlar arızanın hemen öncesini anlatır; bekleme ya da bellek büyütme ölçülen yolu bozardı. Kaybın kendisi sayaçla PC'ye gider (HEALTH <code>trace_lost</code>).</div>
+        <div class="why"><b>Kapasite:</b> tx 50 ms'de 14 kayıt → 280 kayıt/s; normal yük ~40/s. Deprem patlamasında (1 s × 640/s) halka 373'e kadar dolar (SC-TR-02), ezilme olmaz. Reset sonrası RAM izi kalmaz; reset nedeni yedek SRAM'deki kayıttan gelir (A-19).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="lab" data-name="Laboratuvar" style="--acc:var(--cyan)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">02</div>
+      <div><div class="eyebrow">Canlı, kodla eşli</div><h2>İz ve gecikme laboratuvarı</h2></div>
+      <div class="goal"><strong>Nasıl kullanılır:</strong> ilk üç senaryo iz halkasını gösterir (bekleyen mavi, toplam ezilen kırmızı, 512 sınırı kesikli; kırmızı zemin TX tıkanması). Dördüncüsü gecikme eşlemeyi gösterir: son paketin çerçeveleri, eşlendiği damga ve karar gecikmesi örnekleri. <b>Sonraki karar</b> bir sonraki ezilme, eşleme ya da her 10. alma işlemine kadar ilerler.</div>
+    </div>
+    <div class="chips" id="scChips" role="group" aria-label="Senaryo"></div>
+    <p class="scnote" id="scNote"></p>
+    <div class="ctl">
+      <button class="btn pri" id="bPlay" type="button">Oynat</button>
+      <button class="btn" id="bStep" type="button">Adım</button>
+      <button class="btn" id="bNext" type="button">Sonraki karar</button>
+      <button class="btn" id="bReset" type="button">Sıfırla</button>
+      <span class="sep"></span>
+      <label class="mu" for="speed">Hız</label>
+      <select class="sel" id="speed"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    </div>
+    <div class="lab split">
+      <div class="panel">
+        <div class="cvwrap"><canvas class="plot" id="cvTr" aria-label="İz halkası doluluğu ya da gecikme eşleme"></canvas></div>
+        <div class="readout">
+          <div class="ro"><b id="roT">0,00 s</b><span>zaman</span></div>
+          <div class="ro"><b id="roW">0</b><span>yazılan</span></div>
+          <div class="ro"><b id="roS">0</b><span>gönderilen</span></div>
+          <div class="ro"><b id="roL">0</b><span>ezilen</span></div>
+          <div class="ro"><b id="roP">0</b><span>bekleyen</span></div>
+          <div class="ro"><b id="roI">tutuyor</b><span>değişmez</span></div>
+        </div>
+        <h3 style="margin-top:14px">Olaylar</h3>
+        <ul class="evlog" id="evLog"></ul>
+      </div>
+      <div class="panel">
+        <h3>Kod: App/Src/trace.c, lat.c</h3>
+        <div class="codev" id="cvCode"></div>
+        <div id="cvVars"></div>
+      </div>
+    </div>
+    <div class="note warn"><b>Model:</b> kayıt hızları, tx turu (50 ms), bayt zamanları (1 Mbaud, 10 µs) ve görev uyanma süreleri modeldir; gecikme sayıları ölçüm değildir (kartta ölçülenler: PF-02 / PF-03 ve HIL'deki LAT örnekleri, <code>12_Performans</code> 6 ve 8). Halka ve eşleme mantığı sadeleştirilmedi: <code>traceq.js</code> = <code>trace.c</code> + <code>lat.c</code>. Gecikme senaryosu (SC-TR-04) yalnız karar örneklerini, yani karar halkasını modeller ve LAT'ı 200 ms'de bir alır; kartta tx 50 ms'lik her telemetri turunda en çok bir LAT gönderir ve rx→ayrıştırma örnekleri ayrı halkadadır (bölüm 03). Senaryonun hızında (300 ms'de bir JOB) halka dolmaz: alma aralığı ezilmeyi değiştirmez.</div>
+  </div>
+</section>
+
+<section class="band tint" id="gecikme" data-name="Gecikme" style="--acc:var(--magenta);--acc-ink:var(--magenta-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">03</div>
+      <div><div class="eyebrow">A-17 · lat.c</div><h2>Gecikme nereden nereye ölçülür</h2></div>
+      <div class="goal"><strong>Tek saat:</strong> bütün damgalar kartın TIM2 serbest sayacından (µs). PC ve MCU saatleri birbirinden çıkarılmaz; PC kendi uygulama ve UART çıkış süresini ayrıca ölçer (şartname slayt 14).</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Adım</th><th>Kim</th><th>Ne yazar</th><th>Not</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>UART ISR (A-01)</td><td>her boşaltmada <code>{rx_total, t_us}</code> → <code>rx_ts_q</code></td><td>IDLE olayı son bayttan bir bayt süresi (10 µs) sonra gelir: rapor bu farkı yazar</td></tr>
+        <tr><td>2</td><td>parser</td><td>çerçevenin son baytının akıştaki sırası L; <code>lat_match</code>: toplam &lt; L olan damgalar atılır, ilk toplam ≥ L → <code>t_rx_us</code>. Çerçeveyi ayrıştırınca RX_TO_PARSE örneği (<code>d = t_us − t_rx_us</code>) <b>rx halkasına</b> (<code>lat_rx</code>) yazılır</td><td>damga kalır: aynı boşaltmadaki sonraki çerçeveler de kullanır; damga yoksa geçersiz (<code>lat_invalid</code>)</td></tr>
+        <tr><td>3</td><td>ctrl</td><td>karar mesajı <code>tx_ctrl_q</code>'ya girdiği an <code>d = t_us − t_rx_us</code> → <code>lat_put</code>, <b>karar halkasına</b> (<code>lat</code>)</td><td>FRAME_TO_DECISION (SENSOR / EVENT / JOB'un ilk ürettiği), STOP_PATH (STOP_REQ → STOP)</td></tr>
+        <tr><td>4</td><td>tx</td><td>her telemetri turunda (50 ms, <code>TEL_PERIOD_MS</code>) en çok <b>bir</b> LAT çerçevesi: önce karar halkası, o boşsa rx halkası; tür + aynı türden ardışık en çok 24 örnek (2 + 24 × 4 = 98 B ≤ 101). Saniyede en çok 20 çerçeve, 480 örnek</td><td>iki halka, her biri 64 örnek, ikisi de <code>lat_mtx</code> altında; dolunca en eski ezilir ve halkanın kendi sayacı artar: HEALTH B <code>lat_lost</code> (karar, ofset 50) ve <code>lat_rx_lost</code> (rx, ofset 52), 16 bit, 65 535'te doyar</td></tr>
+        <tr><td>5</td><td>PC</td><td>p50 / p95 / en büyük / N</td><td>Kabul: STOP_PATH ve FRAME_TO_DECISION p95 (13_Test_Plani PF)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="why"><b>Neden iki halka (H-114, 11.12.2026):</b> 10.12.2026 kart turunda SENSOR 50 Hz'e çıkınca parser saniyede yaklaşık 229 çerçeve ayrıştırdı; her biri bir RX_TO_PARSE örneği yazıyordu. Karar örneği ise yaklaşık 125 ms'de bir (saniyede ~7,7) geliyordu. Hepsi tek 64'lük halkadaydı. tx bir turda halkanın en eskisinden başlayıp <b>aynı türden ardışık</b> örnekleri alır (en çok 24): araya serpilen her karar örneği ayrı bir tur ister, iki karar örneği arasındaki rx dizisi ~29 örnektir (24'ten uzun). 125 ms'de gelenleri göndermek 3 tur isterken 125 ms'de 2,5 tur vardır: halka doldu, en eski örnekler, karar örnekleri de, ezildi ve kayıp hiçbir yerde yayınlanmıyordu (HIL-01'de PC'ye ulaşan çerçeve→karar örneği 556, 09.12'de 10 Hz'te 919; AT-01'de STOP yolu örneği 531, ölçüt ≥ 500). Şimdi rx örnekleri kendi halkasında; karar halkası önce boşaltılır. <b>Model</b> (HT-LT-07: 125 ms'de bir karar örneği, düzgün aralıklı 229 / s rx örneği) 50 Hz'te iki halkada da kayıp 0 buldu; 100 Hz ve 6 robotta rx örnekleri saniyede ~670'e çıkar, LAT bandı (480 / s) yetmez: rx halkası ezilir ve <code>lat_rx_lost</code> sayar, karar örnekleri kaybolmaz. <b>Kart</b> (11.12.2026 gece turu): karar halkasında kayıp 0, modelle aynı; rx halkası ise 50 Hz'te de örnek kaybetti (16 HIL senaryosunun 12'sinde <code>lat_rx_lost</code> &gt; 0, en çok 2 861, HIL-09; 6 robotlu AT-01'de 56 967). Gerçek trafikte karar örnekleri kümeli gelir ve tx turlarının bir kısmını karar halkası alır; rx halkasına kalan turlar yetmez. rx halkası tanı amaçlıdır: kaybı sayılıp yayınlanır, kabul ölçütleri (PF-02, PF-03) karar halkasının örneklerine dayanır. Tur başına LAT çerçevesi sayısı, yani bant, değişmedi. <code>lat_lost</code> 0 olmalı: HIL ölçütü "gecikme ölçümü: ezilen karar örneği 0" (<code>tests/hil/test_hil.js</code>); PC kart modu sayfasının kuyruk panosu "ezilen gecikme örneği X karar / Y rx" satırını gösterir; <code>pc/protocol.py</code> 50 B'lık eski HEALTH B'yi de okur.</div>
+  </div>
+</section>
+
+<section class="band" id="testler" data-name="Testler" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">04</div>
+      <div><div class="eyebrow">Önce koşullar, sonra kod</div><h2>Test koşulları ve sonuçlar</h2></div>
+      <div class="goal"><strong>Üç katman:</strong> C birim testleri, dört senaryonun ölçütleri, senaryolardaki her halka ve eşleme işleminin C'de yeniden oynatılıp satır satır karşılaştırılması. Komut: <code>mingw32-make -C tests/host</code>.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>ID</th><th>Neyi doğrular</th><th>Girdi</th><th>Beklenen / ölçüt</th><th>Yöntem</th><th>Sonuç</th></tr></thead>
+      <tbody>
+        <tr><td class="id">HT-TR-01..03</td><td>Halka</td><td>boş; 3 kayıt; 600 kayıt</td><td>0; sırayla 3; 88 ezildi, 512 bekliyor, en eski kalan 88</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-TR-04, 05</td><td>Değişmez, sınır</td><td>5000 rastgele yaz / al</td><td>değişmez her adımda; alışta en çok 7</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-TR-06</td><td>TRACE yükü</td><td>2 kayıt; yer yok; K = 9</td><td>29 B, büyük endian; 0; 0</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-LT-01..04</td><td>Eşleme</td><td>L = 100 / 101 / 120, 200 / 300; sayaç sarması</td><td>ilk damga (kalır); ikinci; aynı damga; geçersiz; sarmada doğru</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-LT-05, 06</td><td>Örnek halkası, damga kuyruğu</td><td>70 örnek; 20 damga</td><td>6 ezildi, türe göre 24'lük alma (24 + 10, 24 + 6); 4 damga düştü</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-LT-07</td><td>Ayrı karar ve rx halkası (H-114)</td><td>60 s yük, 1 ms adım; tx 50 ms'de bir LAT (en çok 24 örnek, product.c sırası: önce karar halkası); 125 ms'de bir karar örneği (60 s'de 480); rx→ayrıştırma örneği saniyede 229 (50 Hz SENSOR, kartta HIL-01) ve 670 (100 Hz, 6 robot)</td><td>eski tek halka, 229 / s: karar örnekleri ezilir (hata üretildi); ayrı halkalar, 229 / s: 480 karar örneğinin hepsi gider, iki halkada kayıp 0 (model: düzgün aralıklı trafik; kartta rx halkası 50 Hz'te de kaybetti, bölüm 03); 670 / s: karar kaybı 0, rx kaybı sayılır</td><td>C birim (<code>lat.c</code>)</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-TR-01..04</td><td>Senaryolar</td><td>bölüm 02</td><td>normal: ezilen 0; patlama: tepe &lt; 512, ezilen 0; tıkanma: ezilme sayılır, değişmez tutar, açılınca boşalır; gecikme: bütün çerçeveler eşlenir</td><td>Node</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-TR-07</td><td>Sayfa = kod</td><td>senaryolardaki her işlem</td><td>traceq.js sonucu C ile satır satır aynı</td><td>kayıt + C'de yeniden oynatma</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="why"><b>Kartta (H-114, 11.12.2026 gece turu, <code>results/tur_1012c</code>):</b> karar halkasının ezilen örnek sayacı <code>lat_lost</code> 26 senaryonun (16 HIL + 10 kabul) ve 22 FI / WD testinin hepsinde 0; HIL'deki yeni "gecikme ölçümü: ezilen karar örneği 0" ölçütü geçti (HIL 16 / 16). Çerçeve→karar örneği HIL-01'de 920 (10.12 turunda tek halkayla 556), AT-01'de STOP yolu örneği 1 465 (10.12: 531; ölçüt ≥ 500). rx halkasının <code>lat_rx_lost</code>'u 50 Hz'te de 0 değil: 16 HIL senaryosunun 12'sinde &gt; 0, en çok 2 861 (HIL-09), AT-01'de 56 967. Bu sayaç tanı amaçlıdır (bölüm 03).</div>
+    <div class="note warn"><b>Sınanmayan (kartta):</b> kritik bölge süresi ve gerçek gecikme dağılımı (PF, IT testleri, ürün entegrasyonunda).</div>
+    <div class="lbl">Test çıktısı (make, bu sayfa üretilirken)</div>
+    <pre class="code">@@LOG:trace_test@@@@LOG:tr_sc@@@@LOG:tr_js@@</pre>
+  </div>
+</section>
+
+<section class="band tint" id="kod" data-name="Kod" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">05</div>
+      <div><div class="eyebrow">Tam kaynak</div><h2>Kod</h2></div>
+      <div class="goal"><strong>Sayfa kodla birlikte üretilir:</strong> kod değişip sayfa yeniden üretilmezse <code>make -C tests/host</code> geçmez.</div>
+    </div>
+    <details><summary><b>trace.h</b>, <b>trace.c</b> · A-16</summary>@@SRC:App/Inc/trace.h@@@@SRC:App/Src/trace.c@@</details>
+    <details><summary><b>lat.h</b>, <b>lat.c</b> · A-17</summary>@@SRC:App/Inc/lat.h@@@@SRC:App/Src/lat.c@@</details>
+    <details><summary><b>traceq.js</b> · sayfadaki JS eşi</summary>@@SRC:tools/html/19_algo/common/traceq.js@@</details>
+    <details><summary><b>scen.js</b> · model ve dört senaryo</summary>@@SRC:tools/html/19_algo/a16_iz/scen.js@@</details>
+    <details><summary><b>trace_test.c</b>, <b>test_tr_js.js</b> · testler</summary>@@SRC:tests/host/trace_test.c@@@@SRC:tests/host/test_tr_js.js@@</details>
+  </div>
+</section>
+
+<footer class="band dark" style="--acc:var(--violet)">
+  <div class="wrap">
+    <p><a href="../algoritmalar_dizini.html">19 · Algoritmalar dizini</a> · <a href="../A03_komut/A03_komut_yolu.html">A-01..A-05 Komut yolu</a> · <a href="../A19_saglik/A19_saglik_baglanti.html">A-19 Sağlık</a> · Tasarım kaynağı: <code>docs/07_Algoritmalar</code> A-16, A-17; <code>docs/08_Protokol</code> TRACE, LAT.</p>
+    <p class="mu">Bu dosya üretilmiştir: kaynak <code>tools/html/19_algo/a16_iz/</code>. Elle düzenlemeyin.</p>
+  </div>
+</footer>
+
+<script>
+const CODE = @@CODE_JSON@@;
+@@JS:common/player.js@@
+@@JS:common/traceq.js@@
+@@JS:a16_iz/scen.js@@
+@@JS:a16_iz/page.js@@
+</script>
+</body>
+</html>

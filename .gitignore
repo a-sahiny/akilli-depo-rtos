@@ -1,0 +1,21 @@
+# Arşivler depoya eklenmez
+*.zip
+
+# Host test çıktıları
+tests/host/build/
+
+# tools/html doğrulama çıktıları
+tools/html/kontrol/out/
+tools/html/17_01_crc16_frame/out/
+
+# CubeIDE derleme çıktıları ve çalışma alanı
+Debug/
+Release/
+.metadata/
+
+# Kart testi sonuçları (yeni koşular)
+results/
+
+# Python önbelleği
+__pycache__/
+*.pyc

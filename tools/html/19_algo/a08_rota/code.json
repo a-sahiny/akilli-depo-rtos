@@ -1,0 +1,35 @@
+{
+  "blocks": [
+    {"id": "plan", "title": "planner_route()", "file": "App/Src/planner.c", "func": "planner_route"},
+    {"id": "hop",  "title": "hop_cost()",      "file": "App/Src/planner.c", "func": "hop_cost"},
+    {"id": "pass", "title": "passable()",      "file": "App/Src/planner.c", "func": "passable"},
+    {"id": "lane", "title": "map_lane()",      "file": "App/Src/depot_map.c", "func": "map_lane"},
+    {"id": "rlen", "title": "route_len()",     "file": "App/Src/planner.c", "func": "route_len"}
+  ],
+  "anchors": {
+    "pl.init":   ["plan", "dist[from] = 0U;"],
+    "pl.min":    ["plan", "if ((done[i] == 0U) && (dist[i] != COST_INF) && ((u < 0) || (dist[i] < dist[u])))"],
+    "pl.pick":   ["plan", "done[u] = 1U;"],
+    "pl.empty":  ["plan", "if (u < 0)"],
+    "pl.stop":   ["plan", "if ((uint8_t)u == to)"],
+    "pl.call":   ["plan", "uint32_t c = hop_cost("],
+    "pl.keep":   ["plan", "if ((c != COST_INF) && (dist[u] + c < dist[v]))"],
+    "pl.relax":  ["plan", "dist[v] = dist[u] + c;"],
+    "pl.none":   ["plan", "if (dist[to] == COST_INF)"],
+    "pl.done":   ["plan", "out->cost = dist[to];"],
+    "pl.spend":  ["hop",  "if ((slot != from) && (slot != to))"],
+    "pl.base":   ["hop",  "return COST_INF;            // üs yalnız kendi YR'sine"],
+    "pl.park":   ["hop",  "return COST_INF;            // park yalnız taşıyıcıya"],
+    "pl.exs":    ["hop",  "if (excluded(ex, n_ex, v))"],
+    "pl.spur":   ["hop",  "return E->len;"],
+    "pl.x":      ["hop",  "uint8_t x = map_lane(e, (uint8_t)((E->a == u) ? 0U : 1U));"],
+    "pl.obs":    ["hop",  "return COST_INF;                // engel"],
+    "pl.ex":     ["hop",  "if (excluded(ex, n_ex, x) || excluded(ex, n_ex, v) || !passable(w, robot, x) || !passable(w, robot, v))"],
+    "pl.closed": ["pass", "if ((w->closed[x] != 0U) && (w->ro[x] != robot))"],
+    "pl.unc":    ["pass", "if ((w->rs[x] == RS_UNCERTAIN) && (w->ro[x] != robot))"],
+    "pl.lane":   ["hop",  "k += (w->rs[x] == RS_OCCUPIED) ? 2U : 1U;"],
+    "pl.box":    ["hop",  "if ((w->ro[v] != 0U) && (w->ro[v] != robot))"],
+    "pl.st":     ["hop",  "k += 1U;                        // başkasının istasyonundan geçme"],
+    "pl.cost":   ["hop",  "return E->len * k;"]
+  }
+}

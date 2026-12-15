@@ -1,0 +1,32 @@
+{
+  "scope": ["e.", "l.", "d.", "c.", "v."],
+  "blocks": [
+    {"id": "task", "title": "display_task() · A-18",  "file": "App/Display/display.c", "func": "display_task"},
+    {"id": "feed", "title": "display_feed()",          "file": "App/Display/display.c", "func": "display_feed"},
+    {"id": "run",  "title": "list_run()",              "file": "App/Display/display.c", "func": "list_run"},
+    {"id": "dma",  "title": "dma2d_run()",             "file": "App/Display/display.c", "func": "dma2d_run"},
+    {"id": "cpu",  "title": "cpu_run()",               "file": "App/Display/display.c", "func": "cpu_run"},
+    {"id": "show", "title": "ltdc_show()",             "file": "App/Display/display.c", "func": "ltdc_show"}
+  ],
+  "anchors": {
+    "e.pub":   ["feed", "(void)xQueueOverwrite(scene_mb, &staging);"],
+    "e.miss":  ["feed", "++pair_miss;"],
+    "e.peek":  ["task", "if (xQueuePeek(scene_mb, &draw, 0) != pdPASS)"],
+    "e.dflt":  ["task", "scene_default(&draw);"],
+    "e.build": ["task", "scene_build(&draw, &list);"],
+    "e.back":  ["task", "uint8_t back = (uint8_t)(front ^ 1U);"],
+    "e.show":  ["task", "if (ltdc_show(fb_addr[back]) != 0)"],
+    "e.swap":  ["task", "front = back;"],
+    "e.fmax":  ["task", "frame_us_max = now - t0;"],
+    "e.wait":  ["task", "tm_end(TS_DISPLAY);"],
+    "l.cpu":   ["run",  "cpu_run(&p, dst);"],
+    "l.dma":   ["run",  "if (dma2d_run(&p, dst) == 0)"],
+    "d.r2m":   ["dma",  "DMA2D->CR = DMA2D_R2M"],
+    "d.m2m":   ["dma",  "DMA2D->CR = DMA2D_M2M"],
+    "d.wait":  ["dma",  "if (wait_bits(BIT_DMA2D_DONE | BIT_DMA2D_ERR, DMA2D_WAIT_MS) != BIT_DMA2D_DONE)"],
+    "c.mask":  ["cpu",  "if (dg_atlas[m] != 0U)"],
+    "v.vbr":   ["show", "LTDC->SRCR = LTDC_SRCR_VBR;"],
+    "v.poll":  ["show", "vTaskDelay(pdMS_TO_TICKS(1));"],
+    "v.ok":    ["show", "return 1;"]
+  }
+}

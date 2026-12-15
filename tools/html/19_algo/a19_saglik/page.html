@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · A-19 / A-14 Sağlık politikası ve bağlantı kaybı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@@STYLE@@
+.tlwrap{overflow-x:auto;border-radius:10px}
+.tlwrap canvas{min-width:560px;width:100%}
+.evlog li.wr b{color:var(--amber)}
+.evlog li.cr b{color:#E58A90}
+.evlog li.ok b{color:var(--lime)}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font:12.5px/1.4 var(--mono);color:var(--mu)}
+.lgd i{display:inline-block;width:18px;height:10px;border-radius:2px;vertical-align:middle;margin-right:6px}
+</style>
+</head>
+<body>
+
+<header class="band dark hero" style="--acc:var(--amber)">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="eyebrow">Akıllı Depo · 19 Algoritmalar · A-19 / A-14 · 05.12.2026</div>
+    <h1>Bir task takılırsa ne olur:<br><span>sağlık politikası, IWDG ve bağlantı kaybı.</span></h1>
+    <p class="lead">Supervisor 100 ms'de bir her denetlenen task'ın iki kanıtına bakar: kalp atışı (döngü dönüyor) ve ilerleme (iş çıkıyor). İkisi taze ise bekçi (IWDG) beslenir. Biri bayatlarsa task'tan toparlanma istenir; task onay verip yeni iş üretirse sistem resetsiz devam eder. Toparlanamayan kritik task'ta besleme biter ve IWDG kartı yeniden başlatır; bozulabilir task'ta (IMU, ekran) yalnız bayrak kalkar. Ctrl ayrıca TX birikmesini ve PC sessizliğini izler: SAFE mod, sonra yeniden senkron.</p>
+    <div class="kpis">
+      <div class="kpi"><b><em>@@KPI_CHECKS:health_test@@</em> + <em>7</em></b><span>birim kontrolü + zaman çizelgesi senaryosu</span></div>
+      <div class="kpi"><b><em class="cy">@@NUM:hp_js:çağrının@@</em> çağrı</b><span>JS ve C'de satır satır aynı</span></div>
+      <div class="kpi"><b><em>700</em> &lt; <em>1362</em> ms</b><span>en uzun beslemesiz toparlanma &lt; en kısa IWDG</span></div>
+      <div class="kpi"><b><em>0</em> reset</b><span>3 s TX tıkanmasında (SAFE ile karşılanır)</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Bölümler"><div class="wrap" id="navWrap"></div></nav>
+
+<section class="band" id="ne" data-name="Ne yapar" style="--acc:var(--amber);--acc-ink:var(--amber-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">01</div>
+      <div><div class="eyebrow">Kalp atışı ≠ ilerleme</div><h2>Denetlenen task'lar ve karar</h2></div>
+      <div class="goal"><strong>Kural:</strong> her task kendi kaydını yazar (<code>health_pulse</code>: döngü başı kalp atışı, iş çıktıysa ilerleme). Supervisor kayıtları kritik bölgede kopyalar ve saf <code>health_step</code> ile karar verir. Yalnız supervisor besler; kendisinin bekçisi IWDG'dir.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Task</th><th>Sınıf</th><th>Kalp atışı</th><th>İlerleme</th><th>Sınır (kalp / ilerleme)</th><th>Toparlanma (task kendi yapar)</th><th>Bütçe bitince</th></tr></thead>
+      <tbody>
+        <tr><td>parser</td><td>KRİTİK</td><td>her akış bekleme dönüşü (≤ 20 ms)</td><td>bayt tüketti ya da akış boş</td><td>600 / 600</td><td>çerçeve FSM ve akış sıfırlanır</td><td>FAULT → reset</td></tr>
+        <tr><td>ctrl</td><td>KRİTİK</td><td>tur başı</td><td>tur tamamlandı</td><td>600 / 600</td><td>kuyruklar boşaltılır, SAFE, SYNC_REQ(RECOVERY)</td><td>FAULT → reset</td></tr>
+        <tr><td>tx</td><td>KRİTİK</td><td>tur başı</td><td>bir çerçeve DMA ile tamamlandı</td><td>600 / <b>5000</b></td><td>TX abort, DMA yeniden</td><td>FAULT → reset</td></tr>
+        <tr><td>imu</td><td>BOZULABİLİR</td><td>DRDY bekleme dönüşü</td><td>FIFO bloğu işlendi</td><td>600 / 600</td><td>SPI abort, yeniden başlatma</td><td><code>imu_lost</code>, besleme sürer</td></tr>
+        <tr><td>display</td><td>İSTEĞE BAĞLI</td><td>kare başı</td><td>kare sunuldu</td><td>600 / 600</td><td>DMA2D / LTDC sıfırlama</td><td><code>display_lost</code>, besleme sürer</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid c2">
+      <div class="card">
+        <h3><code>health_step</code></h3>
+        <pre class="code"><span class="l">FAULT → STOP (kilit)</span><span class="l">RECOVERING:</span><span class="l">  onay ∧ done ≠ baz ∧ yaşlar taze → NORMAL, FEED</span><span class="l">  istekten beri ≥ 500 ms        → FAULT, STOP</span><span class="l">  aksi                          → WAIT (besleme yok)</span><span class="l">yaşlar ≤ sınır                  → FEED</span><span class="l">deneme ≥ 2                      → FAULT, STOP</span><span class="l">deneme++, RECOVERING, baz = done → REQUEST</span></pre>
+        <div class="why"><b>Neden "done ≠ baz":</b> sahte kalp atışı (döngü dönüyor ama iş yok) ya da yalnız onay toparlanma sayılmaz; istekten sonra gerçekten iş çıkmalı.</div>
+      </div>
+      <div class="card">
+        <h3><code>health_combine</code></h3>
+        <ul>
+          <li>Kritik task STOP → besleme yok, FAULT (ilk olan kaydedilir: reset nedeni).</li>
+          <li>Kritik task REQUEST / WAIT → bu turda besleme yok (pencere boyunca).</li>
+          <li>Bozulabilir / isteğe bağlı task STOP → yalnız bayrak; besleme etkilenmez.</li>
+          <li>Toparlanma isteği maskesi supervisor'a, o da her task'ın <code>req</code> sayacını artırır; task onayı <code>ack = req</code> yazar (tek yazar kuralı).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="lab" data-name="Laboratuvar" style="--acc:var(--cyan)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">02</div>
+      <div><div class="eyebrow">Zaman çizelgesi, kodla eşli</div><h2>Arıza laboratuvarı</h2></div>
+      <div class="goal"><strong>Nasıl kullanılır:</strong> bir enjeksiyon senaryosu seçin. <b>Oynat</b> zamanı akıtır; <b>Sonraki karar</b> bir sonraki politika kararına (istek, bekleme, FAULT, SAFE, SYNC) kadar ilerler; <b>Adım</b> o kararın satırlarını gösterir. Şeritler: ctrl modu, PC fail-safe, IWDG (son beslemeden geçen süre; kesikli çizgiler 1,36 / 2,0 / 3,77 s), her task için kalp atışı (ince) ve ilerleme (kalın) yaşı, sınır kırmızı kesikli; amber zemin toparlanıyor, kırmızı zemin FAULT / bozulmuş.</div>
+    </div>
+    <div class="chips" id="scChips" role="group" aria-label="Senaryo"></div>
+    <p class="scnote" id="scNote"></p>
+    <div class="ctl">
+      <button class="btn pri" id="bPlay" type="button">Oynat</button>
+      <button class="btn" id="bStep" type="button">Adım</button>
+      <button class="btn" id="bNext" type="button">Sonraki karar</button>
+      <button class="btn" id="bReset" type="button">Sıfırla</button>
+      <span class="sep"></span>
+      <label class="mu" for="speed">Hız</label>
+      <select class="sel" id="speed"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    </div>
+    <div class="tlwrap"><canvas class="plot" id="cvTl" aria-label="Zaman çizelgesi: mod, PC, IWDG ve task yaşları"></canvas></div>
+    <div class="lgd">
+      <span><i style="background:#74C2A4"></i>READY</span><span><i style="background:#E2B65C"></i>SAFE</span><span><i style="background:#6FB8CC"></i>SYNC</span>
+      <span><i style="background:#E07A80"></i>FAULT / PC fail-safe</span><span><i style="background:#4A5878"></i>RESET</span>
+    </div>
+    <div class="lab split">
+      <div class="panel">
+        <div class="readout">
+          <div class="ro"><b id="roT">0,00 s</b><span>zaman</span></div>
+          <div class="ro"><b id="roM">READY</b><span>ctrl modu</span></div>
+          <div class="ro"><b id="roW">0 ms</b><span>son beslemeden</span></div>
+          <div class="ro"><b id="roF">0</b><span>besleme</span></div>
+          <div class="ro"><b id="roD">-</b><span>bozulmuş</span></div>
+        </div>
+        <h3 style="margin-top:14px">Olaylar</h3>
+        <ul class="evlog" id="evLog"></ul>
+      </div>
+      <div class="panel">
+        <h3>Kod: health_policy.c, link_policy.c</h3>
+        <div class="codev" id="cvCode"></div>
+        <div id="cvVars"></div>
+      </div>
+    </div>
+    <div class="note warn"><b>Model:</b> task davranışları (iş periyotları, enjeksiyonların etkisi, toparlanmanın neyi temizlediği) <code>09_Watchdog</code> bölüm 5 ve 9'a göre modellendi; IWDG nominal 2 s alındı (gerçek süre LSI'ya göre 1,36–3,77 s). Kararlar sadeleştirilmedi: <code>health.js</code> = <code>health_policy.c</code> + <code>link_policy.c</code>. Senkronun süresi (200 ms) PC'nin WORLD_SYNC cevabını temsil eder (A-11).</div>
+  </div>
+</section>
+
+<section class="band tint" id="iwdg" data-name="IWDG" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">03</div>
+      <div><div class="eyebrow">Zaman hesabı</div><h2>Toparlanma bekçiye sığar mı</h2></div>
+      <div class="goal"><strong>Eşitsizlik:</strong> başarılı bir toparlanmada en uzun beslemesiz aralık = son FEED → (≤ 100) REQUEST → (≤ 500) onay + yeni iş → (≤ 100) FEED = 700 ms. En hızlı LSI (47 kHz) ile IWDG 1362 ms: pay 662 ms (%48). <code>RECOVERY_LIMIT + 2·T_SUP &lt; T_IWDG_MIN</code> derlemede <code>_Static_assert</code> ile denetlenir (HT-WD-01).</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Sembol</th><th>Değer</th><th>Anlam</th></tr></thead>
+      <tbody>
+        <tr><td><code>T_SUP</code></td><td>100 ms</td><td>supervisor periyodu (en yüksek öncelik, <code>xTaskDelayUntil</code>)</td></tr>
+        <tr><td><code>HB_LIMIT</code></td><td>600 ms</td><td>kalp atışı yaşı sınırı (dahil); en uzun bloklanma ≤ 50 ms → 12 kat pay</td></tr>
+        <tr><td><code>PROGRESS_LIMIT</code></td><td>600 ms (TX 5000)</td><td>ilerleme yaşı sınırı; TX'in 3 s tıkanması SAFE ile karşılanır, reset değil</td></tr>
+        <tr><td><code>RECOVERY_LIMIT</code></td><td>500 ms</td><td>toparlanma penceresi; bu sürede besleme yok</td></tr>
+        <tr><td><code>MAX_RECOVERIES</code></td><td>2</td><td>task başına, açılıştan beri</td></tr>
+        <tr><td><code>T_IWDG</code></td><td>1362 / 2000 / 3765 ms</td><td>1000 × 64 / f_LSI; f = 47 / 32 / 17 kHz</td></tr>
+      </tbody>
+    </table></div>
+    <div class="why"><b>Arızadan resete:</b> task t0'da durursa supervisor en geç t0 + 700 ms'de fark eder; reset son beslemeden 1,36–3,77 s sonra gelir (nominal t0 + ~2,1 s, en kötü t0 + 4,5 s). Bu sürede robotlar PC'nin 500 ms fail-safe'iyle durur; kart yeni izin üretmez. Açılışta yeni oturum: SYNC olmadan izin yok (şartname slayt 15).</div>
+  </div>
+</section>
+
+<section class="band neon" id="baglanti" data-name="Bağlantı" style="--acc:var(--lime);--acc-ink:var(--lime-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">04</div>
+      <div><div class="eyebrow">A-14 · link_policy_step (ctrl, 10 ms)</div><h2>TX birikmesi ve PC sessizliği</h2></div>
+      <div class="goal"><strong>Reset değil SAFE:</strong> hat tıkanması ya da PC'nin susması kartın arızası değildir. Ctrl yeni izin vermeyi keser (SAFE), neden kalkınca kararlılığı bekler ve gerekirse dünyayı yeniden uzlaştırır.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Koşul</th><th>Eşik</th><th>Karar</th><th>Neden</th></tr></thead>
+      <tbody>
+        <tr><td>TX birikmesi: gönderilecek var ve son tamamlanma</td><td>&gt; 300 ms</td><td>READY → SAFE</td><td>SCENE 20 Hz: normalde ≤ 50 ms; 300 ms çıkışın tıkandığını gösterir</td></tr>
+        <tr><td>PC sessiz: son geçerli çerçeve</td><td>&gt; 500 ms</td><td>READY → SAFE</td><td>PC her 100 ms SENSOR gönderir</td></tr>
+        <tr><td>Neden kalktı</td><td>200 ms kararlı</td><td>SAFE'ten çık</td><td>Kısa titreşimde mod salınmasın</td></tr>
+        <tr><td>Çıkışta SAFE süresi</td><td>&gt; 500 ms ya da PC sessizdi</td><td>SYNC_REQ(LINK) → A-11b</td><td>PC 500 ms'de fail-safe'e girmiş olabilir; robotların nerede durduğu yeniden öğrenilir</td></tr>
+        <tr><td>Çıkışta SAFE süresi</td><td>≤ 500 ms ve yalnız TX</td><td>READY</td><td>PC bir şey kaçırmadı</td></tr>
+        <tr><td>Kural dışı giriş, değişmez ihlali ya da denetim senkronunda ihlal (ctrl, A-07)</td><td>ilk ihlal</td><td>SAFE + STOP ALL, hemen SYNC_REQ(RECOVERY) → tam senkron → READY</td><td>Dünya gerçekle çelişiyor; PC'den yeniden öğrenilir (H-102)</td></tr>
+        <tr><td>Taze PC (yeni sayfa, sekme devri) ilk HELLO cevabında kartı READY görür (PC tarafı, <code>pcbrain.js</code>)</td><td>ilk oturum</td><td>PC 1,2 s susar → kart READY → SAFE (PC sessiz &gt; 500 ms) → dönüşte SYNC_REQ(LINK) → tam senkron</td><td>Kart READY'de HELLO'yu yalnız anahtar yenilemesi sayar (K-27; test sürücüsü 200 ms'de bir HELLO gönderir); başka PC'nin dünyası böyle yenilenir (H-102)</td></tr>
+        <tr><td>PC'nin bir EVENT ya da RELEASE'i 3 denemede (150 ms arayla) karta ulaşmadı (PC tarafı, <code>pcbrain.js</code>)</td><td>3. denemeden sonra cevapsız</td><td>PC robotları durdurur, 1,2 s susar (<code>RELINK_QUIET_MS</code>) → kart SAFE (PC sessiz &gt; 500 ms) → dönüşte SYNC_REQ(LINK) → tam senkron. Kesinti başına bir kez (H-123)</td><td>Olay kayboldu, kartın dünyası PC'ninkinden ayrıldı; olay atılıp devam edilseydi sonraki olaylar kartta ihlal sayılırdı (H-118, 13.12.2026). Kartın şifreli sayacında boşluk görüldüğünde de PC aynı yolu izler. <b>Kesinti başına tek sessizlik (H-123, 13.12.2026 akşam, <code>eventLost()</code>):</b> ilk tükenen olayda o an tükenmiş bütün EVENT / RELEASE'ler birlikte kayıp sayılıp silinir; tam senkron isteği (SYNC_REQ; deprem sonu ve VALIDATE_FAIL denetim senkronları sayılmaz) ya da oturum değişimi gelene dek, en çok 5 s (<code>RELINK_AWAIT_MS</code>), yeni sessizlik kurulmaz: gelecek senkronun anlık görüntüsü hepsini kapsar. Önceden tükenen her olay art arda yeni bir 1,2 s sessizlik kuruyordu: bu sürede sıradaki komutlar (INJECT, JOB) denenmiyor, kart READY olduktan sonra fazladan SAFE / senkron gelebiliyordu. Kart da 300 ms'den uzun susmuşsa kayıt "olay N cevapsız, kart da sessiz (yeniden başlıyor olabilir)" yazar. Test SIL-29: düzeltmesiz sessizlik 3, SAFE 2; düzeltmeli 1 ve 1</td></tr>
+        <tr><td>Denetim senkronu isteği (deprem sonu QUAKE, VALIDATE_FAIL) kart READY değilken (ctrl, A-11)</td><td>her istek</td><td>atlanır (sayaç <code>audit_skipped</code>); READY'de başlamış yarım denetim kart SAFE'e düşünce kapanır</td><td>Süren tam senkronun yerine geçip kartı SYNC'te kilitliyordu; tam senkron dünyayı zaten yeniden kurar (H-116, 13.12.2026)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="why"><b>Bu politikanın sınırı (H-102, 06.12.2026):</b> <code>link_policy_step</code> yalnız READY'de devreye girer ve yalnız kendi açtığı SAFE'i kapatır. İhlal yolları kartı SAFE'e kendileri geçirir; 06.12.2026'ya kadar ardından senkron istemedikleri için kart bir daha READY'ye dönmüyordu: robotlar ve kurtarıcılar durdu, işler atanmadan birikti (QUEUE_FULL). Artık bu yollar <code>safe_resync</code> ile SAFE'ten hemen tam senkrona geçer. Kartta PC-K29, host'ta SIL-18 ve SIL-19 sınar. <b>Aynı sınırın ikinci örneği (H-116, 13.12.2026):</b> deprem sonunun denetim senkronu süren tam senkronu ezince kart SYNC modunda kaldı; <code>link_policy_step</code> READY'de olmadığı için çıkış yoktu. Denetim artık yalnız READY'de başlar (yukarıdaki tablo, A-11 bölüm 03); SIL-24 ve SIL-27 sınar.</div>
+    <div class="why"><b>SAFE'te:</b> yeni GRANT yok: 13.12.2026'dan beri <code>grant</code> READY dışında hiçbir kaynak ayırmaz, güvenlik şeridine çekme, deprem YIELD'i ve kurtarma yolları dahil (sayaç <code>grant_blocked</code>; savunma, hiçbir testte tetiklenmedi, H-117). Deprem seviyesi değişse de SPEED gönderilmez: PC neden alanı SAFE olmayan SPEED'i "kart READY'ye döndü" sayıp STOP'ları kaldırırdı; güncel hız READY'ye geçişte gider (H-117, SIL-25). EVENT ve RELEASE'e NACK NOT_READY verilir, dünya değişmez (SYNC'teki gibi; H-118): kesintide iki dünya ayrışabilir, SAFE'te işlenen olay ayrışmış dünyaya göre ihlal sayılıyordu (SIL-23, 20 ms hat gecikmesiyle). STOP'lar <code>stop_pending</code> ile bekler (düşmez); kuyruk doluysa yazma reddi sayılır (<code>tx_ctrl_full</code>). Heap en düşük değeri değişmez: hiçbir kaynak bu yolda büyümez (şartname slayt 14).</div>
+    <div class="why"><b>Kartta ölçülen (13.12.2026, yeni firmware, <code>tests/hil/baglanti_kesinti.py</code>):</b> sayfa (PC) 300 ms takılınca etki yok (bu ölçüm düzeltmeden önceki firmware'le). 600 ms takılınca kart tasarım gereği PC'yi 500 ms duymaz (PC sessizlik eşiği <code>LP_RX_SILENT_MS</code> 500): takılma başına tam 1 SAFE + 1 senkron, kart ≤ 0,5 s'de READY, ihlal 0 (3 deneme). Deprem sürerken takılma (3 ayrı anda): her birinde SAFE 1, senkron 2, ihlal 0. Deprem sürerken 1,5 s bağlantı kopması (sayfanın senaryosu: PC 1,5 s ne gönderir ne alır; kablo çekilmedi): SAFE 1, senkron 2, READY'ye 1,2 s'de dönüş. Ürün çalışırken SWD ile okuma (SWD, Serial Wire Debug: CubeIDE ve CubeProgrammer'ın kartın belleğini okuduğu hata ayıklama arayüzü; her okuma ~90 ms, 3 deneme) hiç SAFE ya da senkron üretmedi: bağlantı bozulmalarının nedeni sanılıyordu, deney bunu çürüttü; asıl nedenler kesintiden sonraki hatalardı (H-115..H-121; her biri SIL ya da host testinde eski kodla kalıp yeniyle geçti; H-119 ve H-121 kod incelemesinde bulundu, kartta gözlenmedi). 4. turda (H-123'ten önceki sayfa) kart modu sayfasının 16 senaryosunun yeni firmware'le sonucu: <span class="b b-ok">GEÇTİ</span> SystemView derlemesiyle 16 / 16 (SVS-10 ve SVS-11 iki tekrar daha, üç koşuda 3 / 3; her koşuda tasarım gereği 1 SAFE + 1 senkron, ihlal 0), ürün derlemesiyle 16 / 16, ihlal 0. Ürün turunda SVS-12'de (CPU yükü) 2 SAFE / 2 ek senkron görüldü: bugünkü değişikliklerden değil. Önceden var olan iki kaynak: (1) senaryo başladıktan ~2 s sonra, yük komutundan önce bağlantı politikasının SAFE'i ve LINK senkronu (büyük olasılıkla PC / köprü / USB tarafında 500 ms'yi aşan bir gönderim boşluğu; nedeni belirlenmedi, kartın iz kaydı SAFE nedenini TX / RX diye ayırmıyor); (2) yük sırasında tx task'ı işlemciyi alamaz, kart TX tıkanmasıyla SAFE'e geçer, ve önceden var olan iki yol sayacı şişirir (toparlanma senkrondaki kartı yeniden SAFE sayar; bir senkron ötekinin üstüne yeniden başlar). İhlal yok; düzeltmesi kozmetik, açık nokta (test dokümanı 07j). İnceleme sırasında H-123 bulundu ve düzeltildi (yukarıdaki tablo); kartta SVS-12 + SVS-16 üç kez: tek sessizlik, ihlal 0. Son tam tur: SystemView derlemesiyle 13 / 16 (<code>results/sysview_senaryo_1312e</code>; SVS-05, SVS-13, SVS-15 yalnız SystemView kayıt ölçütünden kaldı: adaptörün alma tamponu taştı, <code>CE_OVERRUN</code>, H-122; ürün ölçütleri 16 / 16, ihlal 0; kesintilerde PC tek sessizlik), ürün derlemesiyle 16 / 16 (<code>results/urun_senaryo_1312b</code>; ihlal 0; kesintilerde PC tek sessizlik).</div>
+  </div>
+</section>
+
+<section class="band" id="kademe" data-name="Kademeler" style="--acc:var(--magenta);--acc-ink:var(--magenta-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">05</div>
+      <div><div class="eyebrow">Şartname slayt 13</div><h2>Toparlanma kademeleri</h2></div>
+      <div class="goal"><strong>Sıra:</strong> en küçük müdahaleden en büyüğüne. Reset son çaredir ve açılışta neden kaydı, ardışık reset sayısı ve yeni oturumla gelir.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Kademe</th><th>Ne yapılır</th><th>Kim</th><th>Laboratuvarda</th></tr></thead>
+      <tbody>
+        <tr><td>1. İşi iptal et</td><td>yarım çerçeve, DMA aktarımı, kare bırakılır</td><td>ilgili task (istekle)</td><td>Parser durması</td></tr>
+        <tr><td>2. Alt sistemi uzlaştır</td><td>mod SAFE, SYNC_REQ(RECOVERY / LINK), doğrulama</td><td>ctrl</td><td>Ctrl sahte kalp atışı, TX tıkanması, PC sessizliği</td></tr>
+        <tr><td>3. Bozulmuş çalışma</td><td>isteğe bağlı alt sistem kapatılır, sistem sürer</td><td>supervisor (bayrak)</td><td>IMU kopması, ekran donması</td></tr>
+        <tr><td>4. Reset</td><td>besleme kesilir, IWDG reseti, açılışta yeni oturum + SYNC</td><td>supervisor (FAULT)</td><td>Ctrl onaylamaz</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band tint" id="testler" data-name="Testler" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">06</div>
+      <div><div class="eyebrow">Önce koşullar, sonra kod</div><h2>Test koşulları ve sonuçlar</h2></div>
+      <div class="goal"><strong>Üç katman:</strong> (1) C birim testleri sınır değerlerle, (2) yedi zaman çizelgesi senaryosunun ölçütleri, (3) senaryolardaki her politika çağrısı (health_step, health_combine, link_policy_step) girdileriyle kaydedilir, C'de yeniden oynatılır, satır satır karşılaştırılır. Komut: <code>mingw32-make -C tests/host</code>.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>ID</th><th>Neyi doğrular</th><th>Girdi</th><th>Beklenen / ölçüt</th><th>Yöntem</th><th>Sonuç</th></tr></thead>
+      <tbody>
+        <tr><td class="id">HT-HP-01..04</td><td>Sınırlar</td><td>yaş 0; 600/600; ilerleme 601; kalp 601</td><td>FEED; FEED (dahil); REQUEST; REQUEST</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-HP-05..08</td><td>Toparlanma kanıtı</td><td>onay yeni işsiz; iş onaysız; onay + iş; ilerleme bayat</td><td>WAIT; WAIT; FEED; WAIT</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-HP-09, 10</td><td>Pencere, kilit</td><td>istekten 499 / 500 ms; sonra taze girdi</td><td>WAIT; STOP; STOP (kilit)</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-HP-11, 15..20</td><td>Bütçe, kayıt</td><td>üç arıza; istek anı; pencere sonunda başarı; 600 dahil; 300 ms'de başarı</td><td>üçüncüde STOP; anı ve baz yazılır; başarı önce; FEED</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-HP-12</td><td>Sayaç sarması</td><td>şimdi 0x10, kayıt 0xFFFFFFF0</td><td>yaş 32 ms: FEED</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-HP-13, 14</td><td>TX sınırı</td><td>ilerleme 4999 / 5000 / 5001; kalp 601</td><td>FEED; FEED; REQUEST; REQUEST</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-HC-01..08</td><td>Birleştirme</td><td>kritik / bozulabilir / isteğe bağlı × FEED / REQUEST / WAIT / STOP</td><td>bölüm 01 kuralları</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-LP-01..06</td><td>Bağlantı</td><td>TX 300/301; RX 500/501; READY değil; 199/200 ms; SAFE 500/600 ms; PC sessizliği ve titreşim</td><td>sınırlar; READY; SYNC</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-WD-01</td><td>Zaman zinciri</td><td>500 + 2 × 100 &lt; 1362</td><td>derleme geçer</td><td><code>_Static_assert</code></td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-HP-01..07</td><td>Senaryolar</td><td>bölüm 02</td><td>TX: SAFE 250–320 ms, istek yok, besleme aralığı ≤ 100 ms; ctrl: istek ≤ 700 ms, toparlanma ≤ 200 ms; onaysız: 500 ms'de FAULT, IWDG reseti; IMU/ekran: bayrak, besleme kesilmez; parser toparlanır; PC sessiz: 500–520 ms'de SAFE, 200 ms kararlılık, SYNC</td><td>Node</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-HP-21</td><td>Sayfa = kod</td><td>senaryolardaki her politika çağrısı</td><td>health.js sonucu C ile satır satır aynı</td><td>kayıt + C'de yeniden oynatma</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn"><b>Sınanmayan (kartta yapılacak):</b> WD-01..10 (açılış nedeni, ilk besleme ≤ 500 ms, gerçek enjeksiyonlarla resetsiz toparlanma, RECOVERY_NOACK reseti ve neden kodu, IRQ_OFF / HARDFAULT / ASSERT kayıtları, reset döngüsü → MAINT, debug dondurma, gerçek IWDG süresi). Bunlar ürün entegrasyonunda supervisor_task ve INJECT ile koşulacak.</div>
+    <div class="lbl">Test çıktısı (make, bu sayfa üretilirken)</div>
+    <pre class="code">@@LOG:health_test@@@@LOG:hp_sc@@@@LOG:hp_js@@</pre>
+  </div>
+</section>
+
+<section class="band" id="kod" data-name="Kod" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">07</div>
+      <div><div class="eyebrow">Tam kaynak</div><h2>Kod</h2></div>
+      <div class="goal"><strong>Sayfa kodla birlikte üretilir:</strong> kod değişip sayfa yeniden üretilmezse <code>make -C tests/host</code> geçmez.</div>
+    </div>
+    <details><summary><b>health_policy.h</b>, <b>health_policy.c</b> · A-19</summary>@@SRC:App/Inc/health_policy.h@@@@SRC:App/Src/health_policy.c@@</details>
+    <details><summary><b>link_policy.h</b>, <b>link_policy.c</b> · A-14</summary>@@SRC:App/Inc/link_policy.h@@@@SRC:App/Src/link_policy.c@@</details>
+    <details><summary><b>health.js</b> · sayfadaki JS eşi</summary>@@SRC:tools/html/19_algo/common/health.js@@</details>
+    <details><summary><b>scen.js</b> · zaman çizelgesi modeli ve yedi senaryo</summary>@@SRC:tools/html/19_algo/a19_saglik/scen.js@@</details>
+    <details><summary><b>health_test.c</b> · host testi</summary>@@SRC:tests/host/health_test.c@@</details>
+    <details><summary><b>test_hp_js.js</b> · senaryo denetimi ve kayıt karşılaştırması</summary>@@SRC:tests/host/test_hp_js.js@@</details>
+  </div>
+</section>
+
+<footer class="band dark" style="--acc:var(--amber)">
+  <div class="wrap">
+    <p><a href="../algoritmalar_dizini.html">19 · Algoritmalar dizini</a> · <a href="../00_mimari/mimari_akis.html">Mimari</a> · <a href="../A03_komut/A03_komut_yolu.html">A-01..A-05 Komut yolu</a> · Tasarım kaynağı: <code>docs/09_Watchdog</code> 4–9, <code>docs/07_Algoritmalar</code> A-14, A-19.</p>
+    <p class="mu">Bu dosya üretilmiştir: kaynak <code>tools/html/19_algo/a19_saglik/</code>. Elle düzenlemeyin.</p>
+  </div>
+</footer>
+
+<script>
+const CODE = @@CODE_JSON@@;
+@@JS:common/player.js@@
+@@JS:common/health.js@@
+@@JS:a19_saglik/scen.js@@
+@@JS:a19_saglik/page.js@@
+</script>
+</body>
+</html>

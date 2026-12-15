@@ -1,0 +1,228 @@
+<header class="band dark hero" style="padding:48px 0 40px">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="eyebrow">Akıllı Depo · PC uygulaması · Depo sahası</div>
+    <h1>Robotlar bu sayfada,<br><span>kararlar kartta.</span></h1>
+    <p class="lead">Dört taşıyıcı (R1–R4) ve iki kurtarıcının (YR1, YR2) fiziği bu sayfada koşar; kurtarıcılar iş taşımaz, yalnız acil durumda (yola kutu düşünce, zemin hasarında, çözülemeyen kilitlenmede) üslerinden çıkar. Kararları (izin, rota, iş ataması, deprem tepkisi) ya kart verir ("Kart · Web Serial" ya da "Kart · köprü", ürün firmware'i) ya da kart yokken kartın JS eşi ("Simülasyon"). Haritada raflar kutularıyla, YÜKLEME ve TESLİM alanları, yük taşıyan robotun üstünde kutu görünür; robot kartları her robotun ne yaptığını, olaylar kimin nereden yük alıp nereye bıraktığını yazar. Deprem düğmesi rafları sallar: L2'de raflardan kutu düşer, robotlar engelin önünde durur ya da başka yoldan gider, YR'ler kutuyu kaldırıp rafa geri koyar. Kart bağlıyken "Kart Ekranı" kartın LCD görüntüsünün aynısıdır. Eski simülasyon ve bring-up demosu: <a href="pc_uygulamasi.html">pc_uygulamasi.html</a>.</p>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Bölümler"><div class="wrap" id="navWrap"></div></nav>
+
+<section class="band" id="uygulama" data-name="Uygulama" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap wide">
+    <div class="toolbar" role="group" aria-label="Kaynak">
+      <span class="tlabel">Kararları kim veriyor?</span>
+      <button type="button" class="btn src on" id="bSim" aria-pressed="true">Simülasyon (kart yok)</button>
+      <button type="button" class="btn src" id="bSerial">Kart · Web Serial</button>
+      <button type="button" class="btn src" id="bBridge">Kart · köprü</button>
+      <button type="button" class="btn ghost" id="bReset" disabled>Kartı sıfırla</button>
+      <button type="button" class="btn ghost" id="bClose" disabled>Bağlantıyı kes</button>
+      <span class="keybox" role="group" aria-label="Bağlantı anahtarı">
+        <label class="fld" for="inKey">Anahtar (AES-128)</label>
+        <input type="text" id="inKey" class="keyin" maxlength="32" spellcheck="false" autocomplete="off" placeholder="32 onaltılık hane" aria-describedby="sKey">
+        <button type="button" class="btn ghost" id="bKey">Anahtarı yükle</button>
+        <span class="stat keyst" id="sKey" role="status"></span>
+      </span>
+    </div>
+    <div class="toolbar" role="group" aria-label="Çalıştırma">
+      <button type="button" class="btn go" id="bStart">Başlat</button>
+      <button type="button" class="btn ghost" id="bStop" disabled>Durdur</button>
+      <button type="button" class="btn stopall" id="bStopAll" disabled>Hepsini durdur (STOP ALL)</button>
+      <label class="fld">Yeni iş
+        <select id="selJobs"><option value="0">gelmesin</option><option value="4000" selected>4 s'de bir</option><option value="3000">3 s'de bir</option><option value="2000">2 s'de bir (yoğun)</option></select>
+      </label>
+      <button type="button" class="btn ghost" id="bJob" disabled>+ Tek iş</button>
+      <label class="fld">Deprem
+        <select id="selQuake"><option value="60">M 6,0 (hafif, nadiren düşer)</option><option value="68" selected>M 6,8 (raflardan kutu düşer)</option><option value="70">M 7,0 (dar geçitte hasar da)</option></select>
+      </label>
+      <button type="button" class="btn warn" id="bQuake" disabled>Deprem başlat (24 s)</button>
+      <label class="fld">Kilitlenme
+        <select id="selDl"><option value="0" selected>kart önler ve çözer</option><option value="1">deney: kapalı, YR kurtarır</option></select>
+      </label>
+      <label class="fld">Konum (SENSOR)
+        <select id="selHz"><option value="10">10 Hz</option><option value="50" selected>50 Hz</option><option value="100">100 Hz (yalnız 1 Mbaud)</option></select>
+      </label>
+      <span class="stat" id="sConn" role="status">Simülasyon hazır. Başlat'a bas.</span>
+    </div>
+    <div class="toolbar" role="group" aria-label="Kayıt">
+      <label class="fld" for="inSeed">Tohum</label>
+      <input type="number" id="inSeed" class="seedin" min="1" max="2147483646" step="1" value="7" aria-describedby="sRec">
+      <button type="button" class="btn ghost" id="bJson" disabled>JSON indir</button>
+      <button type="button" class="btn ghost" id="bCsv" disabled>CSV indir</button>
+      <label class="btn ghost filebtn">Kaydı oynat (JSON)<input type="file" id="inReplay" accept=".json,application/json"></label>
+      <span class="stat" id="sRec" role="status">Tohum, yük profili ve operatör adımları koşu boyunca kaydedilir; simülasyonda aynı tohum ve aynı adımlar aynı koşuyu verir.</span>
+    </div>
+    <div class="toolbar scenbar" role="group" aria-label="Senaryolar">
+      <label class="fld">Senaryo
+        <select id="selScen"></select>
+      </label>
+      <button type="button" class="btn" id="bScen" disabled>Senaryoyu çalıştır</button>
+      <button type="button" class="btn ghost" id="bMaint" hidden>Bakımdan çıkar (MAINT_CLEAR)</button>
+      <p class="scen-desc" id="scenDesc" aria-live="polite"></p>
+    </div>
+    <div class="appgrid">
+      <figure class="scene">
+        <figcaption><b>Depo sahası</b> <span class="badge" id="modeBadge">SİMÜLASYON</span> <span class="mu" id="fleet">4 taşıyıcı + 2 kurtarıcı robot</span></figcaption>
+        <canvas id="cvScene" aria-label="Depo sahası: raflar, yükleme ve teslim alanları, robotlar"></canvas>
+        <ul class="legend" aria-label="Simge açıklaması">
+          <li><i class="lg-car"></i>Robot (renk = kimlik, tıkla: rotası)</li>
+          <li><i class="lg-box"></i>Yük taşıyor</li>
+          <li><i class="lg-wait"></i>Yol bekliyor</li>
+          <li><i class="lg-work"></i>Yüklüyor / boşaltıyor</li>
+          <li><i class="lg-stop"></i>Durduruldu</li>
+          <li><i class="lg-obs"></i>Düşen kutu (ENGEL)</li>
+          <li><i class="lg-dmg"></i>Zemin hasarı (HASAR)</li>
+          <li><i class="lg-blk"></i>Önünde engel, bekliyor</li>
+          <li><i class="lg-yr"></i>Kurtarıcı (YR)</li>
+          <li><i class="lg-zone"></i>Yükleme / teslim alanı</li>
+          <li><i class="lg-haz"></i>Dar geçit (tek robot)</li>
+          <li><i class="lg-res"></i>Kartın ayırdığı şerit</li>
+        </ul>
+      </figure>
+      <aside class="side" aria-label="Komut, deprem, robotlar, işler ve kutular">
+        <div class="cmdbox" role="group" aria-label="Komut konsolu">
+          <label class="fld" for="inCmd">Komut</label>
+          <div class="cmdrow">
+            <input type="text" id="inCmd" class="cmdin" spellcheck="false" autocomplete="off" placeholder="TASI K5 T1 R4 60s; HIZ R2 120" aria-describedby="sCmd">
+            <button type="button" class="btn" id="bCmd" disabled>Gönder</button>
+          </div>
+          <p class="stat cmdst" id="sCmd" role="status">Başlat'tan sonra komut gönderilir; birden çok komut ; ile ayrılır.</p>
+          <details class="cmdhelp"><summary>Komutlar</summary>
+            <ul>
+              <li><code>TASI K5 T1 [R4] [60s]</code>: kutu K5'i (K1–K8 Y1'de, K9–K16 Y2'de) T1'e taşı; isteğe bağlı robot ve son süre</li>
+              <li><code>GIT R3 B2</code>: boştaki R3 düğüme ya da parka gider, orada iş bekler</li>
+              <li><code>DEVRET R3 R2</code>, <code>DEVRET R3 HIZLI</code>: R3'ün işi R2'ye ya da R3'ten hızlı boştaki robota geçer</li>
+              <li><code>HIZ R2 120</code>: R2'nin en yüksek hızı nominalin %120'si (10–200)</li>
+              <li><code>ARIZA R3 MOTOR 60s</code>, <code>ARIZA R3 YOK</code>: arıza (MOTOR, SENSOR, OTOPILOT, ILETISIM, BATARYA; süre 30s, 1dk, 2dk…)</li>
+              <li><code>DUR</code>, <code>DEVAM</code>: bütün robotlar</li>
+            </ul>
+          </details>
+        </div>
+        <div class="quake" id="quakePanel" data-level="0">
+          <div class="qhead"><b>Deprem</b> <span class="qlv" id="qLevel">yok</span> <span class="mu" id="qSpeed">hız %100</span></div>
+          <div class="qrow"><div class="qm"><span id="qM">0,0</span><small>M</small></div><canvas id="cvSeis" width="260" height="56" aria-label="Son 40 saniyenin büyüklük (M) eğrisi"></canvas></div>
+          <dl class="qnums">
+            <div><dt>Düşen kutu</dt><dd id="qFalls">0</dd></div>
+            <div><dt>Hasar</dt><dd id="qDmg">0</dd></div>
+            <div><dt>YR kaldırdı</dt><dd id="qClr">0</dd></div>
+            <div><dt>Rafa konan</dt><dd id="qRst">0</dd></div>
+            <div><dt>Yolda engel</dt><dd id="qObs">0</dd></div>
+          </dl>
+          <button type="button" class="btn ghost mini wide" id="bOpClear" disabled>Önerilen engeli elle kaldır (operatör)</button>
+        </div>
+        <h3>Robotlar <span class="mu" id="robotsNote">karta tıkla: rotası haritada</span></h3>
+        <div id="robots" class="robots"></div>
+        <h3>İşler <span class="mu" id="jobsNote">bekleyen 0 · yolda 0 · biten 0</span></h3>
+        <ol id="jobs" class="jobs"></ol>
+        <h3>Kutular <span class="mu" id="boxNote">K1–K8 Y1'de, K9–K16 Y2'de · adet / taşınan</span></h3>
+        <div id="boxes" class="boxes"></div>
+      </aside>
+    </div>
+    <div class="lowgrid">
+      <div class="events"><h3>Olaylar</h3><ol id="events"></ol></div>
+      <figure class="pane lcd">
+        <figcaption><b>Kart Ekranı</b> <span class="mu">LCD önizlemesi: kartın gönderdiği sahneden, LCD ile aynı çizici (kart bağlıyken)</span></figcaption>
+        <canvas id="cvKart" width="480" height="272" aria-label="Kartın LCD ekranının aynası"></canvas>
+      </figure>
+    </div>
+    <div class="tasks" id="taskPanel">
+      <h3>Kartın task'ları <span class="mu" id="tasksNote">kart bağlıyken saniyede bir dolar (TASKS çerçevesi)</span></h3>
+      <div class="tbl"><table class="tsk">
+        <thead><tr><th>Task</th><th>Öncelik</th><th>Periyot</th><th>CPU</th><th>Tur / s</th><th>Ortalama tur</th><th>En uzun tur</th>
+          <th>En uzun (açılıştan)</th><th>Periyot sapması</th><th>Kaçan periyot</th><th>Durum</th></tr></thead>
+        <tbody id="tasks"><tr><td colspan="11" class="mu">Simülasyonda task yok: kararları sayfadaki JS eşi verir. Kartı bağlayınca dolar.</td></tr></tbody>
+      </table></div>
+      <p class="mu" id="heapNote"></p>
+    </div>
+    <div class="obsgrid">
+      <div class="tasks">
+        <h3>Rezervasyon tablosu <span class="mu" id="rsvNote">boş olmayan kaynaklar</span></h3>
+        <div class="tbl"><table class="tsk sm">
+          <thead><tr><th>Kaynak</th><th>Durum</th><th>Sahip</th></tr></thead>
+          <tbody id="rsv"><tr><td colspan="3" class="mu">Başlat'tan sonra dolar.</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="tasks">
+        <h3>Kuyruklar <span class="mu" id="queueNote">kart bağlıyken HEALTH'ten dolar</span></h3>
+        <div class="tbl"><table class="tsk sm">
+          <thead><tr><th>Kuyruk</th><th>Anlık</th><th>En yüksek</th><th>Kapasite</th><th>Doluluk</th></tr></thead>
+          <tbody id="queues"><tr><td colspan="5" class="mu">Simülasyonda kartın kuyrukları yok. Kartı bağlayınca dolar.</td></tr></tbody>
+        </table></div>
+        <p class="mu" id="queueCnt"></p>
+      </div>
+    </div>
+    <div class="ro" id="ro"></div>
+    <details class="logbox"><summary>Teknik kayıt (protokol, son 80)</summary><ol id="log"></ol></details>
+  </div>
+</section>
+
+<section class="band dark" id="kullanim" data-name="Nasıl kullanılır" style="--acc:var(--violet)">
+  <div class="wrap">
+    <div class="phase-head">
+      <div class="num">01</div>
+      <div><div class="eyebrow">Üç karar kaynağı</div><h2>Nasıl kullanılır</h2></div>
+      <div class="goal"><strong>Kart için ön koşul:</strong> kartta ürün firmware'i yüklü (<a href="../docs/17_Yazilim/U1_urun/urun_firmware.html">17 · U1</a>, "Kartta nasıl çalıştırılır" 1. adım), kart USB'den bağlı. Seri portu aynı anda tek program kullanabilir: test betiklerini, seri terminalleri ve bu sayfanın başka sekmelerini kapat.</div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <h3><span>A</span> Simülasyon (kart gerekmez)</h3>
+        <div class="what"><b>Ne oluyor?</b> Kararları kartın JS eşi verir (kartla aynı rezervasyon, iş dağıtımı ve kilitlenme kodunun satır satır karşılığı). Kart, port, kurulum gerekmez.</div>
+        <span class="where">Tarayıcıda (herhangi biri)</span>
+<pre><code><span class="c"># dosyayı aç, "Simülasyon (kart yok)" seçili gelir, "Başlat"a bas</span>
+C:\Users\Asus\Documents\GitHub\RTOS_Final_Project\pc\pc_kart_modu.html</code></pre>
+        <p><b>Beklenen sonuç:</b> robotlar park yuvalarından çıkar, YÜKLEME'den yük alır (üstünde kutu belirir), TESLİM'e bırakır; "Olaylar"da her alma ve bırakma yazar, "İşler"de iş "bitti"ye geçer. <b>Olmazsa:</b> sayfayı yenile; "Yeni iş" "gelmesin" ise iş gelmez, "+ Tek iş" ile elle ekle.</p>
+      </div>
+      <div class="step">
+        <h3><span>B</span> Kart · Web Serial (Chrome ya da Edge)</h3>
+        <div class="what"><b>Ne oluyor?</b> Tarayıcı karta doğrudan seri bağlantı açar (1 000 000 baud). Karta firmware yazılmaz; yalnız protokol çerçeveleri gider.</div>
+        <span class="where">Tarayıcıda</span>
+<pre><code><span class="c"># 1) aynı dosyayı Chrome ya da Edge'de aç; 2) "Kart · Web Serial" → listeden kartın portunu seç (STLink Virtual COM Port)</span>
+<span class="c"># 3) "Başlat" (RESET gerekmez: kart başka bir oturumda kalmışsa bağlanınca senkronlanır; temiz başlangıç için siyah RESET düğmesi)</span></code></pre>
+        <p><b>Beklenen sonuç:</b> birkaç saniyede gösterge "Kart · READY"; robotlar iş taşır; "Kart Ekranı" LCD ile aynı görüntüyü gösterir. Bitince "Bağlantıyı kes" ya da sekmeyi / pencereyi kapat: ikisinde de port serbest kalır. <b>Olmazsa:</b> mod BOOT'ta kalırsa RESET'e basıp "Başlat"; port listesi boşsa portu başka program tutuyordur. (06.12.2026'ya kadar RESET'siz bağlanınca robotlar UNKNOWN kalıyor, iş atanmıyordu; düzeltildi, H-76.)</p>
+      </div>
+      <div class="step">
+        <h3><span>D</span> Deprem (iki kaynakta da)</h3>
+        <div class="what"><b>Ne oluyor?</b> "Deprem" listesinden büyüklüğü seç, "Deprem başlat (24 s)". Simülasyonda deprem PC'de üretilir; kart modunda karta INJECT QUAKE gider, kart kendi yapay depremini başlatır, seviyeyi (L1 / L2) ve hız sınırını kart belirler. İki durumda da M(t) aynı eğridir (8 s yükselir, 8 s tepede, 8 s iner). Raflardan düşme PC'de hesaplanır (saha fiziği), engel karta OBSTACLE_SEEN ile bildirilir; karta firmware yazılmaz.</div>
+        <span class="where">Tarayıcıda, koşu sürerken</span>
+<pre><code><span class="c"># 1) "Başlat" ile koşuyu aç; 2) "Deprem" listesinden "M 6,8 (raflardan kutu düşer)" seç</span>
+<span class="c"># 3) "Deprem başlat (24 s)"a bas; 4) haritayı ve "Deprem" panelini izle (yaklaşık 60 s içinde her şey toparlanır)</span></code></pre>
+        <p><b>Beklenen sonuç:</b> raflar sallanır ve çerçeveleri sarıya döner; L2'de hız %30'a iner, Z1, B2, Z2 kırmızı "KAPALI" olur; raflardan yola kutu düşer (ENGEL), rafın STOK sayısı azalır; önündeki robot sarı halkayla durur, diğerleri başka yoldan gider; bir YR gelir, kutuyu 3 s'de kaldırır, üstünde kutuyla rafa götürür ve koyar (STOK yeniden 8/8), sonra üssüne döner. M 7,0'da dar geçitte HASAR çıkabilir: deprem bitmeden ona gidilmez, bitince YR 4 s denetler. <b>Olmazsa:</b> düğme soluksa önce "Başlat"a bas; M 6,0'da düşme olmayabilir (olasılık düşük), M 6,8 ya da 7,0 seç; kart modunda deprem sürerken ikinci deprem başlatılamaz.</p>
+      </div>
+      <div class="step">
+        <h3><span>C</span> Kart · köprü (Web Serial olmayan tarayıcılar ya da otomatik test)</h3>
+        <div class="what"><b>Ne oluyor?</b> Küçük bir Python sunucusu yalnız bu bilgisayarda (127.0.0.1) açılır, sayfayı sunar ve baytları seri porta taşır. "Kartı sıfırla" kartı ST-LINK ile yeniden başlatır. Köprüye bağlı sekmeyi, pencereyi ya da tarayıcıyı kapatınca köprü COM6'yı kapatır ve kendiliğinden çıkar; sayfayı yenilemek (F5) ya da "Bağlantıyı kes" köprüyü kapatmaz. Başka bir sekme köprüyü devraldıysa eski sekmeyi kapatmak da kapatmaz.</div>
+        <span class="where">PC'de (PowerShell)</span>
+<pre><code><span class="c"># köprüyü başlat (köprüye bağlı sekme kapanınca kendiliğinden çıkar; elle durdurmak için bu pencerede Ctrl+C)</span>
+python C:\Users\Asus\Documents\GitHub\RTOS_Final_Project\pc\kart_kopru.py --port COM6
+<span class="c"># sonra tarayıcıda bu adresi aç, "Kart · köprü" → "Kartı sıfırla" → "Başlat"</span>
+http://127.0.0.1:8765/pc/pc_kart_modu.html</code></pre>
+        <p><b>Beklenen sonuç:</b> konsolda "kart köprüsü hazır" satırı; sayfada B ile aynı. Sekmeyi kapatınca 2–3 s içinde konsolda "sayfa kapandı, COM6 kapatıldı; çıkılıyor" satırı ve PowerShell istemi geri gelir. <b>Olmazsa:</b> "could not open port" ya da "Erişim engellendi" yazıyorsa COM6'yı başka program (örneğin Web Serial'la bağlı bir sekme) tutuyordur.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="notlar" data-name="Ne görüyorsun" style="--acc:var(--magenta);--acc-ink:var(--magenta-ink)">
+  <div class="wrap">
+    <div class="eyebrow">Okuma rehberi</div>
+    <h2>Ne görüyorsun</h2>
+    <div class="grid c2">
+      <div class="card"><h3>Harita</h3><p>Raflar kutularıyla (STOK 8/8). İş hep aynı akışta: robot YÜKLEME'den (Y1 ya da Y2) yükü alır, TESLİM'e (T1 ya da T2) bırakır; yüklüyken aracın üstünde kahverengi kutu görünür. Araç gidiş yönüne bakar, önündeki mavi nokta sensördür. Yeşil halka: istasyonda yüklüyor / boşaltıyor. Kesikli beyaz halka: önündeki yolu bekliyor. Kırmızı halka ve STOP: durduruldu. Sarı-siyah çizgili yol: dar geçit, aynı anda tek robot.</p></div>
+      <div class="card"><h3>Robot kartları ve rota</h3><p>Her kart robotun ne yaptığını yazar ("T1'e götürüyor", "Y2'de yükleniyor", "R4 geçsin diye bekliyor") ve işini ("İş 113 · Y2 → T1 · yük üstünde"). Karta ya da haritadaki robota tıklayınca yalnız onun rotası kalın çizilir, ucunda iş etiketi görünür; yeniden tıklayınca bütün rotalar ince döner. STOP / DEVAM yalnız o robotu durdurur ve sürdürür.</p></div>
+      <div class="card"><h3>Olaylar ve işler</h3><p>"Olaylar" en yeniden eskiye: yeni iş, işin hangi robota verildiği, yükün nerede alındığı ve nereye bırakıldığı, durdurma, deprem. "İşler" listesinde her işin durumu: bekliyor, robot yolda, yük taşınıyor, bitti. Kartın iş tablosu 32 iştir; doluyken gelen iş "alınmadı" sayılır (başlıktaki "alınmayan N", olaylarda kırmızı satır) ve listeye girmez. "2 s'de bir (yoğun)" akışta deprem robotları yavaşlatınca olur (H-77).</p></div>
+      <div class="card"><h3>Deprem zinciri</h3><p>L1 (M ≥ 3,5): hız %60. L2 (M ≥ 5,5): hız %30, dar bölge (Z1, B2, Z2) kapanır, içindekiler çıkar, dışındakiler başka yoldan gider; raflar saniyede bir, M'ye bağlı olasılıkla kutu düşürür (en çok 0,15). Düşen kutu iki araç şeridini keser: önündeki robot 9 px önünde durur ve kartı uyarır (BLOCKED_AHEAD); dar geçitteyse geldiği yöne geri çekilir. Kart en yakın YR'yi gönderir; YR'nin şeridinde duran robot güvenlik şeridine çekilerek yol verir. YR kutuyu kaldırır, rafına götürür, koyar, üssüne döner. Deprem bitince kart denetim senkronu ister.</p></div>
+      <div class="card"><h3>Kurtarıcılar (YR1, YR2)</h3><p>Üsleri sahanın iki yanında (YR1 ÜSSÜ, YR2 ÜSSÜ), taşıma işi almazlar; yalnız acil durumda çıkarlar: yola kutu düşünce, zemin hasar görünce ya da iki taşıyıcı birbirini bekleyip kilitlenince ve kart bunu 10 s içinde kendi yöntemleriyle (geri çekme, dolaşma, güvenlik şeridi) çözemeyince. Kilitlenmede en yakın boş YR takılı robotlardan birinin şeridinin arka ucuna gider, onu vinçle platformuna alır (4 s), en yakın boş parkın kavşağına taşır, bırakır (2 s); robot parka girer, işi yüksüzse sıraya döner, öteki robot yoluna devam eder. Filo 4 taşıyıcı + 2 kurtarıcıdır; P5 ve P6 boş yedek park yeridir. Kartları görevlerini yazar: "A3–A4'teki kutuya gidiyor", "Kutuyu kaldırıyor", "Kutuları RAF2'ye götürüyor", "Kurtarmaya gidiyor: R2", "Vinçle çekiyor: R2", "Taşıyor: R2 → A1 kavşağı", "Üste, hazır". Kurtarmayı görmek için araç çubuğunda "Kilitlenme: deney: kapalı, YR kurtarır" seçin ve yoğun iş akışıyla başlatın: kart önlemeyi ve kendi çözümünü kapatır (CONFIG deney anahtarı), ilk kilitlenmeden 10 s sonra YR gelir. Etiketteki sayı üstündeki kutu sayısıdır (YR2 · 2). Turuncu halka: kaldırma, denetim ya da rafa koyma süresi. Bir YR engele 5 s ilerleyemezse kart görevi diğerine verir; 30 s hiç ilerleme olmazsa bir engeli operatöre önerir ("Önerilen engeli elle kaldır").</p></div>
+      <div class="card"><h3>Kart Ekranı</h3><p>Kart bağlıyken kartın her 50 ms'de gönderdiği sahne LCD ile aynı kodla çizilir (3. aşama, 06.12.2026: bu haritayla aynı simgeler). Raflar stoklarıyla ("7/8"), araçlar yönleriyle, yüklü taşıyıcının üstünde kutu, YR kutusu, yoldaki kutu ve hasar halkalarıyla, kapalı dar geçitte "KAPALI". Sağ panel: mod, iş sayıları, M ve sismograf (kartın kendi IMU'su), robot durumları kartın gözünden (ör. yolsuz kalan yüklü robot TO_PARK: yük üstünde kalır, teslim yolunu parkta bekler).</p></div>
+      <div class="card"><h3>Kayıt, dışa aktarma ve oynatma</h3><p>Başlat'ta tohum ve yük profili (iş aralığı, deprem büyüklüğü, kilitlenme ayarı, SENSOR sıklığı, robot hızları, seçili robotlar) alınır; koşu boyunca operatörün adımları (komutlar, + Tek iş, deprem, senaryo, STOP / DEVAM, seçim, hız, ayar değişiklikleri) sanal saatle kaydedilir. "JSON indir" bütün kaydı verir: firmware adı ve sürümü (HELLO_RSP'den), harita sürümü, oturum, tohum, profil, adımlar, olaylar, işler, son HEALTH ve kartın iz (TRACE) kayıtları. "CSV indir" aynısını tek tablo olarak verir (; ayraçlı). "Kaydı oynat" bir JSON kaydını aynı tohum ve profille yeniden başlatır, her adımı kaydedildiği 10 ms'lik tikte uygular: simülasyonda olaylar zamanı ve metniyle aynı çıkar. Kartta zamanlama UART'a bağlı olduğundan koşu aynı olmayabilir.</p></div>
+      <div class="card"><h3>Rezervasyon tablosu ve kuyruklar</h3><p>Rezervasyon tablosu boş olmayan kaynakları (düğüm, şerit, güvenlik şeridi) durumu (ayrıldı, dolu, belirsiz) ve sahibiyle gösterir: simülasyonda JS eşinin tablosu, kartta kartın izinlerinin PC aynası. Kuyruklar yalnız kart bağlıyken dolar: cmd_q, sensor_q, diag_q, tx_ctrl_q'nun anlık doluluğu ve açılıştan beri en yüksek değeri (HEALTH B, 400 ms'de bir); altında birleştirilen SENSOR, dolu kuyruk, atılan DIAG, iz halkasında ezilen kayıt ve iz / gecikme kilitlerinin zaman aşımı sayıları.</p></div>
+      <div class="card"><h3>Durdur</h3><p>Fizik ve SENSOR akışı durur. Kart modunda kart 500 ms sessizlikten sonra güvenli moda (SAFE) geçer: tasarım gereği. Yeni koşu için Kartı sıfırla / RESET, sonra Başlat.</p></div>
+      <div class="card"><h3>Sekme arka planda</h3><p>Tarayıcı arka plandaki sekmenin zamanlayıcılarını yavaşlatır; fizik geride kalır, kart SENSOR alamaz ve SAFE'e geçebilir. Koşu sırasında sekmeyi önde tut.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band dark" style="--acc:var(--magenta)">
+  <div class="wrap">
+    <p class="mu">Kaynaklar: <a href="../docs/08_Protokol/PROTOKOL.md">08_Protokol</a> · <a href="../docs/17_Yazilim/U1_urun/urun_firmware.html">17 · U1 ürün firmware'i</a> · <a href="../docs/13_Test_Plani/TEST_PLANI.md">13_Test_Plani</a> (PC-K testleri). Fizik ve uzak beyin HIL testleriyle aynı kod: <code>tools/html/19_algo/common/phys.js</code>, <code>pcbrain.js</code>, deprem fiziği <code>quake_phys.js</code> (SIL-08 / HIL-08 ile aynı). Deprem kararları: <a href="../docs/19_Algoritmalar/A15_deprem/A15_deprem_tepkisi.html">A-15 deprem tepkisi</a>, düşme modeli: <a href="../docs/16_Deprem_Yol_Acma/deprem_yol_acma.html">16 · deprem ve yol açma</a>.</p>
+  </div>
+</footer>

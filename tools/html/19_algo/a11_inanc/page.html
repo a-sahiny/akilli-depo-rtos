@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · A-11 / A-12 / A-13 Robot inancı: senkron, yaş, STOP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@@STYLE@@
+.cvwrap{overflow-x:auto;border-radius:10px}
+.cvwrap canvas{min-width:340px;width:100%}
+.evlog li.wr b{color:var(--amber)}
+.evlog li.cr b{color:#E58A90}
+.evlog li.ok b{color:var(--lime)}
+.rbt td{font:12.5px/1.4 var(--mono)}
+.rbt td.lv1{color:var(--amber)}.rbt td.lv2{color:#E58A90}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font:12.5px/1.4 var(--mono);color:var(--mu)}
+.lgd i{display:inline-block;width:18px;height:12px;border-radius:2px;vertical-align:middle;margin-right:6px}
+</style>
+</head>
+<body>
+
+<header class="band dark hero" style="--acc:var(--lime)">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="eyebrow">Akıllı Depo · 19 Algoritmalar · A-11 / A-12 / A-13 · 05.12.2026</div>
+    <h1>Kart neye inanır:<br><span>senkron, robot yaşı ve STOP.</span></h1>
+    <p class="lead">Kart robotları görmez; onların SENSOR raporlarına ve olaylarına inanır. Bu inancın üç bekçisi var: robotun raporu 400 ms gecikirse kart onu "bilinmiyor" sayar ve kaynaklarını kimseye vermez (A-12); robot dönünce konumu tutuyorsa her şey yerine oturur, tutmuyorsa karantina ve dünya yeniden uzlaştırılır (A-11); STOP, robot gördüğünü bildirene kadar tekrarlanır (A-13). Açılışta ve bağlantı dönüşünde dünya PC'den öğrenilir, ama önce ayrı bir alanda (staging) toplanır ve tutarlıysa uygulanır.</p>
+    <div class="kpis">
+      <div class="kpi"><b><em>@@KPI_CHECKS:belief_test@@</em> + <em>7</em></b><span>birim kontrolü + senaryo</span></div>
+      <div class="kpi"><b><em class="cy">@@NUM:bf_js:çağrının@@</em> çağrı</b><span>JS ve C'de satır satır aynı</span></div>
+      <div class="kpi"><b>≤ <em>410</em> ms</b><span>son SENSOR'den UNKNOWN'a (kabul ≤ 500)</span></div>
+      <div class="kpi"><b><em>2 s</em></b><span>senkron bütçesi, sonra yeniden</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Bölümler"><div class="wrap" id="navWrap"></div></nav>
+
+<section class="band" id="yas" data-name="Yaş" style="--acc:var(--lime);--acc-ink:var(--lime-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">01</div>
+      <div><div class="eyebrow">A-12 · belief.c</div><h2>Robot yaşı ve UNCERTAIN kaynaklar</h2></div>
+      <div class="goal"><strong>Kural:</strong> her 10 ms'de bilinen robotların SENSOR yaşı denetlenir. 400 ms'yi geçen robot UNKNOWN olur; tuttuğu ve ayırdığı kaynaklar UNCERTAIN: sahibi değişmez (iş robotta kalır), başka robot için planlamada geçilmez, rezervasyonda BUSY sayılır, o robota yeni GRANT verilmez. Diğer robotlar etkilenmez.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Dönüşte SENSOR</th><th>Karar</th><th>Kaynaklar</th></tr></thead>
+      <tbody>
+        <tr><td>robot_seq eski ya da aynı</td><td>atılır (<code>sensor_old</code>)</td><td>-</td></tr>
+        <tr><td>konum = inançtaki kaynak, ya da son GRANT'ında kalan sahipli kaynak (girdi ama ENTER henüz uygulanmadı)</td><td>RECOVERED → KNOWN</td><td>bulunduğu yer ve GRANT'ı eski durumuna (OCCUPIED / RESERVED); diğerleri boşaltılır: kesintide oradan çıkmış, RELEASE'i kaybolmuş olabilir</td></tr>
+        <tr><td>konum inançla çelişiyor (UNKNOWN'dan dönüş)</td><td>QUARANTINED, ctrl <code>SYNC_REQ(VALIDATE_FAIL)</code></td><td>UNCERTAIN kalır; denetim senkronu düzeltir</td></tr>
+        <tr><td>karantinada ve tutarlı</td><td>RECOVERED → KNOWN</td><td>yukarıdaki gibi</td></tr>
+      </tbody>
+    </table></div>
+    <div class="why"><b>Neden boşaltma:</b> "bütün UNCERTAIN kaynakları eski hâline" kuralı ilk taslaktaydı; robotun kesintide çıktığı şerit sonsuza dek ona ait kalırdı (sayfa senaryoları kurulurken bulundu, 05.12.2026). Şimdi yalnız bulunduğu yer ve GRANT'ında kalanlar korunur.</div>
+    <div class="why"><b>Kendi GRANT'ıyla giriş ihlal değil (H-119, 13.12.2026):</b> UNCERTAIN kaynak başka robot için BUSY'dir. Ama sahibi, sessizlikten önce aldığı GRANT'la (aynı kuşak, kaynak o GRANT'ın kümesinde) o kaynağa girdiğini bildirirse giriş kabul edilir ve kaynak OCCUPIED olur. Önceden dünya modeli (A-07, <code>world.c</code> <code>granted</code>) yalnız RESERVED durumunu kabul ediyordu: PC'nin bekleyen ENTER'ı robotun ilk SENSOR'ünden önce gelince izinli giriş ihlal sayılıyor, kart SAFE'e geçip tam senkron istiyordu. Başkasının UNCERTAIN kaynağına giriş yine ihlaldir. Test HT-WO-16 (A-06 sayfası, C ve JS).</div>
+  </div>
+</section>
+
+<section class="band dark" id="lab" data-name="Laboratuvar" style="--acc:var(--cyan)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">02</div>
+      <div><div class="eyebrow">Canlı, kodla eşli</div><h2>İnanç laboratuvarı</h2></div>
+      <div class="goal"><strong>Nasıl kullanılır:</strong> bir senaryo seçin. <b>Oynat</b> zamanı 10 ms adımlarla akıtır; <b>Sonraki karar</b> bir sonraki karara (UNKNOWN, dönüş, karantina, STOP tekrarı, senkron parçası, uygulama) kadar ilerler; <b>Adım</b> satırları gösterir. Üstte 63 kaynak: dolu sahibinin renginde, ayrılmış kesikli, UNCERTAIN amber taralı, engelli kenar kırmızı çerçeveli.</div>
+    </div>
+    <div class="chips" id="scChips" role="group" aria-label="Senaryo"></div>
+    <p class="scnote" id="scNote"></p>
+    <div class="ctl">
+      <button class="btn pri" id="bPlay" type="button">Oynat</button>
+      <button class="btn" id="bStep" type="button">Adım</button>
+      <button class="btn" id="bNext" type="button">Sonraki karar</button>
+      <button class="btn" id="bReset" type="button">Sıfırla</button>
+      <span class="sep"></span>
+      <label class="mu" for="speed">Hız</label>
+      <select class="sel" id="speed"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option></select>
+    </div>
+    <div class="cvwrap"><canvas class="plot" id="cvRes" aria-label="63 kaynağın durumu ve sahibi"></canvas></div>
+    <div class="lgd"><span><i style="background:#6FB8CC"></i>dolu (sahibinin renginde)</span><span><i style="border:2px dashed #6FB8CC"></i>ayrılmış</span><span><i style="background:rgba(226,182,92,.6)"></i>UNCERTAIN</span><span><i style="border:2px solid #E07A80"></i>engelli kenar</span></div>
+    <div class="lab split">
+      <div class="panel">
+        <div class="readout">
+          <div class="ro"><b id="roT">0,00 s</b><span>zaman</span></div>
+          <div class="ro"><b id="roU">0</b><span>UNKNOWN olayı</span></div>
+          <div class="ro"><b id="roR">0</b><span>geri dönen</span></div>
+          <div class="ro"><b id="roQ">0</b><span>karantina</span></div>
+        </div>
+        <div class="tbl"><table class="rbt"><thead><tr><th>Robot</th><th>İnanç</th><th>SENSOR yaşı</th><th>Konum (inanç)</th><th>STOP</th><th>Kaynaklar (? belirsiz, · ayrılmış)</th></tr></thead><tbody id="rbTab"></tbody></table></div>
+        <h3 style="margin-top:14px">Olaylar</h3>
+        <ul class="evlog" id="evLog"></ul>
+      </div>
+      <div class="panel">
+        <h3>Kod: belief.c, reconcile.c</h3>
+        <div class="codev" id="cvCode"></div>
+        <div id="cvVars"></div>
+      </div>
+    </div>
+    <div class="note warn"><b>Kurgu:</b> SENSOR'lerin ne zaman kesildiği, nereden döndüğü ve PC'nin gönderdiği WORLD_SYNC parçaları senaryonun kurgusudur. Kararlar sadeleştirilmedi: <code>belief.js</code> = <code>belief.c</code> + <code>reconcile.c</code>.</div>
+  </div>
+</section>
+
+<section class="band tint" id="senkron" data-name="Senkron" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">03</div>
+      <div><div class="eyebrow">A-11 · reconcile.c</div><h2>Dünyayı PC'den öğrenmek</h2></div>
+      <div class="goal"><strong>Staging:</strong> WORLD_SYNC parçaları canlı dünyaya değil ayrı bir alana yazılır; yarım kalan senkron hiçbir şeyi değiştirmez. END toplamları (robot, engel, iş) tutmazsa parça kaybolmuştur: yeni sync_id ile baştan. 2 s içinde END gelmezse de baştan.</div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>Tam senkron (açılış, bağlantı, toparlanma)</h3>
+        <ul>
+          <li>Kaynak tablosu ve engeller staging'den yeniden kurulur; deprem kapatması korunur.</li>
+          <li>Her robot kaydı doğrulanır: tür (kutu / şerit / güvenlik şeridi) ile kaynak numarası, şeridin yönü (<code>toward</code> kenarın ucu olmalı), dar geçitte güvenlik şeridi olmaz. Geçersiz → karantina.</li>
+          <li>Aynı kaynakta iki robot → ikisi de karantina, kaynak UNCERTAIN.</li>
+          <li>Önceki oturumun GRANT kuşakları sıfır, rotalar ve hedefler silinir (dağıtıcı işleri staging'deki JOBS kayıtlarından yeniden kurar).</li>
+          <li>PC de aynı anda kendi tarafını sıfırlar (<code>pcbrain.js</code>, H-115, 13.12.2026): cevabı gelmemiş giriş olaylarını (ENTER_LANE, ENTER_NODE, ENTER_SAFETY) ve RELEASE'leri bekleyenlerden düşürür (sayaç <code>staleDropped</code>), GRANT kuşak kayıtlarını siler; kuşak 1'den yeniden başlar. Robotun yeri ve kaynakları senkronun anlık görüntüsündedir. Önceden PC bu olayları aynı sıra numarasıyla yeniden gönderiyordu; kart onları sıfırlanmış kuşağa göre kural dışı giriş sayıp SAFE + RECOVERY senkronuna giriyordu (SystemView kayıtlı kart turunda, kart modu sayfasının SVS-10 "ctrl takılması" ve SVS-11 "parser takılması" senaryolarında kartın ihlal sayacı 0 → 1). Test SIL-23.</li>
+          <li>Staging'de olmayan robot UNKNOWN kalır.</li>
+          <li>Her robotun SENSOR sırası (<code>robot_seq</code>) sıfırlanır: yeni bağlanan PC sırayı 0'dan sayar. Eski oturumun büyük sırası kalsaydı bütün SENSOR'ler "eski" sayılır, robotlar 400 ms sonra UNKNOWN'a düşer ve iş atanmazdı (H-76: test betiğinden sonra sayfa RESET'siz bağlandığında görüldü). Denetim senkronu sırayı korur.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Denetim senkronu (deprem sonu, VALIDATE_FAIL)</h3>
+        <ul>
+          <li>Yalnız READY'de başlar (H-116, aşağıda); mod READY kalır, robotlar durmaz.</li>
+          <li>Tutarlı robot (inançtaki yer ya da GRANT'ında kalan kaynak) olduğu gibi kalır.</li>
+          <li>Tutarsız robot karantina: eski kaynakları UNCERTAIN; bildirdiği yer boşsa oraya konur ve eski GRANT düşer; başkasının kaynağındaysa ihlal → ctrl SAFE + STOP ALL, ardından tam senkron (RECOVERY): tam senkronda ihlal sayılmaz, dünya PC'nin bildirdiği gibi kurulur (H-102).</li>
+          <li>PC'nin gördüğü yeni engel eklenir (YR görevine verilir); kartın bilip PC'nin bildirmediği engel kalır (YR denetlemeden silinmez).</li>
+        </ul>
+        <div class="why"><b>Denetim tam senkronu ezmez (H-116, 13.12.2026):</b> deprem bitişinin denetim isteği (QUAKE) süren bir tam senkronun (LINK, RECOVERY) yerine geçiyordu: yeni senkron başlarken (<code>reconcile_begin</code>) önceki aşama silinir. Denetimin sonu modu READY'ye geçirmediği için kart SYNC modunda kaldı: iş, olay ve GRANT yok; bağlantı politikası (A-14) yalnız READY'de çalıştığı için çıkış da yoktu. Şimdi denetim (QUAKE, VALIDATE_FAIL) kart READY değilken istenirse atlanır (sayaç <code>audit_skipped</code>; izde TE_SYNC_REQ kaydı, sync_id 0 "başlatılmadı" demek): tam senkron dünyayı PC'den zaten yeniden kurar. READY'de başlamış bir denetim kart SAFE'e düşünce kapanır; kapanmasaydı 2 s'lik bütçe dolunca ctrl her 10 ms'de yeniden ister, zaman aşımı yağardı (düzeltmenin ilk hâlinde 290 zaman aşımı; bağımsız inceleme buldu). Testler: SIL-24 (düzeltmesiz kart sonunda SYNC'te kalır, 36 s'den sonra iş 0) ve SIL-27 (zaman aşımı ≤ 3).</div>
+      </div>
+    </div>
+    <div class="why"><b>SAFE'te olay işlenmez (H-118, 13.12.2026):</b> kart SYNC'teyken olduğu gibi SAFE'teyken de EVENT ve RELEASE'e NACK NOT_READY verir; bu cevabın yan etkisi yoktur, PC bekleyen komutu siler. Neden: kesintide kartın ve PC'nin dünyası ayrışabilir (PC'nin bir olayı karta ulaşmamış olabilir); SAFE'te işlenen olay ayrışmış dünyaya göre ihlal sayılıyordu (SIL-23, 20 ms hat gecikmesiyle: robotun düğüme girişi kartta kayboldu, ardından şeride girişi ihlal sayıldı). Robotlar SAFE'te zaten STOP'tadır ve SAFE'ten çıkış hep tam senkronladır: dünya PC'den yeniden kurulur. PC tarafındaki eşi: bir EVENT ya da RELEASE 3 denemede (150 ms arayla) karta ulaşmazsa PC robotları durdurur ve 1,2 s susar; kart PC'yi 500 ms duymayınca SAFE'e geçer, dönüşte tam senkron ister (A-19 bölüm 04).</div>
+  </div>
+</section>
+
+<section class="band neon" id="stop" data-name="STOP" style="--acc:var(--amber);--acc-ink:var(--amber-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">04</div>
+      <div><div class="eyebrow">A-13 · stop_request / stop_due</div><h2>STOP görülene kadar</h2></div>
+      <div class="goal"><strong>Anlam:</strong> STOP robotun yeni şeride ya da kavşağa girmemesi demektir; rezervasyonlar bırakılmaz (durduğu yer onun kalır). "Anında durur" denmez: sürücüye verilmiş hareket bitebilir.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Adım</th><th>Ne olur</th></tr></thead>
+      <tbody>
+        <tr><td>STOP_REQ (PC) ya da kartın kendi kararı (SAFE, değişmez ihlali, FAULT)</td><td>kuşak sayacı artar (1..255, 0 kullanılmaz); hedef robotlar durdurulur, beklenen kuşak yazılır; STOP kuyruğa (doluysa bekleyen olarak kalır, düşmez); ACK APPLIED</td></tr>
+        <tr><td>Her 100 ms</td><td>SENSOR'ü beklenen kuşağı göstermeyen durdurulmuş robota STOP yeniden (aynı kuşak: idempotent)</td></tr>
+        <tr><td>RESUME_REQ</td><td>durdurma kalkar; GRANT akışı kaldığı yerden</td></tr>
+        <tr><td>Gecikme</td><td>STOP_REQ'in son baytından STOP'un kuyruğa girdiği ana: LAT STOP_PATH (A-17)</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" id="testler" data-name="Testler" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">05</div>
+      <div><div class="eyebrow">Önce koşullar, sonra kod</div><h2>Test koşulları ve sonuçlar</h2></div>
+      <div class="goal"><strong>Üç katman:</strong> C birim testleri, yedi senaryonun ölçütleri, senaryolardaki her çağrının (SENSOR, yaş turu, STOP, parça, uygulama ve kurulum işlemleri) C'de yeniden oynatılıp kaynak tablosu, robot durumları ve sayaçlarla satır satır karşılaştırılması. Komut: <code>mingw32-make -C tests/host</code>.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>ID</th><th>Neyi doğrular</th><th>Girdi</th><th>Beklenen / ölçüt</th><th>Yöntem</th><th>Sonuç</th></tr></thead>
+      <tbody>
+        <tr><td class="id">HT-AG-01</td><td>Yaş</td><td>son SENSOR 1000 ms; tur 1400 / 1410</td><td>bilinir; UNKNOWN, kaynaklar UNCERTAIN, sahibi aynı; bir kez sayılır</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-AG-02</td><td>UNCERTAIN etkisi</td><td>R2 aynı kutuyu ister, oradan rota</td><td>BUSY; planlayıcı geçmez; UNKNOWN robota GRANT yok</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-AG-03</td><td>Tutarlı dönüş</td><td>aynı şerit</td><td>şerit OCCUPIED, GRANT'taki A2 RESERVED, kesintide çıkılan A0→A1 boş</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-AG-04</td><td>Tutarsız dönüş</td><td>C0→C1 şeridi; sonra tutarlı</td><td>karantina, UNCERTAIN kalır; sonra normale döner</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-AG-05, 06</td><td>robot_seq, aralık</td><td>aynı / eski / 65535 → 0; iki robotun yaşı; robot 9, kaynak 63</td><td>OLD, sayıldı; yeni; yalnız yaşı geçenler; BAD_ARG</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-ST-01..03</td><td>STOP</td><td>R3; 99 / 100 ms; görüldü; ALL; RESUME R3; 255 → 1</td><td>kuşak 1, GRANT yok; tekrar 100 ms'de; görülünce biter; hepsi aynı kuşak; yalnız R3 serbest; 0 atlanır</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-RC-01, 02</td><td>Parçalar, bütçe</td><td>senkron yok; eski id; bozuk boy; END toplamı; 2000 / 2001 ms</td><td>BAD_ID; BAD_ID; BAD_REC; END_MISMATCH / END_OK; bitmedi / bitti</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-RC-03</td><td>Tam senkron</td><td>kutu, şerit, güvenlik şeridi, engel; kapatma ve eski GRANT</td><td>pozlar doğru, KNOWN; staging dışı UNKNOWN; engel kuruldu; kapatma korundu; kuşak 0</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-RC-04..06</td><td>Çelişkiler</td><td>aynı kutu; tür/numara; dar geçitte güvenlik şeridi; yön; aynı robot iki kez</td><td>5 çelişki, karantina, kutu UNCERTAIN; ikinci kayıt uygulanmaz</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-RC-07, 08</td><td>Denetim</td><td>tutarlı, tutarsız boş yer, tutarsız dolu yer; engeller</td><td>dokunulmaz; karantina + yeni yer; ihlal 1; yeni engel eklenir, bilinen kalır</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-RC-10</td><td>Senkrondan sonra SENSOR sırası (H-76)</td><td>R1'in son sırası 1500; tam senkron (LINK), sonra sırası 1 olan SENSOR; aynısı denetim senkronunda (QUAKE)</td><td>tam senkronda kabul, R1 bilinir, sıra 1; denetimde OLD</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-BF-01..07</td><td>Senaryolar</td><td>bölüm 02</td><td>UNKNOWN tam 1,41 s, dönüş 1,8 s; karantina → denetim → normal; 3 STOP tekrarı; açılışta 6 robot; END_MISMATCH ve bütçe; denetimde 1 tutarsız + 1 yeni engel; iki robot aynı kutuda</td><td>Node</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-RC-09</td><td>Sayfa = kod</td><td>senaryolardaki her çağrı</td><td>belief.js sonucu C ile satır satır aynı</td><td>kayıt + C'de yeniden oynatma</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn"><b>Sınanmayan:</b> ctrl_task içinde SENSOR kuyruğu ve 10 ms tur zamanlaması, gerçek bağlantı kopması (FI-05) ve gerçek açılış senkronu (ürün entegrasyonu ve kart testleri). <b>13.12.2026 ekleri:</b> H-115, H-116 ve H-118'i yazılım döngüde testleri (SIL: kartın C kodu PC'de, <code>tests/host/sil_scen.js</code>) SIL-23, SIL-24 ve SIL-27 sınar; PC'nin olay kaybında kesinti başına tek sessizliğini (H-123: aynı kesintide cevapsız kalan olaylar tek tam senkronla kapanır) SIL-29 sınar; 29 SIL senaryosu 0 ve 20 ms hat gecikmesinde geçiyor. H-119'u HT-WO-16 sınar. 4. turda (H-123'ten önceki sayfa) kart modu sayfasının 16 senaryosunun yeni firmware'le sonucu: <span class="b b-ok">GEÇTİ</span> SystemView derlemesiyle 16 / 16 (ctrl / parser takılması SVS-10 ve SVS-11 iki tekrar daha, üç koşuda 3 / 3: her koşuda tasarım gereği 1 SAFE + 1 senkron, ihlal 0), ürün derlemesiyle 16 / 16, ihlal 0. Son tam tur: SystemView derlemesiyle 13 / 16 (<code>results/sysview_senaryo_1312e</code>; SVS-05, SVS-13, SVS-15 yalnız SystemView kayıt ölçütünden kaldı: adaptörün alma tamponu taştı, <code>CE_OVERRUN</code>, H-122; ürün ölçütleri 16 / 16, ihlal 0; kesintilerde PC tek sessizlik), ürün derlemesiyle 16 / 16 (<code>results/urun_senaryo_1312b</code>; ihlal 0; kesintilerde PC tek sessizlik).</div>
+    <div class="lbl">Test çıktısı (make, bu sayfa üretilirken)</div>
+    <pre class="code">@@LOG:belief_test@@@@LOG:bf_sc@@@@LOG:bf_js@@</pre>
+  </div>
+</section>
+
+<section class="band tint" id="kod" data-name="Kod" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">06</div>
+      <div><div class="eyebrow">Tam kaynak</div><h2>Kod</h2></div>
+      <div class="goal"><strong>Sayfa kodla birlikte üretilir:</strong> kod değişip sayfa yeniden üretilmezse <code>make -C tests/host</code> geçmez.</div>
+    </div>
+    <details><summary><b>belief.h</b>, <b>belief.c</b> · A-12, A-13</summary>@@SRC:App/Inc/belief.h@@@@SRC:App/Src/belief.c@@</details>
+    <details><summary><b>reconcile.h</b>, <b>reconcile.c</b> · A-11</summary>@@SRC:App/Inc/reconcile.h@@@@SRC:App/Src/reconcile.c@@</details>
+    <details><summary><b>belief.js</b> · sayfadaki JS eşi</summary>@@SRC:tools/html/19_algo/common/belief.js@@</details>
+    <details><summary><b>scen.js</b> · yedi senaryo</summary>@@SRC:tools/html/19_algo/a11_inanc/scen.js@@</details>
+    <details><summary><b>belief_test.c</b>, <b>test_bf_js.js</b> · testler</summary>@@SRC:tests/host/belief_test.c@@@@SRC:tests/host/test_bf_js.js@@</details>
+  </div>
+</section>
+
+<footer class="band dark" style="--acc:var(--lime)">
+  <div class="wrap">
+    <p><a href="../algoritmalar_dizini.html">19 · Algoritmalar dizini</a> · <a href="../A06_rezervasyon/A06_rezervasyon_dunya.html">A-06/A-07</a> · <a href="../A19_saglik/A19_saglik_baglanti.html">A-19/A-14</a> · Tasarım kaynağı: <code>docs/07_Algoritmalar</code> A-11, A-12, A-13; <code>docs/08_Protokol</code> 3, 4.1.1.</p>
+    <p class="mu">Bu dosya üretilmiştir: kaynak <code>tools/html/19_algo/a11_inanc/</code>. Elle düzenlemeyin.</p>
+  </div>
+</footer>
+
+<script>
+const CODE = @@CODE_JSON@@;
+@@JS:common/player.js@@
+@@JS:common/depot.js@@
+@@JS:common/rsv.js@@
+@@JS:common/belief.js@@
+@@JS:a11_inanc/scen.js@@
+@@JS:a11_inanc/page.js@@
+</script>
+</body>
+</html>

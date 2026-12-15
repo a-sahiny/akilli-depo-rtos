@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akıllı Depo · Animasyonlu Mimari ve Test Koşulları</title>
+<style>
+/* Renkler 10_Ekran 2 paletiyle aynı: LCD, PC aynası ve bu sayfa tek kaynaktan. */
+:root {
+  --surface: #191919; --plane: #0b0b0b; --card: #212121; --card2: #262626;
+  --text: #efefef; --dim: #9c9c9c; --grid: #303030; --axis: #474747;
+  --r1: #338ced; --r2: #e76624; --r3: #00a888; --r4: #d28e05; --r5: #e24d8b; --r6: #0aac23; --yr: #9887ef;
+  --good: #0aac23; --warn: #fbb315; --serious: #f18a59; --crit: #dc3c3d; --rack: #6b4f2a;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--surface); color: var(--text); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif; }
+header { position: sticky; top: 0; z-index: 10; background: var(--plane); border-bottom: 1px solid var(--grid); }
+.hwrap { max-width: 1320px; margin: 0 auto; padding: 10px 16px 0; }
+h1 { font-size: 18px; margin: 0 0 2px; font-weight: 600; }
+.sub { color: var(--dim); font-size: 12.5px; margin-bottom: 8px; }
+nav { display: flex; flex-wrap: wrap; gap: 2px; }
+nav button { background: transparent; color: var(--dim); border: 0; border-bottom: 2px solid transparent; padding: 7px 11px; font: inherit; cursor: pointer; }
+nav button:hover { color: var(--text); }
+nav button.on { color: var(--text); border-bottom-color: var(--r1); }
+main { max-width: 1320px; margin: 0 auto; padding: 16px; }
+section { display: none; }
+section.on { display: block; }
+h2 { font-size: 17px; margin: 0 0 6px; font-weight: 600; }
+h3 { font-size: 14.5px; margin: 14px 0 6px; font-weight: 600; }
+p { margin: 0 0 8px; }
+.lead { color: var(--dim); max-width: 1000px; margin-bottom: 12px; }
+.src { color: var(--dim); font-size: 12px; }
+code, .mono { font-family: var(--mono); font-size: 12.5px; }
+.row { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.grow { flex: 1 1 520px; min-width: 0; }
+.side { flex: 0 1 380px; min-width: 300px; }
+.card { background: var(--card); border: 1px solid var(--grid); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+.card h3:first-child { margin-top: 0; }
+.ctl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 10px; }
+.ctl label { color: var(--dim); font-size: 12.5px; display: inline-flex; gap: 5px; align-items: center; }
+button.b { background: var(--card2); color: var(--text); border: 1px solid var(--axis); border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+button.b:hover { border-color: var(--dim); }
+button.b.on { border-color: var(--r1); box-shadow: inset 0 0 0 1px var(--r1); }
+button.b:disabled { opacity: .4; cursor: default; }
+button.b.warn { border-color: var(--warn); }
+button.b.crit { border-color: var(--crit); }
+select, input[type=range] { accent-color: var(--r1); }
+select { background: var(--card2); color: var(--text); border: 1px solid var(--axis); border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 13px; }
+svg text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif; }
+.svgbox { width: 100%; height: auto; display: block; background: var(--plane); border-radius: 8px; border: 1px solid var(--grid); }
+canvas { display: block; background: var(--plane); border-radius: 8px; border: 1px solid var(--grid); max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--dim); font-weight: 500; }
+tr.on td { background: #2b2b2b; }
+.log { font-family: var(--mono); font-size: 12px; background: var(--plane); border: 1px solid var(--grid); border-radius: 6px; padding: 6px 8px; height: 190px; overflow: auto; white-space: pre-wrap; color: var(--dim); }
+.log b { color: var(--text); font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--dim); margin: 6px 0; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; cursor: default; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.sw.line { height: 3px; border-radius: 2px; }
+.badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 12px; border: 1px solid var(--axis); color: var(--text); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 12.5px; }
+.kv div:nth-child(odd) { color: var(--dim); }
+.steppanel { min-height: 150px; }
+.steppanel .t { font-weight: 600; margin-bottom: 4px; }
+.steppanel .q { display: grid; grid-template-columns: 118px 1fr; gap: 3px 8px; font-size: 12.5px; }
+.steppanel .q div:nth-child(odd) { color: var(--dim); }
+.tooltip { position: fixed; z-index: 50; pointer-events: none; background: #0f0f0f; border: 1px solid var(--axis); border-radius: 6px; padding: 6px 8px; font-size: 12px; color: var(--text); max-width: 360px; display: none; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
+.tooltip .h { font-weight: 600; margin-bottom: 2px; }
+.tooltip .d { color: var(--dim); }
+.bars { display: grid; grid-template-columns: 92px 1fr 1fr 84px 70px; gap: 6px 10px; align-items: center; font-size: 12.5px; }
+.bars .hd { color: var(--dim); font-size: 12px; }
+.meter { position: relative; height: 16px; background: var(--plane); border: 1px solid var(--grid); border-radius: 4px; overflow: hidden; }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.meter b { position: absolute; right: 4px; top: 0; font-size: 11px; font-weight: 500; line-height: 16px; color: var(--text); }
+.meter u { position: absolute; top: -1px; bottom: -1px; width: 2px; background: var(--dim); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
+.tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.tcard { background: var(--card); border: 1px solid var(--grid); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; }
+.tcard .id { font-family: var(--mono); font-weight: 600; font-size: 13px; }
+.tcard .fl { display: grid; grid-template-columns: 74px 1fr; gap: 3px 8px; margin-top: 6px; }
+.tcard .fl div:nth-child(odd) { color: var(--dim); }
+.tcard .go { margin-top: 8px; }
+.bytes { display: flex; flex-wrap: wrap; gap: 3px; font-family: var(--mono); font-size: 12px; min-height: 30px; }
+.bytes span { padding: 3px 4px; border-radius: 4px; border: 1px solid var(--grid); background: var(--card2); min-width: 26px; text-align: center; }
+.bytes span.cur { outline: 2px solid var(--text); }
+.bytes span.done { opacity: .45; }
+.fsm { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 8px 0; font-size: 12.5px; }
+.fsm span { padding: 4px 9px; border-radius: 14px; border: 1px solid var(--axis); color: var(--dim); }
+.fsm span.on { color: var(--text); border-color: var(--r1); background: rgba(51,140,237,.18); }
+.fsm i { color: var(--axis); font-style: normal; }
+.note { border-left: 3px solid var(--axis); padding: 4px 10px; color: var(--dim); font-size: 12.5px; margin: 8px 0; }
+.ok { color: var(--good); } .wr { color: var(--warn); } .cr { color: var(--crit); }
+footer { max-width: 1320px; margin: 0 auto; padding: 8px 16px 30px; color: var(--dim); font-size: 12px; }
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <h1>Akıllı Depo · STM32F746G-DISCO + FreeRTOS — animasyonlu mimari, algoritmalar ve test koşulları</h1>
+  <div class="sub">Plan dokümanlarının (docs/00–14) canlı anlatımı. İnternet gerekmez. Buradaki animasyonlar tasarımı gösterir; firmware değildir, süreler tasarım hedefidir ve kartta ölçülerek doğrulanır (13_Test_Plani).</div>
+  <nav id="nav">
+    <button data-s="mimari" class="on">1 · Mimari ve veri akışı</button>
+    <button data-s="zaman">2 · Zamanlama</button>
+    <button data-s="durum">3 · Durum makineleri</button>
+    <button data-s="depo">4 · Depo + LCD</button>
+    <button data-s="algo">5 · Algoritmalar</button>
+    <button data-s="protokol">6 · Protokol</button>
+    <button data-s="watchdog">7 · Watchdog</button>
+    <button data-s="imu">8 · IMU / Deprem</button>
+    <button data-s="test">9 · Test koşulları</button>
+  </nav>
+</div></header>
+<main>
+
+<!-- 1 · MİMARİ -->
+<section id="s-mimari" class="on">
+  <h2>Mimari ve "bir baytın yolculuğu"</h2>
+  <p class="lead">Kutular RTOS nesneleri ve sahipleridir. Bir senaryo seçip oynatın: paket her durağa geldiğinde sağdaki panel şartnamenin dört sorusunu cevaplar: kim çalışıyor, ne kopyalanıyor, kim bekliyor, hata yolunda ne olur. Kaynak: <code>04_Mimari</code> 3–5, <code>05_RTOS_Nesneleri</code>.</p>
+  <div class="row">
+    <div class="grow">
+      <svg id="arch" class="svgbox" viewBox="0 0 1220 520" role="img" aria-label="Task, kuyruk ve ISR mimarisi"></svg>
+      <div class="legend" id="arch-legend"></div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h3>Senaryo</h3>
+        <div class="ctl" id="arch-scen"></div>
+        <div class="ctl">
+          <button class="b" id="arch-play">▶ Oynat</button>
+          <button class="b" id="arch-step">Adım</button>
+          <label>Hız <select id="arch-speed"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+        </div>
+        <div class="steppanel" id="arch-panel"><div class="src">Bir senaryo seçin.</div></div>
+      </div>
+      <div class="card"><h3>Duraklar</h3><div class="log" id="arch-log" style="height:150px"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · ZAMANLAMA -->
+<section id="s-zaman">
+  <h2>Task zamanlaması (sabit öncelikli, kesintili)</h2>
+  <p class="lead">Tasarım bütçeleriyle (<code>04_Mimari</code> 7, <code>12_Performans</code>) üretilmiş 100 ms'lik model. Dolu çubuk = CPU'da çalışıyor, ince taralı çizgi = hazır ama daha öncelikli biri çalışıyor (kesinti), boşluk = bloklu. Yakın plan görünümü 66,7 ms'de gelen STOP_REQ'in ekran çizimini nasıl kestiğini gösterir. Değerler model; kartta <code>PF-0x</code> ve <code>LAB-0x</code> ile ölçülür.</p>
+  <div class="ctl">
+    <button class="b on" id="g-full">100 ms genel</button>
+    <button class="b" id="g-zoom">STOP yakın planı (3 ms)</button>
+    <button class="b" id="g-play">▶ Oynatma çizgisi</button>
+  </div>
+  <canvas id="gantt" width="1280" height="380"></canvas>
+  <div class="legend" id="gantt-legend"></div>
+  <div class="row">
+    <div class="card grow" id="gantt-info"></div>
+    <div class="card side"><h3>Öncelik gerekçesi</h3>
+      <table><tr><th>Task</th><th>P</th><th>Neden</th></tr>
+      <tr><td>supervisor</td><td>6</td><td>Denetçi CPU bulamazsa karar veremez; iş ≤ 50 µs</td></tr>
+      <tr><td>imu</td><td>5</td><td>FIFO 36 nokta = 36 ms taşma sınırı, 10 ms blok</td></tr>
+      <tr><td>parser</td><td>4</td><td>RX akışı yoğun planlamada taşmasın; tur ≤ 64 B</td></tr>
+      <tr><td>ctrl</td><td>3</td><td>STOP ≤ 50 ms, karar ≤ 100 ms bütçesi</td></tr>
+      <tr><td>tx</td><td>2</td><td>Biçimlendirme kararları geciktirmez</td></tr>
+      <tr><td>display</td><td>1</td><td>Boşta kalan CPU ile çizer; aç kalırsa kare hızı düşer</td></tr></table>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · DURUM MAKİNELERİ -->
+<section id="s-durum">
+  <h2>Durum makineleri</h2>
+  <p class="lead">Olay düğmelerine basın. O durumda geçerli olmayan olaylar sönüktür (yok sayılır). Her makinenin tek yazarı vardır. Kaynak: <code>04_Mimari</code> 6, <code>11_IMU_Deprem</code> 3.4.</p>
+  <div class="row">
+    <div class="card grow"><h3>Sistem modu (yazar: ctrl)</h3>
+      <svg id="sm-mode" class="svgbox" viewBox="0 0 760 300"></svg>
+      <div class="ctl" id="sm-mode-ev"></div>
+      <div id="sm-mode-tab"></div>
+    </div>
+    <div class="card side"><h3>Kaynak durumu (düğüm / kenar)</h3>
+      <svg id="sm-res" class="svgbox" viewBox="0 0 470 300"></svg>
+      <div class="ctl" id="sm-res-ev"></div>
+      <div class="note" id="sm-res-note">UNCERTAIN zaman aşımıyla boşaltılmaz; yalnız doğrulama (SYNC) çözer.</div>
+    </div>
+  </div>
+  <div class="card"><h3>Deprem seviyesi (yazar: ctrl, kaynak: imu olayları) — kova = 100 ms</h3>
+    <div class="row">
+      <div class="grow"><svg id="sm-quake" class="svgbox" viewBox="0 0 760 210"></svg></div>
+      <div class="side">
+        <div class="ctl"><label>Kova M değeri <input type="range" id="q-m" min="0" max="7" step="0.1" value="1.0"></label> <b id="q-mv">1.0</b></div>
+        <div class="ctl"><button class="b" id="q-run">▶ Kovaları akıt</button><button class="b" id="q-reset">Sıfırla</button></div>
+        <div class="kv" id="q-cnt"></div>
+        <div class="note" id="q-act"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · DEPO + LCD -->
+<section id="s-depo">
+  <h2>Depo canlandırması — LCD yerleşimi birebir (480 × 272)</h2>
+  <p class="lead">Kartın LCD'sinde ve PC'deki "Kart Ekranı" aynasında görülecek görüntünün tasarım canlandırması. Koridorlar iki araç şeridinden (yön başına bir, sağdan trafik) ve ortada bir güvenlik şeridinden oluşur; bir yolda aynı anda en çok 3 robot olur. Raflar arasındaki Z1–B2–Z2 dar bölgesi tek şeritlidir (şartname: tek kapasiteli en az 2 dar bölge): önleme açıkken bölgeye giren robot bütün zinciri ve sonraki çıkış şeridini birlikte alır. Robot kavşağın içinde değil, şeridinin sonundaki durma çizgisinde bekler; kavşak ve çıkış şeridi birlikte (atomik) ayrılır. Düşen malzeme yolu keser: önünde kalan robot güvenlik şeridine çekilir (dar geçitte geri çekilir), iki yardımcı robottan (YR1 BK1'de, YR2 BK2'de) en yakını gelip malzemeyi kaldırır. YR'lerin çıkış koridorlarına (e8–e11) malzeme düşmez; çıkış şeridini tutan robot YR'ye yol açar. Kurallar (A-06…A-15) tohumlu yük testinde doğrulandı: normal yükte 600 s'de 88–91 iş, kilitlenme 0; 24 deprem tohumunun hepsi operatörsüz toparlandı (ortanca 58 s, en uzun 133 s), değişmez ihlali 0. Koordinatlar <code>04_Mimari</code> 2, panel yerleşimi <code>10_Ekran</code> 2. Robotun üstüne gelince rotası ve durumu görünür. Deprem, düşen malzeme ve yol açmanın adım adım öğretici anlatımı: <a href="../16_Deprem_Yol_Acma/deprem_yol_acma.html" style="color:var(--text)">16_Deprem_Yol_Acma</a>.</p>
+  <div class="row">
+    <div class="grow">
+      <canvas id="lcd" style="width:100%;aspect-ratio:480/272"></canvas>
+      <div class="legend" id="lcd-legend"></div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h3>Kontrol</h3>
+        <div class="ctl"><button class="b" id="d-run">❚❚ Duraklat</button><button class="b" id="d-reset">Sıfırla</button>
+          <label>Hız <select id="d-speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div>
+        <div class="ctl"><button class="b" id="d-job">+ İş</button><button class="b" id="d-urgent">+ Acil iş</button>
+          <label><input type="checkbox" id="d-auto" checked> otomatik iş</label></div>
+        <div class="ctl"><button class="b warn" id="d-quake">Deprem senaryosu (M 6,8)</button><button class="b" id="d-quake2">Orta deprem (M 4,5)</button></div>
+        <div class="ctl"><button class="b" id="d-dead">Kilitlenme deneyi (Z1–B2–Z2)</button>
+          <label><input type="checkbox" id="d-prevent" checked> önleme: dar bölge zinciri atomik</label></div>
+        <div class="ctl"><button class="b" id="d-r3">R3 sensörünü kes (FI-05)</button></div>
+        <div class="kv" id="d-stats"></div>
+      </div>
+      <div class="card"><h3>Olay izi (TRACE)</h3><div class="log" id="d-log"></div></div>
+    </div>
+  </div>
+  <div class="card" id="kart-card" style="margin-top:12px">
+    <h3>Kart Ekranı — kartın LCD'siyle piksel piksel aynı (10_Ekran 6)</h3>
+    <p class="src">Yukarıdaki canlandırmadan her 50 ms'de bir sahne kurulur (<code>SCENE_R</code> + <code>SCENE_S</code> + panel eki). Bu kanvas sahneyi kartın kullandığı kodun birebir JS karşılığıyla çizer; karta bağlıysan aynı baytlar USB'den gider ve LCD aynı pikselleri gösterir (host testinde 25 sahne, kartta SWD dökümüyle doğrulandı). LCD'de görüntü 180° döndürülür (kartın duruşu), burada düz görünür.</p>
+    <canvas id="kart" width="480" height="272" style="width:100%;max-width:960px;aspect-ratio:480/272;image-rendering:pixelated;background:#000"></canvas>
+    <div class="ctl" style="margin-top:8px"><button class="b" id="k-connect">Karta bağlan (Web Serial)</button><button class="b" id="k-stop" disabled>Bağlantıyı kes</button>
+      <span class="src" id="k-status">Bağlı değil. Web Serial yalnız Chrome ve Edge'de çalışır; kartın ST-LINK portunu seç (ör. COM6).</span></div>
+    <div class="kv" id="k-stats"></div>
+  </div>
+</section>
+
+<!-- 5 · ALGORİTMALAR -->
+<section id="s-algo">
+  <h2>Algoritmalar adım adım</h2>
+  <p class="lead">Kartta çalışacak saf karar fonksiyonlarının adımları. Kaynak: <code>07_Algoritmalar</code> A-08 (Dijkstra), A-10 (kilitlenme), A-09 (yaşlandırma), A-06 (rezervasyon).</p>
+  <div class="row">
+    <div class="card grow"><h3>A-08 · Dijkstra rota (O(V²), 21 düğüm, yönlü şeritler)</h3>
+      <div class="ctl">
+        <label>Başla <select id="dj-from"></select></label><label>Hedef <select id="dj-to"></select></label>
+        <label><input type="checkbox" id="dj-l2"> L2: Z1/Z2/B2 kapalı</label>
+        <label><input type="checkbox" id="dj-obs"> e1 üzerinde engel</label>
+      </div>
+      <div class="ctl"><button class="b" id="dj-step">Adım</button><button class="b" id="dj-play">▶ Oynat</button><button class="b" id="dj-reset">Baştan</button></div>
+      <svg id="dj" class="svgbox" viewBox="0 0 340 236" style="max-width:620px;margin:0 auto"></svg>
+      <div class="note" id="dj-info"></div>
+    </div>
+    <div class="card side"><h3>A-10 · Wait-for grafiği ve DFS</h3>
+      <svg id="wf" class="svgbox" viewBox="0 0 380 250"></svg>
+      <div class="ctl"><button class="b" id="wf-step">Adım</button><button class="b" id="wf-play">▶ Oynat</button><button class="b" id="wf-reset">Baştan</button></div>
+      <div class="note" id="wf-info"></div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="card grow"><h3>A-09 · İş dağıtıcı ve yaşlandırma: skor = 10·öncelik + min(yaş_s, 60)</h3>
+      <div class="ctl"><button class="b" id="dp-play">▶ Oynat</button><button class="b" id="dp-reset">Baştan</button>
+        <span class="src">Her 4 s'de bir acil iş gelir, her 3 s'de bir robot boşalır. İş 1 normaldir ve t = 0'dan beri bekler.</span></div>
+      <div id="dp"></div>
+      <div class="note" id="dp-info"></div>
+    </div>
+    <div class="card side"><h3>A-06 · Rezervasyon: şerit, kavşak + çıkış şeridi, güvenlik şeridi</h3>
+      <svg id="rs" class="svgbox" viewBox="0 0 380 150"></svg>
+      <div class="ctl"><button class="b" id="rs-play">▶ Oynat</button><button class="b" id="rs-step">Adım</button></div>
+      <div class="note" id="rs-info"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · PROTOKOL -->
+<section id="s-protokol">
+  <h2>Çerçeve, CRC ve parser durum makinesi</h2>
+  <p class="lead">Baytlar <code>rx_stream</code>'den parser'a akar; durum makinesi A-02 ile aynıdır: bozuk çerçevede bir bayt kaydırıp kalan baytları yeniden besler, böylece içerideki sağlam çerçeve kaçmaz. CRC-16/CCITT-FALSE gerçekten hesaplanır. Kaynak: <code>08_Protokol</code> 2–3, <code>07_Algoritmalar</code> A-02/A-03. Yazılmış C kodu, testleri ve C ile birebir aynı davranan adım adım anlatım: <a href="../17_Yazilim/01_crc16_frame/crc16_frame.html" style="color:var(--text)">17_Yazilim/01_crc16_frame</a>.</p>
+  <div class="row">
+    <div class="grow">
+      <div class="card">
+        <h3>Senaryo</h3>
+        <div class="ctl" id="pr-scen"></div>
+        <div class="ctl"><button class="b" id="pr-play">▶ Oynat</button><button class="b" id="pr-step">Bayt</button>
+          <label>Hız <select id="pr-speed"><option value="4">yavaş</option><option value="12" selected>orta</option><option value="40">hızlı</option></select></label></div>
+        <div class="legend" id="pr-legend"></div>
+        <div class="bytes" id="pr-bytes"></div>
+        <div class="fsm" id="pr-fsm"></div>
+        <div class="kv" id="pr-cnt"></div>
+      </div>
+      <div class="card"><h3>Doğrulama sırası (A-03)</h3><div class="fsm" id="pr-val"></div><div class="note" id="pr-valnote">FRAME_OK sonrası sırayla denetlenir; ilk başarısızlık sonucu belirler.</div></div>
+    </div>
+    <div class="side">
+      <div class="card"><h3>CRC test vektörü</h3><div class="kv" id="pr-crc"></div></div>
+      <div class="card"><h3>Parser olayları</h3><div class="log" id="pr-log"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · WATCHDOG -->
+<section id="s-watchdog">
+  <h2>Sağlık denetimi ve IWDG (Hafta 8 tabanlı)</h2>
+  <p class="lead">Her denetlenen task iki zaman tutar: heartbeat (döngü dönüyor) ve ilerleme (iş çıktı). Supervisor 100 ms'de bir saf <code>health_step</code> ile karar verir, yalnız tüm KRİTİK task'lar NORMAL iken IWDG'yi besler. Toparlanma kooperatiftir (istek/onay sayaçları), sınırlıdır; sonra kilitli FAULT ve IWDG reseti. Kaynak: <code>09_Watchdog</code>.</p>
+  <div class="row">
+    <div class="grow">
+      <div class="card">
+        <div class="ctl" id="wd-inj"></div>
+        <div class="ctl"><label>LSI <select id="wd-lsi"><option value="47">47 kHz (en kısa 1,36 s)</option><option value="32" selected>32 kHz (nominal 2,0 s)</option><option value="17">17 kHz (en uzun 3,77 s)</option></select></label>
+          <label>Hız <select id="wd-speed"><option value="0.5">0,5×</option><option value="1" selected>1×</option></select></label>
+          <button class="b" id="wd-pause">❚❚ Duraklat</button><button class="b" id="wd-por">Güç ver (POR)</button><button class="b" id="wd-mclr">MAINT_CLEAR</button></div>
+        <div class="bars" id="wd-bars"></div>
+        <h3>IWDG sayacı</h3>
+        <div class="meter" style="height:20px"><i id="wd-iw"></i><b id="wd-iwt" style="line-height:20px"></b></div>
+        <h3>Son 8 saniye</h3>
+        <canvas id="wd-tl" width="1240" height="170"></canvas>
+        <div class="legend" id="wd-legend"></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card"><h3>Durum</h3><div class="kv" id="wd-state"></div></div>
+      <div class="card"><h3>Reset kaydı (yedek SRAM, CRC'li)</h3><div class="kv" id="wd-rr"></div></div>
+      <div class="card"><h3>Olaylar</h3><div class="log" id="wd-log"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · IMU / DEPREM -->
+<section id="s-imu">
+  <h2>IMU sismik zinciri ve M ölçeği</h2>
+  <p class="lead">1 kHz dinamik ivme (yerçekimi H6 quaternion'u ile çıkarılmış kabul) → DC engelleyici 0,3 Hz → 2. derece Butterworth 20 Hz → |a| → 100 ms kova tepesi → M → seviye makinesi. Süzgeçler gerçekten çalışır. "Masaya vuruş" tek kovayı yükseltir ama seviye değiştirmez (3 kova kuralı). Kaynak: <code>11_IMU_Deprem</code> 3.</p>
+  <div class="card">
+    <div class="ctl">
+      <label>Sallama tepe ivmesi <input type="range" id="im-a" min="-2.3" max="0.7" step="0.01" value="-2"></label><b id="im-av"></b>
+      <label>Frekans <input type="range" id="im-f" min="2" max="8" step="0.5" value="4"></label><b id="im-fv"></b>
+      <button class="b" id="im-tap">Masaya vuruş</button>
+      <button class="b warn" id="im-syn">Sentetik deprem (INJECT QUAKE, M 6,5, 12 s)</button>
+      <button class="b" id="im-pause">❚❚ Duraklat</button>
+    </div>
+    <div class="row">
+      <div class="grow">
+        <h3>|a| süzülmüş (g) ve 100 ms kova tepeleri — son 10 s</h3>
+        <canvas id="im-sig" width="1240" height="190"></canvas>
+        <h3>Kova M değeri ve seviye</h3>
+        <canvas id="im-m" width="1240" height="210"></canvas>
+        <div class="legend" id="im-legend"></div>
+      </div>
+      <div class="side">
+        <div class="kv" id="im-read"></div>
+        <h3>M(P) eşlemesi</h3>
+        <canvas id="im-curve" width="720" height="420" style="width:100%"></canvas>
+        <div class="note">M = min(7, 7 · log10(1 + P/0,01 g) / log10(1 + A_FULL/0,01 g)). "En güçlü sallama" diye kesin bir değer yoktur: ivmeölçer ±16 g'de doyar, M ölçeği de A_FULL'da 7'de kırpılır. A_FULL = 4 g şimdilik tahmini değerdir; kartla elde ölçülüp (DT-01) güncellenir.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · TEST -->
+<section id="s-test">
+  <h2>Test koşulları: ön koşul → hata → beklenen → kanıt</h2>
+  <p class="lead">Kabul (AT), hata enjeksiyonu (FI), deprem (DT), soak (ST) ve watchdog (WD) testlerinin özeti. "Canlandır" düğmesi testi bu sayfadaki ilgili animasyonda başlatır. Tam liste ve rapor biçimi: <code>13_Test_Plani</code>.</p>
+  <div class="card"><h3>Test katmanları</h3><div id="t-layers"></div></div>
+  <div class="chips" id="t-chips"></div>
+  <div class="tgrid" id="t-grid"></div>
+</section>
+
+</main>
+<footer>Kaynak dokümanlar: docs/04_Mimari, 05_RTOS_Nesneleri, 07_Algoritmalar, 08_Protokol, 09_Watchdog, 10_Ekran, 11_IMU_Deprem, 13_Test_Plani. Renkler tek kaynaktan (10_Ekran 2): robot paleti renk körlüğü denetiminden geçmiştir; kimlik ayrıca numara/etiketle verilir.</footer>
+<div class="tooltip" id="tip"></div>
+<script>

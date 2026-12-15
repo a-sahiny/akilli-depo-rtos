@@ -1,0 +1,62 @@
+{
+ "adimlar": [
+  {
+   "id": "PC-K30",
+   "ok": true,
+   "detay": "satırlar [['cmd_q', '0', '1', '16', '0 %'], ['sensor_q', '0', '2', '64', '0 %'], ['diag_q', '0', '-', '16', '0 %'], ['tx_ctrl_q', '0', '6', '32', '0 %']]; not 'HEALTH B, 400 ms'de bir'; sayaçlar 'birleştirilen SENSOR 0 · cmd_q dolu 0 · tx dolu 0 · iz halkasında ezilen 0 · atılan DIAG 0 · iz kilidi zaman aşımı 0 · gecikme kilidi zaman aşımı 0 · ezilen gecikme örneği 0 karar / 3877 rx · sayfaya gelen iz 9'"
+  },
+  {
+   "id": "PC-K31",
+   "ok": true,
+   "detay": "durum 'kart ve PC yeni anahtarda'; yedek SRAM magic 0x4b455931, anahtar 5A11C307…, CRC tutuyor; oturum 0xAC67"
+  },
+  {
+   "id": "PC-K32",
+   "ok": true,
+   "detay": "yeni oturum 0xEFB8; yedek SRAM anahtarı 5A11C307…, CRC tutuyor"
+  },
+  {
+   "id": "PC-K33",
+   "ok": true,
+   "detay": "durum 'kart ve PC yeni anahtarda'; oturum 0xA570; yedek SRAM anahtarı DE3D2A52…, CRC tutuyor"
+  }
+ ],
+ "kayit_bas": {
+  "magic": 1262836017,
+  "key": "DE3D2A523053C9CEBA9810EC43E5C073",
+  "crc": 31907,
+  "crc_ok": true
+ },
+ "kayit_k31": {
+  "magic": 1262836017,
+  "key": "5A11C3079E426BD018F43A852C71E69B",
+  "crc": 49571,
+  "crc_ok": true
+ },
+ "kayit_k32": {
+  "magic": 1262836017,
+  "key": "5A11C3079E426BD018F43A852C71E69B",
+  "crc": 49571,
+  "crc_ok": true
+ },
+ "kayit_k33": {
+  "magic": 1262836017,
+  "key": "DE3D2A523053C9CEBA9810EC43E5C073",
+  "crc": 31907,
+  "crc_ok": true
+ },
+ "sayfa_hatalari": [],
+ "gunluk": "",
+ "kopru": [
+  "kart köprüsü hazır: http://127.0.0.1:8766/pc/pc_kart_modu.html (seri COM6); sayfa kapanınca port kapanır ve köprü çıkar",
+  "kopru: sayfa kapandi; 2 s icinde yeni sayfa gelmezse COM6 kapanacak",
+  "kopru: kopruyu tutan sayfanin akisi koptu; 2 s icinde yeni sayfa gelmezse COM6 kapanacak",
+  "kart köprüsü: sayfa kapandı, COM6 kapatıldı; çıkılıyor"
+ ],
+ "sonuc": {
+  "PC-K30": true,
+  "PC-K31": true,
+  "PC-K32": true,
+  "PC-K33": true
+ }
+}

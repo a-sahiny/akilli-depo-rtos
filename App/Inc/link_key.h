@@ -1,0 +1,6 @@
+/* PC–kart bağlantı anahtarı (K-27, AES-128). Üretildi: tools/gen_link_key.py, kaynak tools/link_key.txt. Elle düzenlemeyin. */
+#pragma once
+
+#include <stdint.h>
+
+static const uint8_t LINK_KEY[16] = { 0xDEU, 0x3DU, 0x2AU, 0x52U, 0x30U, 0x53U, 0xC9U, 0xCEU, 0xBAU, 0x98U, 0x10U, 0xECU, 0x43U, 0xE5U, 0xC0U, 0x73U };

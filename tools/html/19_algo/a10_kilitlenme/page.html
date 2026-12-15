@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · A-10 Kilitlenme: önleme, tespit, çözüm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@@STYLE@@
+.mapwrap{overflow-x:auto;border-radius:10px}
+.mapwrap canvas{min-width:340px}
+.robots{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px;font:12.5px/1.4 var(--mono)}
+@media (min-width:640px){.robots{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.robots div{background:var(--chip);border:1px solid var(--card-line);border-radius:8px;padding:6px 8px;min-width:0;overflow-wrap:anywhere}
+.robots b{display:block}
+.evlog li.wr b{color:var(--amber)}
+.evlog li.cr b{color:#E58A90}
+.evlog li.ok b{color:var(--lime)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font:12.5px/1.4 var(--mono);color:var(--mu)}
+.legend i{display:inline-block;width:22px;height:0;vertical-align:middle;margin-right:6px;border-top:2px solid #E07A80}
+.legend i.sh{border-top:1px dashed #A6B1C4}
+@media (min-width:860px){.grid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header class="band dark hero" style="--acc:var(--magenta)">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="eyebrow">Akıllı Depo · 19 Algoritmalar · A-10 · 05.12.2026</div>
+    <h1>Herkes birbirini beklerse:<br><span>kilitlenme önleme, tespit, çözüm.</span></h1>
+    <p class="lead">Kilitlenme, robotların bir halka halinde birbirinin tuttuğu kaynağı beklemesidir: kimse ilerleyemez. Önce önlenir (kavşak + çıkış birlikte, dar bölge zinciri birlikte: A-06). Önlemenin kapsamadığı durumlar için kart her 100 ms'de kimin kimi beklediğini çizer, halkayı bulur, bir kez sayar ve bir robotu kenara alarak (geri çekilme, dolaşma ya da güvenlik şeridi) halkayı açar. Ayrıca görevli YR'yi ya da arkadakini bekleten duran robot yol verir.</p>
+    <div class="kpis">
+      <div class="kpi"><b><em>@@KPI_CHECKS:deadlock_test@@</em> + <em>5</em></b><span>birim kontrolü + depo senaryosu geçti</span></div>
+      <div class="kpi"><b><em class="cy">@@NUM:dl_js:çağrının@@</em> çağrı</b><span>JS ve C'de satır satır aynı</span></div>
+      <div class="kpi"><b><em>500 ms</em> → ok</b><span>bu kadar BUSY bekleyen bekleme okuna girer</span></div>
+      <div class="kpi"><b><em>0</em> çözümsüz</b><span>300 s iş akışında, önleme açık</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Bölümler"><div class="wrap" id="navWrap"></div></nav>
+
+<section class="band" id="ne" data-name="Ne yapar" style="--acc:var(--magenta);--acc-ink:var(--magenta-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">01</div>
+      <div><div class="eyebrow">Önleme → tespit → çözüm</div><h2>Üç katman</h2></div>
+      <div class="goal"><strong>Kısaca:</strong> önleme her zaman açık (dar bölge zinciri yalnız AT-04 deneyinde kapatılır). Tespit ve çözüm her 100 ms'de koşar ve önlemenin dışında kalan halkaları (ör. çemberde dönen trafik) yakalar. Fiziksel olarak dolu bir kaynak hiçbir zaman zaman aşımıyla boşaltılmaz: robot gerçekten oradadır.</div>
+    </div>
+    <div class="grid c3">
+      <div class="card">
+        <h3>1 · Önleme (A-06)</h3>
+        <ul>
+          <li>Kavşak + çıkış şeridi tek GRANT: robot kavşağın içinde beklemez.</li>
+          <li>Dar bölge (Z1–B2–Z2) zinciri ve bölgeden çıkış tek GRANT: bölgede iki yönden gelen robot karşılaşmaz.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>2 · Tespit (<code>deadlock_find</code>)</h3>
+        <ul>
+          <li>Her GRANT denemesinin sonucu yazılır (<code>deadlock_note</code>): BUSY ise kaynağın sahibi.</li>
+          <li>Ok r → s: r 500 ms'den uzun BUSY bekliyor, beklediği ilk sahipli kaynak s'nin.</li>
+          <li>Her robotun en çok bir oku var: oklar izlenince halkalar ayrıktır, hepsi aynı turda bulunur (8 robotta en çok 4).</li>
+          <li>Aynı üye kümesi 500 ms içinde yeniden görülürse yeniden sayılmaz.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>3 · Çözüm (<code>deadlock_resolve</code>)</h3>
+        <ul>
+          <li>Adaylar sırayla: görevli YR en son, yüksüz önce, düşük öncelik önce, beklemesi en yeni önce, büyük numara önce.</li>
+          <li>Her aday için: dar geçitteyse BACKOFF; değilse DETOUR; olmazsa PULL_OVER. İlk tutan çözüm uygulanır.</li>
+          <li>Hiçbiri olmazsa çözümsüz bir kez sayılır, 100 ms sonra yeniden denenir.</li>
+          <li>Aynı döngü 10 s sürerse son çare: kurtarıcı robot (YR) gelir (K-24, bölüm 04).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="box-what"><b>Ne oluyor?</b>Kart kararını World'e yazar (BACKOFF: yön ve karar düğümü; DETOUR: yeni rota) ve PC'ye ROUTE gönderir; robot ayrılmış ama girmediği kaynakları RELEASE eder ve yeni rotanın ilk adımını ister. PULL_OVER'da kart güvenlik şeridi için GRANT gönderir (gönderimden sonra ayırır); robot ENTER_SAFETY bildirir, arkasındaki araç şeridini bırakır ve en az 1 s orada kalır, sonra güvenlik şeridinin ucundan {kavşak, çıkış} ister.<br><span class="where">Ürün: kartta ctrl_task · P3 · 100 ms turunda deadlock_step; grant_try her denemede deadlock_note</span></div>
+  </div>
+</section>
+
+<section class="band dark" id="lab" data-name="Laboratuvar" style="--acc:var(--cyan)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">02</div>
+      <div><div class="eyebrow">Canlı, kodla eşli</div><h2>Kilitlenme laboratuvarı</h2></div>
+      <div class="goal"><strong>Nasıl kullanılır:</strong> bir senaryo seçin. <b>Oynat</b> depoyu akıtır; <b>Sonraki karar</b> bir sonraki ok, döngü ya da çözüm kararına kadar ilerler; <b>Adım</b> o kararın satırlarını değişkenleriyle gösterir. Haritada her bekleyen robottan beklediği robota ok çizilir: kesikli gri ok yeni bekleme, kırmızı ok 500 ms'yi geçmiş bekleme (döngüye girebilir).</div>
+    </div>
+    <div class="chips" id="scChips" role="group" aria-label="Senaryo"></div>
+    <p class="scnote" id="scNote"></p>
+    <div class="ctl">
+      <button class="btn pri" id="bPlay" type="button">Oynat</button>
+      <button class="btn" id="bStep" type="button">Adım</button>
+      <button class="btn" id="bNext" type="button">Sonraki karar</button>
+      <button class="btn" id="bReset" type="button">Sıfırla</button>
+      <span class="sep"></span>
+      <label class="mu" for="speed">Hız</label>
+      <select class="sel" id="speed"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+    </div>
+    <div class="lab split">
+      <div class="panel">
+        <div class="mapwrap"><canvas class="plot" id="cvMap" aria-label="Depo haritası: robotlar ve bekleme okları"></canvas></div>
+        <div class="legend">
+          <span><i class="sh"></i>bekliyor (&lt; 500 ms)</span>
+          <span><i></i>bekliyor (&gt; 500 ms, okta)</span>
+        </div>
+        <div class="readout">
+          <div class="ro"><b id="roT">0,0 s</b><span>zaman</span></div>
+          <div class="ro"><b id="roC">0</b><span>döngü</span></div>
+          <div class="ro"><b id="roR">0 / 0 / 0</b><span>BACKOFF / DETOUR / PULL</span></div>
+          <div class="ro"><b id="roY">0</b><span>yol verme</span></div>
+          <div class="ro"><b id="roK">0</b><span>kurtarma</span></div>
+          <div class="ro"><b id="roV">0</b><span>ihlal + çözümsüz</span></div>
+        </div>
+        <div class="robots" id="robots"></div>
+        <h3 style="margin-top:14px">Kararlar ve olaylar</h3>
+        <ul class="evlog" id="evLog"></ul>
+      </div>
+      <div class="panel">
+        <h3>Kod: App/Src/deadlock.c</h3>
+        <div class="codev" id="cvCode"></div>
+        <div id="cvVars"></div>
+      </div>
+    </div>
+    <div class="note warn"><b>Modelin sadeleştirmeleri:</b> "Çember trafiği" kurgudur (robotlar şeritlere elle kondu, rotalar elle verildi): normal iş akışında önleme bu halkayı nadiren oluşturur, ama oluşursa çözümün nasıl çalıştığı görülsün diye kuruldu. Mesajlar kayıpsız ve anında iletilir. Kilitlenme, rezervasyon, olaylar ve rota kararları sadeleştirilmedi.</div>
+  </div>
+</section>
+
+<section class="band tint" id="cozum" data-name="Çözümler" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">03</div>
+      <div><div class="eyebrow">Aday başına üç yol</div><h2>BACKOFF, DETOUR, PULL_OVER</h2></div>
+      <div class="goal"><strong>Sıra önemli:</strong> dar geçitteki robot için tek çıkış geri çekilmektir (güvenlik şeridi yok). Koridordaki robot için önce dolaşma denenir (robot işine devam eder), olmazsa güvenlik şeridi (robot bekler ama yolu açar).</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Çözüm</th><th>Ne zaman</th><th>Ne yapılır</th><th>Neden</th></tr></thead>
+      <tbody>
+        <tr><td><b>BACKOFF</b></td><td>Aday dar geçitte (Z1 / Z2)</td><td>Aynı kaynakta yön değişir (dir), karar düğümü girdiği uç olur; rota o dar geçit hariç yeniden planlanır (yol yoksa rota boş: A-09 yolsuz kuralı)</td><td>Tek şerit iki yönlü; güvenlik şeridi yok; geri çekilmeden halka çözülemez</td></tr>
+        <tr><td><b>DETOUR</b></td><td>Önündeki kutu başkasında değil; çekişilen kaynaklar hariç rota var ve yeni rotanın ilk adımı şimdi alınabiliyor</td><td>Rota değişir; robot ayrılmış kaynaklarını bırakıp yeni ilk adımı ister</td><td>Robot işine devam eder; ilk adımı alınamayan dolaşma halkayı açmaz (rota eski haline döner)</td></tr>
+        <tr><td><b>PULL_OVER</b></td><td>Koridor araç şeridi, servis koridoru değil, güvenlik şeridi boş</td><td>Güvenlik şeridine GRANT; robot çekilir, araç şeridi boşalır; en az 1 s bekletilir</td><td>Bekleten şerit boşalır; robot geri birleşmez, güvenlik şeridinin ucundan kavşağa ister</td></tr>
+        <tr><td><b>Yol verme</b></td><td>Döngü olmadan: w 1 s'den uzun bekliyor, önündeki h araç şeridinde duruyor; w görevli YR ya da h yolsuz</td><td>h güvenlik şeridine (görevli YR için servis koridorunda da)</td><td>YR'nin çıkış yolu her zaman açık kalır; yolsuz robot şeridi tutmaz</td></tr>
+      </tbody>
+    </table></div>
+    <h3 style="margin-top:22px">Her kuralın nedeni</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Kural</th><th>Kuralsız görülen hata (depo modelinin soak koşuları, <code>15_Animasyonlu_Mimari</code>)</th></tr></thead>
+      <tbody>
+        <tr><td>Bütün döngüler, her aday</td><td>Tek kurban kaçamayınca döngü kalıcı oldu</td></tr>
+        <tr><td>Aynı döngü bir kez sayılır</td><td>100 ms'de bir yeniden görülen döngü sayacı binlerce kez artırdı</td></tr>
+        <tr><td>Güvenlik şeridi kavşağa açılır, geri birleşme yok</td><td>Güvenlik şeridine çekilmiş robot, engelin önünde takılan robotun tuttuğu şeride dönemedi (deprem tohumu 5'te 166 s takılma)</td></tr>
+        <tr><td>Dar geçitte BACKOFF</td><td>Tek şeritte güvenlik şeridi yok; geri çekilmeden döngü çözülemez</td></tr>
+        <tr><td>Servis koridorunun güvenlik şeridi yalnız YR'ye yol açmak için</td><td>YR'nin çıkış yolu her zaman açık kalır (kullanıcı kararı)</td></tr>
+        <tr><td>YR en son aday</td><td>İlerleme YR'ye bağlıyken YR'yi geri çekmek engelleri kalıcı yaptı</td></tr>
+        <tr><td>DETOUR'un ilk adımı alınabilmeli</td><td>İlk adımı da dolu bir dolaşma halkayı açmaz; robot yalnız yer değiştirip yine bekler</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band dark" id="kurtarma" data-name="Kurtarma" style="--acc:var(--lime)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">04</div>
+      <div><div class="eyebrow">Son çare · K-24</div><h2>Kurtarma: çözülemeyen kilitlenmede YR gelir</h2></div>
+      <div class="goal"><strong>Kullanıcı kararı:</strong> filo 4 taşıyıcı + 2 kurtarıcı (YR1, YR2). YR'ler yalnız acil durumda hareket eder: düşen kutu ya da zemin hasarı (A-15) ve kartın kendi yöntemleriyle 10 s içinde çözülemeyen kilitlenme. Başka hiçbir işte YR kullanılmaz.</div>
+    </div>
+    <div class="box-what"><b>Ne oluyor?</b>Kart her 100 ms'de döngüleri arar ve önce kendi yöntemlerini dener (bölüm 03). Aynı üye kümesiyle aynı döngü 10 s boyunca kesintisiz görülürse kart bir kez kurtarma ister: takılı robotlardan biri seçilir, en yakın boş YR gelir, robotu şeridinden vinçle platformuna alır, en yakın boş parka taşır ve bırakır. Kurbanın şeridi boşalınca öteki robot yoluna devam eder. Vinç ve bırakma sürelerini PC (fizik) sayar; kararların hepsi kartta.</div>
+    <div class="tbl"><table>
+      <thead><tr><th>Adım</th><th>Kim, nerede</th><th>Ne yapılır</th><th>Mesaj</th></tr></thead>
+      <tbody>
+        <tr><td><b>1 · İstek</b></td><td>kart, <code>rescue_check</code> (deadlock.c), 100 ms turunda</td><td>Aynı döngü <code>DL_RESCUE_MS</code> = 10 000 ms sürdüyse bir kez. Kurban: döngüde şeritte duran taşıyıcı (güvenlik şeridi ve park bağlantısı değil). Önce vinç noktası (şeridin arka ucundaki düğüm) boş olanlar, aralarında aday sırası: yüksüz önce, düşük öncelik önce, beklemesi en yeni önce, büyük numara önce. Uygun kurban yoksa istek yok, 100 ms sonra yeniden bakılır.</td><td>iç karar <code>DLA_RESCUE</code></td></tr>
+        <tr><td><b>2 · Atama</b></td><td>kart, <code>qc_rescue_request</code> (quake_ctrl.c)</td><td>Boştaki YR'lerden vinç noktasına yolu en kısa olan seçilir. İkisi de meşgulse istek sıraya girer (en çok 2); YR boşalınca kurtarma engelden önce verilir. Kurban beklerken yerinde tutulur.</td><td>ROUTE amaç 10 RESCUE, ref = kurban</td></tr>
+        <tr><td><b>3 · Vinç</b></td><td>YR vinç noktasına girer (ENTER_NODE); PC 4 s sayar</td><td>Görev WORK fazına geçer. PC'de YR robotu şeritten çekip platformuna alır.</td><td>EVENT 11 RESCUE_LIFTED (a = kurban)</td></tr>
+        <tr><td><b>4 · Kaldırma</b></td><td>kart, <code>qc_rescue_lifted</code> + <code>dispatch_rescued</code></td><td>Kurbanın şeridi ve ayırdığı kaynaklar bırakılır. En yakın boş ve kimseye ayrılmamış park seçilir; kurban "taşınıyor": konumu parkın kavşağı, hedefi park, rotası [park]. İşi yüksüzse iş sıraya döner, yüklüyse parktan sonra devam eder. Kart kurbana {park} GRANT eder; YR'ye kavşağa rota.</td><td>ROUTE RESCUE (YR), GRANT {park} (kurban)</td></tr>
+        <tr><td><b>5 · Bırakma</b></td><td>YR kavşağa girer; PC 2 s sayar</td><td>Görev biter; YR sıradaki işe ya da üssüne döner. Kurban kendi GRANT'ıyla park bağlantısına girer.</td><td>EVENT 12 RESCUE_DROPPED, ROUTE RETURN_BASE</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid c2" style="margin-top:18px">
+      <div class="card">
+        <h3>Kurban taşınırken</h3>
+        <ul>
+          <li>İnanç modeli (A-11) robotu "kesik" sayar: iş atayıcı ona iş vermez, kart onun için GRANT denemez.</li>
+          <li>SENSOR çerçevesi yok sayılır; son görülme her turda tazelenir, robot taşıma sırasında UNKNOWN'a düşmez.</li>
+          <li>Kilitlenme adayı değildir (<code>DlInfo.rescue</code>): çözüm sıradaki adayı seçer.</li>
+          <li>Kart ekranında ve PC'de YR'nin üstünde çizilir; LCD durumları 20 RESCUE, 21 TOW, 22 CARRIED.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Deney anahtarı</h3>
+        <ul>
+          <li>CONFIG flags b0 = <code>resolve_off</code>: kartın kendi çözümünü (BACKOFF, DETOUR, PULL_OVER) kapatır. Yalnız test ve gösteri içindir (SC-DL-06, SIL-11, HIL-11).</li>
+          <li>Normal çalışmada kapalı değildir: önce bölüm 03'teki yollar denenir, 10 s sonra aynı döngü hâlâ varsa kurtarma gelir.</li>
+          <li>Laboratuvarda "Kurtarma: çözüm kapalı, YR gelir" senaryosunu seçip oynatın: 5,6 s'de döngü, 15,6 s'de istek, YR1 R2'yi P1'e taşır.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band neon" id="sinir" data-name="Sınırlar" style="--acc:var(--amber);--acc-ink:var(--amber-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">05</div>
+      <div><div class="eyebrow">Söz verilen ve verilmeyen</div><h2>Ne garanti, ne değil</h2></div>
+      <div class="goal"><strong>Dürüst sınır:</strong> yerel kurallar her yoğun düzende ilerlemeyi garanti etmez. Engel varken ilerleme denetimi (A-15, 30 s STALL) son güvencedir: operatöre bir engel önerilir.</div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>Ölçülen (bu sayfa, depo modeli)</h3>
+        <ul>
+          <li>Önleme açık, 6 robot, 300 s iş akışı: döngü 0, çözümsüz 0, değişmez ihlali 0.</li>
+          <li>Önleme kapalı (AT-04 deneyi): 40 s'de 3 döngü, hepsi BACKOFF ile çözüldü.</li>
+          <li>Kurgulanmış 6'lı çember: 0,6 s'de bulundu, tek DETOUR ile açıldı.</li>
+          <li>Kurtarma (çözüm kapalı): döngü 5,6 s, istek 15,6 s, kurban 37,6 s'de parkta; öteki robot vinçten hemen sonra yoluna devam etti, YR2 hiç hareket etmedi.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Sınanmayan</h3>
+        <ul>
+          <li>Kartta zamanlama ve ctrl_task içinde çağrı (ürün entegrasyonu).</li>
+          <li>Mesaj kaybı ve gecikmeyle birlikte (ROUTE geç ulaşırsa robot eski ilk adımı alabilir; çözüm 100 ms sonra yeniden değerlendirilir).</li>
+          <li>PULL_OVER ile çözülen bir döngü depo senaryosunda kurulmadı; yol yalnız birim testinde (HT-DL-08, 09) sınandı.</li>
+          <li>Kurtarmaya giden YR'nin yolu kapalıysa (ör. düşen kutu) YR yolu açılana kadar bekler; kurtarma görevinde 5 s yasak kuralı (A-15) yoktur.</li>
+          <li>Döngüdeki bütün robotlar kutuda ya da güvenlik şeridindeyse kurban yoktur, kurtarma istenmez.</li>
+          <li>Kurtarma sürerken tam senkron (WORLD_SYNC: bağlantı kopması ya da deprem sonu) ve kurtarma sırasında deprem birlikte sınanmadı; SIL-11 / HIL-11'de senkron yalnız açılışta.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="testler" data-name="Testler" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">06</div>
+      <div><div class="eyebrow">Önce koşullar, sonra kod</div><h2>Test koşulları ve sonuçlar</h2></div>
+      <div class="goal"><strong>Üç katman:</strong> (1) elle kurulan bekleme kayıtları ve dünyalarda C birim testleri, (2) altı depo senaryosu Node'da koşulur ve ölçütleri denetlenir, (3) SC-DL-01..04 ve 06'daki her kilitlenme çağrısı (bekleme kaydı ve 100 ms turu) dünya, modül durumu ve aday bilgisiyle kaydedilir, C'de yeniden oynatılır, satır satır karşılaştırılır. Komut: <code>mingw32-make -C tests/host</code>.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>ID</th><th>Neyi doğrular</th><th>Girdi</th><th>Beklenen / ölçüt</th><th>Yöntem</th><th>Sonuç</th></tr></thead>
+      <tbody>
+        <tr><td class="id">HT-DL-01</td><td>Bekleme kaydı</td><td>BUSY, sahip değişimi, neden değişimi, OK, NONE</td><td>süre sahipte sürer, nedende yeniden başlar; OK/NONE siler</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DL-02</td><td>Eşik</td><td>2'li bekleme</td><td>500 ms'de ok yok, 501 ms'de {1, 2}</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DL-03, 04</td><td>Döngüler</td><td>4'lü + kuyruk; iki ayrık</td><td>{1, 2, 3, 4} (5 yok); {1, 2} ve {3, 4, 5}</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DL-05</td><td>Bir kez sayma</td><td>100 ms aralıkla 5 kez; 601 ms ara</td><td>1; sonra 2</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DL-06</td><td>Aday sırası</td><td>eşit; YR; yüklü; acil; yeni bekleme</td><td>büyük numara; YR en son; yüksüz, düşük öncelik, yeni bekleyen önce</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DL-07</td><td>BACKOFF</td><td>R1 Z1'de (B2 onda), R2 Z2'de</td><td>R2 C2'ye döner, rota B2'siz, bekleme silinir</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DL-08</td><td>DETOUR</td><td>A1→A2 R2'de; kutu dolu; ilk adım dolu</td><td>A0'a dönen rota; DETOUR yok → PULL_OVER; rota eski haline döner</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DL-09</td><td>PULL_OVER</td><td>koridor; güvenlik şeridi dolu; servis koridoru</td><td>güvenlik şeridi, bekletme 999/1000 ms; sıradaki aday</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DL-10</td><td>Çözümsüz</td><td>iki robot kutularda, hedefsiz</td><td>CYCLE + UNRESOLVED bir kez; 100 ms sonra yeniden sayılmaz</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DL-11</td><td>Yol verme</td><td>görevli YR; servis koridoru; yolsuz önündeki; ilerleyen önündeki</td><td>1,0 s'de yok, 1,001 s'de YIELD; servis koridorunda yalnız YR için; ilerleyende yok</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DL-13</td><td>Kurtarma isteği (K-24)</td><td>{R1, R2} koridor şeritlerinde, çözüm kapalı; kurtarılan robot aday</td><td>istek döngüden tam 10 s sonra (10,6 s), tek; kurban yüksüz R1, vinç noktası A0; BACKOFF / DETOUR / PULL_OVER yok; kurtarılan robot aday değil</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-DL-01</td><td>Önleme kapalı</td><td>senaryo "Önleme kapalı: BACKOFF"</td><td>döngüler bulunur, hepsi BACKOFF ile çözülür, ikisi de geçer</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-DL-02</td><td>Önleme açık</td><td>senaryo "Önleme açık: döngü yok"</td><td>döngü 0</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-DL-03</td><td>Çember</td><td>senaryo "Çember trafiği: DETOUR"</td><td>6'lı döngü 0,5–0,8 s'de; R6 DETOUR; herkes hedefinde</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-DL-04</td><td>Görevli YR</td><td>senaryo "Görevli YR'ye yol verme"</td><td>YR1 beklemeye başladıktan 1,0–1,2 s sonra R2 yol verir; YR1 hemen girer</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-DL-05</td><td>Uzun koşu</td><td>senaryo "6 robot, 300 s, iş akışıyla"</td><td>değişmez ihlali 0, çözümsüz 0, her robot iş bitirir</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-DL-06</td><td>Kurtarma</td><td>senaryo "Kurtarma: çözüm kapalı, YR gelir"</td><td>tek döngü, tek istek (döngüden 10 s sonra, ±0,15 s); vinç ve bırakma birer kez; kurban kalkınca R1 0,3 s içinde Z2'ye girer; YR1 üsse döner, YR2 hiç hareket etmez; kartın kendi kararı 0</td><td>depo modeli + YR fiziği (quake_phys.js)</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DL-12</td><td>Sayfa = kod</td><td>SC-DL-01..04 ve 06'daki her çağrı (2710)</td><td>deadlock.js sonucu (kararlar, bekleme kayıtları, görülen döngüler, sayaçlar, rotalar) C ile satır satır aynı</td><td>kayıt + C'de yeniden oynatma</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn"><b>Kaydedilmeyen:</b> 300 s'lik SC-DL-05 kayda alınmadı (dosya boyu); ölçütleri her koşuda denetlenir. <b>Sınanmayan:</b> bölüm 04'teki liste.</div>
+    <div class="lbl">Test çıktısı (make, bu sayfa üretilirken)</div>
+    <pre class="code">@@LOG:deadlock_test@@@@LOG:dl_sc@@@@LOG:dl_js@@</pre>
+  </div>
+</section>
+
+<section class="band tint" id="kod" data-name="Kod" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">07</div>
+      <div><div class="eyebrow">Tam kaynak</div><h2>Kod</h2></div>
+      <div class="goal"><strong>Sayfa kodla birlikte üretilir:</strong> vurgu çapaları C kodunda aranır; kilitlenme modülünün JS'te çağırdığı her çapa tanımlı, tanımlı her çapa kullanılmış olmalı. Kod değişip sayfa yeniden üretilmezse <code>make -C tests/host</code> geçmez.</div>
+    </div>
+    <details><summary><b>deadlock.h</b> · App/Inc/deadlock.h</summary>@@SRC:App/Inc/deadlock.h@@</details>
+    <details><summary><b>deadlock.c</b> · App/Src/deadlock.c (A-10)</summary>@@SRC:App/Src/deadlock.c@@</details>
+    <details><summary><b>deadlock.js</b> · sayfadaki JS eşi</summary>@@SRC:tools/html/19_algo/common/deadlock.js@@</details>
+    <details><summary><b>scen.js</b> · beş senaryo</summary>@@SRC:tools/html/19_algo/a10_kilitlenme/scen.js@@</details>
+    <details><summary><b>deadlock_test.c</b> · host testi</summary>@@SRC:tests/host/deadlock_test.c@@</details>
+    <details><summary><b>test_dl_js.js</b> · senaryo denetimi ve kayıt karşılaştırması</summary>@@SRC:tests/host/test_dl_js.js@@</details>
+  </div>
+</section>
+
+<footer class="band dark" style="--acc:var(--magenta)">
+  <div class="wrap">
+    <p><a href="../algoritmalar_dizini.html">19 · Algoritmalar dizini</a> · <a href="../A06_rezervasyon/A06_rezervasyon_dunya.html">A-06/A-07 Rezervasyon</a> · <a href="../A09_dagitim/A09_is_dagitici.html">A-09 İş dağıtıcı</a> · Tasarım kaynağı: <code>docs/07_Algoritmalar</code> A-10; <code>docs/06</code> 2.14.</p>
+    <p class="mu">Bu dosya üretilmiştir: kaynak <code>tools/html/19_algo/a10_kilitlenme/</code>. Elle düzenlemeyin.</p>
+  </div>
+</footer>
+
+<script>
+const CODE = @@CODE_JSON@@;
+@@JS:common/player.js@@
+@@JS:common/depot.js@@
+@@JS:common/rsv.js@@
+@@JS:common/dispatch.js@@
+@@JS:common/deadlock.js@@
+@@JS:a15_deprem/qc.js@@
+@@JS:common/phys.js@@
+@@JS:common/quake_phys.js@@
+@@JS:common/lab.js@@
+@@JS:a10_kilitlenme/scen.js@@
+@@JS:a10_kilitlenme/page.js@@
+</script>
+</body>
+</html>

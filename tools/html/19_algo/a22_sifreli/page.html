@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · A-22 Şifreli bağlantı: AES-128-GCM (K-27)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@@STYLE@@
+.items{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px;max-height:640px;overflow:auto}
+.items li{background:var(--chip);border:1px solid var(--card-line);border-radius:8px;padding:8px 10px;min-width:0;font:13px/1.45 var(--mono)}
+.items li.done{border-left:4px solid var(--acc)}
+.items li.cur{outline:2px solid var(--acc);outline-offset:-2px}
+.items li>b{display:block;margin-bottom:4px;font:600 14px/1.4 var(--sans);overflow-wrap:anywhere}
+.res>div{overflow-wrap:anywhere}
+.res .ok b{color:var(--lime)}.res .nk b{color:#E58A90}.res .mu b{color:var(--mu)}
+.lbl2{font:12px/1.4 var(--sans);color:var(--mu);margin-top:6px}
+.bytes{display:flex;flex-wrap:wrap;gap:2px;margin:3px 0}
+.bytes span{padding:1px 3px;border-radius:3px;font:12px/1.3 var(--mono)}
+.bytes .sy,.fmap .sy,.lgd .sy{background:#3A2E52;color:#E3DBFF}
+.bytes .ad,.fmap .ad,.lgd .ad{background:#1E3A4A;color:#CDEFFA}
+.bytes .ct,.fmap .ct,.lgd .ct{background:#4A2440;color:#FFD6EE}
+.bytes .hb,.fmap .hb,.lgd .hb{background:#24402F;color:#D3F2DE}
+.bytes .tg,.fmap .tg,.lgd .tg{background:#4A3A1E;color:#FFE7B3}
+.bytes .cr,.fmap .cr,.lgd .cr{background:#3A3F4A;color:#E6EBF2}
+.bytes .v1,.lgd .v1{background:#253247;color:#C8D2E2}
+.bytes .pl,.lgd .pl{background:#2E3B26;color:#E4F2D4}
+.bytes .pt,.lgd .pt{background:#E9F0DE;color:#1F3310;border:1px solid #B9C9A3}
+.bytes .x{box-shadow:inset 0 0 0 2px #F08A92;text-decoration:underline}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font:12.5px/1.4 var(--mono);color:var(--mu)}
+.lgd span{display:inline-flex;align-items:center;gap:6px}
+.lgd i{display:inline-block;width:18px;height:12px;border-radius:3px}
+.wire{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:8px;margin-top:14px;align-items:stretch}
+.wire div{border:1px solid var(--card-line);border-radius:10px;padding:10px 8px;text-align:center;font:700 13px/1.3 var(--mono);background:var(--chip);min-width:0;overflow-wrap:anywhere;transition:border-color .2s,background-color .2s}
+.wire div.on{border-color:var(--acc);background:rgba(163,152,220,.22)}
+.wire div.rx{border-color:var(--amber);background:rgba(226,182,92,.16)}
+.wire small{display:block;font:400 11.5px/1.3 var(--sans);color:var(--mu)}
+table.ends{min-width:0;font:12.5px/1.4 var(--mono);margin-top:6px}
+table.ends th,table.ends td{padding:4px 8px;overflow-wrap:anywhere}
+table.ends td:first-child{font-family:var(--sans)}
+table.ends td.chg{background:rgba(226,182,92,.25)}
+table.kv{min-width:0;font-size:14px}
+table.kv td{overflow-wrap:anywhere}
+table.kv td:first-child{width:40%}
+table.kv .b{margin-left:6px}
+.fmap{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px}
+.fmap div{flex:1 1 auto;min-width:72px;border-radius:8px;padding:8px 10px;font:12px/1.35 var(--mono)}
+.fmap div b{display:block;font-size:13.5px}
+.seq{display:grid;gap:10px;margin-top:18px;grid-template-columns:minmax(0,1fr)}
+.seq .step{border-left:5px solid var(--sc,var(--cyan))}
+.formula{font:700 clamp(15px,2.4vw,20px)/1.5 var(--mono);background:var(--code-bg);color:#EEF2F8;border-radius:10px;padding:14px 16px;margin:12px 0;overflow-wrap:anywhere;border-left:4px solid var(--acc)}
+dl.bnc dt{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){.wire div{transition:none}}
+@media print{.wire,.items{max-height:none}}
+</style>
+</head>
+<body>
+
+<header class="band dark hero" style="--acc:var(--mint)">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="eyebrow">Akıllı Depo · 19 Algoritmalar · A-22 · K-27 · 06.12.2026</div>
+    <h1>PC ile kart arasında<br><span>şifreli ve doğrulanmış bağlantı.</span></h1>
+    <p class="lead">Ürün firmware'inde PC ile kart arasındaki her çerçeve AES-128-GCM ile mühürlenir: yük şifrelenir (hatta okunmaz), başlık ve yük 12 baytlık bir etiketle doğrulanır (tek biti değişen çerçeve atılır), her yönün sayacı yalnız artar (kaydedilip yeniden gönderilen çerçeve atılır). Oturum anahtarı her bağlantıda iki rastgele sayıdan yeniden türetilir. Bu sayfa algoritmayı adım adım anlatır; laboratuvardaki her bayt gerçek JS eşinden (<code>linksec.js</code> + <code>aesgcm.js</code>) gelir ve kartın C koduyla bayt bayt aynıdır (HT-CR-06).</p>
+    <div class="kpis">
+      <div class="kpi"><b><em>@@KPI_CHECKS:cr_ht,cr_sc@@</em> kontrol</b><span>C (mbedTLS), JS ve senaryo testleri geçti; Python ucu da aynı baytları üretiyor</span></div>
+      <div class="kpi"><b><em class="cy">596</em> / <em class="cy">213</em> µs</b><span>kartta en uzun mühürleme / açma (14 HIL koşusu, tick kancalı firmware, 06.12.2026)</span></div>
+      <div class="kpi"><b>+<em>16</em> B</b><span>çerçeve başına: 4 B sayaç + 12 B etiket; yük en çok 101 B</span></div>
+      <div class="kpi"><b><em>0</em> reddedilen</b><span>HIL-01 boyunca etiket, tekrar ve şifresiz sayaçları 0</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Bölümler"><div class="wrap" id="navWrap"></div></nav>
+
+<section class="band" id="gcm" data-name="AES-GCM" style="--acc:var(--mint);--acc-ink:var(--mint-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">01</div>
+      <div><div class="eyebrow">Temel · düz Türkçe</div><h2>AES-128-GCM ne yapar</h2></div>
+      <div class="goal"><strong>Tek cümle:</strong> GCM, AES blok şifresini bir sayaçla çalıştırıp "anahtar akışı" üretir ve yükü onunla karıştırır (gizlilik); başlıkla şifreli yükü bir polinom hesabından geçirip 12 baytlık etiket üretir (bütünlük). İkisi aynı anahtarla, tek geçişte yapılır.</div>
+    </div>
+    <div class="box-what"><b>Ne oluyor?</b>Kartla PC arasındaki USB seri hattı (ST-LINK sanal COM portu) dinlenebilir ve araya girilebilir kabul edilir. Gönderen her çerçeveyi "mühürler": yükü şifreler, başlığı açık bırakır ama etikete katar, sonuna etiketi ekler. Alan uç önce etiketi yeniden hesaplar; tutmazsa çerçeveyi açmadan atar. Kartta bu işi mbedTLS kütüphanesinin AES ve GCM parçaları yapar (<code>App/Vendor/mbedtls</code>), PC tarafında aynı algoritmanın JS eşi <code>aesgcm.js</code>.<br><span class="where">Kartta: parser_task açar, tx_task mühürler · PC'de: pcbrain.js (linksec.js)</span></div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>1 · AES: 16 baytlık kilit</h3>
+        <p>AES-128 bir <b>blok şifredir</b>: 16 baytlık anahtar ve 16 baytlık blok girer, 16 baytlık blok çıkar. İçeride <b>10 tur</b> vardır; her turda dört adım: her bayt sabit bir tablodan değiştirilir (SubBytes, "S-kutusu"), 4 × 4 bayt düzeninde satırlar kaydırılır (ShiftRows), sütunlar karıştırılır (MixColumns; son turda yok), tur anahtarıyla XOR yapılır (AddRoundKey). Anahtardan 11 tur anahtarı türetilir (11 × 16 = 176 B).</p>
+        <p>Anahtarı bilmeyen, çıkan bloktan giren bloğu ya da anahtarı bulamaz. Kartta <code>aes.c</code> (tablolar flash'ta sabit: <code>MBEDTLS_AES_ROM_TABLES</code>), PC'de <code>aesgcm.js</code> <code>encBlock</code>. STM32F746'da AES donanımı yoktur (F756'da var): hesap yazılımla yapılır.</p>
+      </div>
+      <div class="card">
+        <h3>2 · Sayaç kipi (CTR): bloktan akışa</h3>
+        <p>Yükümüz 0 ile 101 bayt arasında, 16'nın katı değil. Çözüm: AES'e yükü değil, bir <b>sayaç bloğunu</b> şifrelet. Sayaç bloğu = IV (12 B) ‖ 32 bitlik blok sayacı. Çıkan 16 bayt "anahtar akışı"dır; yük onunla XOR'lanır. Sonraki 16 bayt için blok sayacı bir artar.</p>
+        <p>Çözerken aynı akış üretilip yine XOR'lanır: GCM çözmede de AES'in şifreleme yönünü kullanır. Şifreli yük düz yükle <b>aynı boydadır</b> (LEN değişmez). Blok sayacı 1 etikete ayrılır (J0 = IV ‖ 00 00 00 01); veri 2'den başlar.</p>
+        <p class="mu">Dikkat, iki ayrı "sayaç" var: GCM'in içindeki 32 bitlik <b>blok sayacı</b> (her 16 baytta bir artar) ve bizim çerçevedeki <b>CTR alanı</b> (her çerçevede bir artar ve IV'nin son 4 baytına yazılır).</p>
+      </div>
+      <div class="card">
+        <h3>3 · GHASH ve etiket</h3>
+        <p>Önce doğrulama anahtarı çıkarılır: H = AES(K, 16 sıfır bayt). Ek doğrulanan veri (AAD, aşağıda) ve şifreli yük 16 baytlık bloklara bölünür (son blok sıfırla doldurulur). Her blok sırayla öncekilerin toplamına XOR'lanır ve H ile <b>GF(2<sup>128</sup>)</b> alanında çarpılır (taşımasız, "polinom çarpımı"); en sonda iki uzunluk (bit cinsinden) aynı şekilde eklenir. Bu hesaba GHASH denir.</p>
+        <p>Etiket = GHASH sonucu XOR AES(K, J0). 16 baytın ilk <b>12'si</b> gönderilir (96 bit: NIST SP 800-38D'nin kısıtsız izin verdiği en kısa boy). Alıcı aynısını hesaplar; tek bit farkı etiketi baştan sona değiştirir. Etiket tutmazsa düz yük hiç verilmez, karşılaştırma sabit sürede yapılır (ilk farklı baytta erken çıkmaz: zamanlamadan bilgi sızmaz).</p>
+      </div>
+      <div class="card">
+        <h3>4 · AAD: okunur ama değiştirilemez</h3>
+        <p><b>AAD</b> (ek doğrulanan veri) şifrelenmez ama etikete girer. Bizde AAD = çerçeve başlığının 11 baytı: VER TYPE LEN SESSION SEQ CTR. Başlık açık kalmak zorunda: çerçeve katmanı LEN'i okuyarak çerçevenin sonunu bulur, alıcı CTR'ye bakarak tekrarı açmadan tanır, iç protokol SEQ'i tekrar algılamada kullanır.</p>
+        <p>Başlık açık olsa da değiştirilemez: SEQ'in ya da TYPE'ın tek biti değişirse etiket tutmaz (SC-CR-03, HT-CR-02). Bedeli: hattı dinleyen mesaj tipini ve boyunu görür (bölüm 09).</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:28px">Sayaç kipinin içi: bir JOB elle şifreleniyor</h3>
+    <div class="box-what"><b>Ne oluyor?</b>Laboratuvardaki SC-CR-02'nin ilk çerçevesi (JOB 501) burada elle şifrelenir: sayaç bloğu AES ile şifrelenir, çıkan akış yükle XOR'lanır. Sonuç <code>linksec.js</code>'in ürettiği çerçevedeki şifreli yükle karşılaştırılır. Değerler sayfa açılırken tarayıcıda hesaplanır; anahtar gösterim anahtarıdır (00 01 … 0F'den el sıkışmayla türetildi), ürün anahtarı değildir.</div>
+    <div class="tbl"><table class="kv"><tbody id="ctrDemo"></tbody></table></div>
+
+    <h3 style="margin-top:28px">Nonce (IV) tekrarı neden felakettir</h3>
+    <div class="note danger"><b>Kural:</b> aynı anahtarla aynı IV <b>hiç iki kez</b> kullanılmaz. Kullanılırsa iki mesaj aynı anahtar akışıyla XOR'lanır: iki şifreli metnin XOR'u iki düz metnin XOR'una eşit olur. Birinin içeriğini bilen (örneğin SENSOR'ün sabit alanları) diğerini okur. Üstelik aynı IV'li iki etiketten doğrulama anahtarı H çözülebilir ve saldırgan sahte etiket üretebilir.</div>
+    <div class="box-what"><b>Ne oluyor?</b>Aşağıda aynı oturum anahtarı ve <b>aynı IV</b> ile iki farklı JOB şifrelendi: C1 XOR C2 = P1 XOR P2 çıkar (yeşil rozet). Son satırda ikinci JOB bizdeki gibi bir sonraki CTR ile şifrelendi: ilişki kaybolur. Bizde aynı (anahtar, IV) çifti üç kuralla imkânsızdır: IV'nin ilk baytı yöndür ('P' PC → kart, 'K' kart → PC), son 4 baytı CTR'dir ve CTR bir yönde hiç geri gitmez, her el sıkışmada K_s yenilenir.</div>
+    <div class="tbl"><table class="kv"><tbody id="nonceDemo"></tbody></table></div>
+
+    <h3 style="margin-top:28px">Terimler</h3>
+    <dl class="bnc">
+      <dt>AES-128</dt><dd>Advanced Encryption Standard, 128 bit (16 B) anahtarlı blok şifre. 16 B girer, 16 B çıkar.</dd>
+      <dt>GCM</dt><dd>Galois/Counter Mode: sayaç kipiyle şifreleme + GHASH ile doğrulama. Çıktısı şifreli yük ve etiket.</dd>
+      <dt>CTR kipi</dt><dd>Counter mode: AES'e sayaç bloğunu şifreletip yükü sonuçla XOR'lama.</dd>
+      <dt>CTR alanı</dt><dd>Bizim çerçevedeki 4 baytlık sayaç: her yönde her çerçevede bir artar; IV'nin son 4 baytı ve tekrar korumasının ölçütüdür.</dd>
+      <dt>GHASH, GMAC</dt><dd>GHASH: etiketi üreten polinom hesabı. GMAC: şifrelenecek verisi boş GCM, yalnız etiket üretir (el sıkışmada kullanılır).</dd>
+      <dt>Etiket</dt><dd>Doğrulama kodu (tag): bizde 12 B. Anahtarı bilmeyen doğru etiketi üretemez.</dd>
+      <dt>IV, nonce</dt><dd>Initialization vector / "bir kez kullanılan sayı": GCM'e her mühürde verilen 12 baytlık değer. Aynı anahtarla tekrar etmemeli.</dd>
+      <dt>AAD</dt><dd>Additional authenticated data: şifrelenmeyen ama etikete giren veri (bizde başlığın 11 baytı).</dd>
+      <dt>ECB</dt><dd>Electronic codebook: AES'in tek bloğu doğrudan şifrelemesi. Bizde yalnız oturum anahtarını türetmek için, tek blok.</dd>
+      <dt>K, K_s</dt><dd>K: uzun dönem anahtar (16 B, iki uçta da gömülü). K_s: oturum anahtarı, her el sıkışmada yeniden türetilir; hatta hiç gitmez.</dd>
+      <dt>N_pc, N_kart</dt><dd>PC'nin ve kartın el sıkışmada ürettiği 8'er baytlık rastgele sayılar (hatta açık giderler).</dd>
+      <dt>HELLO, HELLO_RSP</dt><dd>El sıkışma çerçeveleri: PC → kart ve kart → PC (TYPE 0x01 ve 0x81).</dd>
+      <dt>CRC16</dt><dd>Hata denetim kodu (CRC-16/CCITT-FALSE): gürültüyü yakalar, gizli değildir; saldırıya karşı koruma etikettir.</dd>
+      <dt>Hat maskesi (A1), aday</dt><dd>Çerçevenin ilk 16 baytının anahtardan türeyen bir blokla XOR'lanması: hatta sabit senkron ve okunur başlık kalmaz (bölüm 02). Aday: alıcının önceden kurduğu olası bloklardan biri (8 el sıkışma + 64 oturum = 72).</dd>
+      <dt>SEQ, SESSION</dt><dd>İç protokolün sıra numarası (tekrar algılama, A-04) ve kartın açılışta seçtiği oturum numarası.</dd>
+      <dt>mbedTLS</dt><dd>Açık kaynak kripto kütüphanesi (Apache-2.0). Ondan yalnız AES, GCM, cipher ve platform dosyaları alındı.</dd>
+      <dt>Task, ISR, kuyruk</dt><dd>FreeRTOS görevi; kesme hizmet yordamı; görevler arası mesaj kutusu (bizde <code>ls_mb</code> 1 yerlik "posta kutusu").</dd>
+      <dt>Kritik bölge</dt><dd>Kesmelerin ve görev geçişinin kısa süre kapatıldığı kod parçası (<code>taskENTER_CRITICAL</code>): iki görev aynı anda aynı veriye dokunamaz.</dd>
+      <dt>Heap</dt><dd>Çalışırken istenen bellek (malloc). Bu bağlantı kullanmaz: sabit havuz.</dd>
+      <dt>HT, SC, SIL, HIL</dt><dd>Host testi (PC'de C), sayfa senaryosu (Node), yazılım döngüde (kartın C kodu PC'de), donanım döngüde (gerçek kart).</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="band neon" id="cerceve" data-name="Çerçeve" style="--acc:var(--lime);--acc-ink:var(--lime-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">02</div>
+      <div><div class="eyebrow">frame.c · sürüm 2</div><h2>Şifreli zarf: çerçeve sürüm 2</h2></div>
+      <div class="goal"><strong>Kural:</strong> sürüm 1 çerçeve "iç protokol" olarak kalır; zarf açılınca parser'a sürüm 1 görünümüyle verilir ve 08_Protokol'ün bütün kuralları aynen geçerlidir. Toplam yine en çok 128 B: 2 + 11 + 101 + 12 + 2.</div>
+    </div>
+    <div class="box-what"><b>Ne oluyor?</b>Gönderen önce düz yükü mühürler, sonra <code>frame_encode2</code> başlığı, şifreli yükü ve etiketi dizip CRC16'yı ekler. Alıcıda çerçeve katmanı (<code>frame.c</code>) VER baytına bakıp başlığın 13, kuyruğun 12 + 2 bayt olduğunu anlar, CRC'yi denetler; sağlam çerçeveyi bağlantı katmanına (<code>link_sec.c</code>) verir.</div>
+    <div class="fmap" aria-label="Çerçeve sürüm 2 alanları">
+      <div class="sy"><b>A5 5A</b>SYNC · 2 B</div>
+      <div class="ad"><b>VER = 02</b>1 B</div>
+      <div class="ad"><b>TYPE</b>1 B</div>
+      <div class="ad"><b>LEN</b>1 B · 0..101</div>
+      <div class="ad"><b>SESSION</b>2 B</div>
+      <div class="ad"><b>SEQ</b>2 B</div>
+      <div class="ad"><b>CTR</b>4 B</div>
+      <div class="ct"><b>şifreli yük</b>LEN B</div>
+      <div class="tg"><b>ETİKET</b>12 B</div>
+      <div class="cr"><b>CRC16</b>2 B</div>
+    </div>
+    <div class="lgd">
+      <span><i class="sy"></i>SYNC (kapsam dışı)</span><span><i class="ad"></i>başlık = AAD (açık, etikete girer)</span><span><i class="ct"></i>şifreli yük</span>
+      <span><i class="hb"></i>el sıkışmanın açık gövdesi</span><span><i class="tg"></i>etiket</span><span><i class="cr"></i>CRC (VER..etiket)</span>
+    </div>
+    <h3 style="margin-top:22px">Gerçek bir çerçeve: JOB 501 (SC-CR-02, 32 B)</h3>
+    <div class="card" style="margin-top:10px"><div id="frameEx"></div>
+      <div class="tbl"><table class="kv"><tbody id="frameKv"></tbody></table></div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>IV (12 B) nasıl kurulur</h3>
+        <div class="tbl"><table class="kv">
+          <thead><tr><th>Çerçeve</th><th>IV</th></tr></thead>
+          <tbody>
+            <tr><td>PC → kart</td><td><code>50</code> ('P') ‖ 7 × <code>00</code> ‖ CTR (büyük endian)</td></tr>
+            <tr><td>kart → PC</td><td><code>4B</code> ('K') ‖ 7 × <code>00</code> ‖ CTR</td></tr>
+            <tr><td>HELLO</td><td><code>48</code> ('H') ‖ N_pc (8 B) ‖ <code>00 00 00</code></td></tr>
+            <tr><td>HELLO_RSP</td><td><code>52</code> ('R') ‖ N_kart (8 B) ‖ <code>00 00 00</code></td></tr>
+          </tbody>
+        </table></div>
+        <div class="why"><b>Neden yön baytı:</b> iki yön aynı K_s'i kullanır ve ikisinin CTR'si de 1'den başlar. Yön baytı olmasa PC'nin 1. çerçevesi ile kartın 1. çerçevesi aynı IV'yi alırdı (nonce tekrarı). Ayrıca kartın kendi çerçevesi ona geri yansıtılırsa açılamaz (HT-CR-04 "yön ters").</div>
+      </div>
+      <div class="card">
+        <h3>CTR: her yönde kesin artar</h3>
+        <ul>
+          <li>Gönderen: <code>ctr = son + 1</code>, ilk çerçeve 1. Yeniden gönderilen komut aynı SEQ ama <b>yeni CTR</b> alır (aynı yük, farklı şifreli yük: SC-CR-02).</li>
+          <li>Alıcı: CTR son kabul edilenden büyük değilse açmadan atar (<code>replay</code>). Sayaç atlayabilir (kayıp çerçeve normaldir), geri gidemez.</li>
+          <li>Sayacı yalnız <b>doğrulanmış</b> çerçeve ilerletir: değiştirilmiş bir kopya asıl çerçevenin yolunu kapatamaz (SC-CR-03).</li>
+          <li>Sayaç tükenirse (2<sup>32</sup> − 1) mühürleme durur, yeni HELLO gerekir; saniyede 100 çerçevede bile 16 ay.</li>
+        </ul>
+        <div class="why"><b>CRC neden hâlâ var:</b> CRC ucuzdur ve hat gürültüsünü şifre çözmeden önce yakalar (işlemci harcanmaz, <code>crc_err</code>). Kasıtlı değişikliği yakalamaz: CRC gizli değildir, saldırgan yeniden hesaplar. Onu etiket yakalar (<code>auth_fail</code>).</div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:28px">Hat maskesi (A1, 10.12.2026): hatta sabit A5 5A ve okunur başlık yok</h3>
+    <div class="box-what"><b>Ne oluyor?</b>Yukarıdaki düzende başlık açık giderdi: hattı dinleyen biri senkronu, mesaj tipini ve sıklığını okuyabilirdi. A1 ile gönderen, mühürlenmiş çerçevenin <b>ilk 16 baytını</b> (2 senkron baytı, 11 baytlık başlık ve ardından gelen 3 bayt) 16 baytlık bir <b>maske bloğuyla</b> XOR'lar. Blok anahtardan türer: anahtar altında 16 sıfır baytın GCM anahtar akışı, IV = yön baytı ('P' ya da 'K') ‖ 'M' (0x4D) ‖ 6 sıfır ‖ <code>n</code>. Oturum çerçevesinde anahtar K_s ve <code>n = CTR &amp; 63</code>; el sıkışmada anahtar K ve <code>n = SEQ &amp; 7</code>. Etiket ve CRC maskeden önce, açık baytlar üzerinden hesaplanır; alıcı önce maskeyi açar.<br><span class="where">Kartta: tx_task maskeler (link_sec.c ls_seal_frame), parser_task arar (frame.c, ls_rx_mask) · PC'de: linksec.js + fr_core.js, Python pc/linksec.py + pc/protocol.py</span></div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>Alıcı maskeli çerçeveyi nasıl bulur</h3>
+        <ul>
+          <li>Alıcı olası blokları önceden kurar: 8 el sıkışma bloğu (<code>SEQ &amp; 7</code>) ve 64 oturum bloğu (<code>CTR &amp; 63</code>, "sayaç sınıfı"), toplam 72 <b>aday</b>. Anahtar değişince bir kez kurulur (<code>ls_rx_mask</code>); sayaç ne kadar atlarsa atlasın, çerçevenin adayı bu 72'nin içindedir.</li>
+          <li>Hattaki her bayt çiftini adayların <b>maskeli senkronuyla</b> (blok XOR <code>A5 5A</code>) karşılaştırır. Tutan adayla ilk 16 baytı açar ve başlığı o adayla denetler: VER 2 mi, LEN ≤ 101 mi, <code>CTR</code> (el sıkışmada <code>SEQ</code>) adayın sınıfında mı. Uymayan yorum sessizce bırakılır (<code>mask_miss</code>: çerçeve katmanının tanı sayacı, PC'ye gitmez).</li>
+          <li>Başka anahtarla maskelenmiş çerçeve (yanlış anahtarlı cihaz, kart yeniden başladıktan sonra eski K_s) hatta çerçeve olarak bile bulunmaz: laboratuvardaki "maske" sonucu budur. Maskesiz sürüm 2 çerçeve <code>plain</code> sayılır.</li>
+        </ul>
+        <p class="mu">Testler: HT-CR-08 (hatta <code>A5 5A</code> yok, çerçeve başları her seferinde farklı; araya çöp, bozuk çerçeve ve 22 çerçevelik kayıp girse de 57 sağlam çerçevenin hepsi bulunur), HT-CR-04 (yanlış anahtarlı HELLO hatta bulunmaz).</p>
+      </div>
+      <div class="card">
+        <h3>İki adayın maskeli senkronu aynı olabilir (H-110)</h3>
+        <p><b>Olasılık:</b> maskeli senkron 2 bayttır (65 536 değer). 72 adayda en az biri oturum adayı olan 2 528 çift var: bir oturumda bir çiftin aynı senkronu alma olasılığı yaklaşık <b>%3,8</b> (aşağı yukarı 26 oturumda bir). İki yönün blokları farklı yön baytıyla türer: PC → kart ve kart → PC için ayrı ayrı %3,8.</p>
+        <p><b>Eskiden (10.12.2026'ya kadar):</b> alıcı iki baytı tutan <b>ilk</b> adayı (küçük dizinli) seçiyordu; başlık uymayınca bir bayt ilerliyor, aynı konumdaki öteki adayı hiç denemiyordu. Gölgelenen adayın sayaç sınıfındaki her çerçeve (64 çerçeveden biri) <b>oturum boyunca</b> kayboluyordu; PC'nin yeniden bağlanması yeni HELLO göndermediği için anahtar, dolayısıyla çakışma sürüyordu. Kartta 10.12 turunda 26 oturumdan 4'ünde görüldü: HIL-04, FI-07, AT-01, ST-02-t1 kaldı (PC'de sayaç boşluğu, robotlar durdu, kart SAFE ile senkron isteği arasında döndü; kartta <code>ls_auth_fail</code> ve <code>ls_replay</code> 0).</p>
+        <p><b>Şimdi (H-110, 11.12.2026):</b> bir yorum başlıkta ya da CRC'de kalırsa alıcı <b>aynı konumda</b> senkronu tutan sıradaki yorumu dener: dizin sırasıyla sonraki aday, en sonda maskesiz <code>A5 5A</code>. Yalnız hiçbiri tutmazsa bir bayt ilerler. CRC'de kalan aday yüzünden sıradaki denenirken CRC hatası bekletilir: zincir sağlam çerçeveyle biterse silinir, bitmezse bir kez sayılır (hattaki gerçek gürültü <code>crc_err</code>'de görünmeye devam eder). C (<code>frame.c</code>), JS (<code>fr_core.js</code>) ve Python (<code>pc/protocol.py</code>) aynı sırayla dener. Algoritmanın ayrıntısı: <a href="../../17_Yazilim/01_crc16_frame/crc16_frame.html">17/01 sayfası</a> 5. sekme.</p>
+      </div>
+    </div>
+    <div class="why"><b>Kanıt:</b> HT-CR-10 (gerçek anahtar türetmesiyle çakışan adaylı oturum aranır, bulunan çift 22-40; 64 sınıfın her birinden 2, toplam 128 çerçeve: C, JS ve Python'da 128 / 128; düzeltmeden önce üçünde de 126 / 128, gölgelenen sınıf 32), HT-CR-11 (yanlış aday başlığı geçip CRC'de kalır, sıradaki aday çerçeveyi bulur, CRC hatası 0), HT-CR-12 (doğru adayın çerçevesi hatta bozulur, sırada çakışan aday var: tek CRC hatası). Kartta FI-17 çakışmayı iki yönde zorlar. Eski firmware'de (10.12 derlemesi, 11.12.2026 gece) KALDI: kartın alıcısında aday 48-51, 160 CONFIG'in 158'i cevaplandı, kaybolan sınıf 43 (= 51 − 8). Yeni firmware'de (11.12.2026 gece, ikinci kart turu) GEÇTİ: kartın alıcısında çakışan aday 39-48 (15 el sıkışma denemesinde bulundu), 160 CONFIG'in 160'ı cevaplandı; PC'nin alıcısında aday 31-35 (84 deneme), kartın 2 025 çerçevesi kayıpsız açıldı (bölüm 10).</div>
+  </div>
+</section>
+
+<section class="band" id="elsikisma" data-name="El sıkışma" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">03</div>
+      <div><div class="eyebrow">HELLO · HELLO_RSP</div><h2>El sıkışma: oturum anahtarı nasıl doğar</h2></div>
+      <div class="goal"><strong>Amaç:</strong> iki uç da uzun dönem anahtar K'yi bildiğini kanıtlasın ve hatta hiç göndermeden ortak, her bağlantıda yeni bir oturum anahtarı K_s üretsin. K yalnız el sıkışma etiketlerinde ve K_s türetmede kullanılır; çerçeveler K_s ile mühürlenir.</div>
+    </div>
+    <div class="box-what"><b>Ne oluyor?</b>PC 8 baytlık rastgele N_pc'yi, kart 8 baytlık rastgele N_kart'ı açık gönderir. İkisi de mesajını K ile etiketler (GMAC). Her uç diğerinin etiketini doğrular ve aynı formülle K_s'i hesaplar. Dinleyen biri iki sayıyı da görür ama K olmadan K_s'i bulamaz.<br><span class="where">PC'de: pcbrain.js · Kartta: parser_task (doğrular, K_s hesaplar) ve tx_task (cevaplar)</span></div>
+    <div class="formula">K_s = AES-128(K, N_pc ‖ N_kart)</div>
+    <p>N_pc ve N_kart 8'er bayt: yan yana tam bir AES bloğu (16 B) eder. Bu bloğu K ile tek blok şifrelemek (ECB) 16 baytlık yeni bir anahtar verir. İki uçtan biri bile yeni bir rastgele sayı getirirse K_s yenidir: eski bir oturumun kaydı yeni oturumda işe yaramaz.</p>
+    <div class="seq">
+      <div class="step" style="--sc:var(--cyan)"><h3><span>1 · PC → kart</span>HELLO</h3>
+        <p>VER 2, TYPE 0x01, oturum 0, CTR 0. Açık gövde (11 B): <code>50 01 00</code> ('P', iç protokol sürümü 1, bayrak) + N_pc. Etiket: GMAC, anahtar K, IV = 'H' ‖ N_pc ‖ 000, AAD = başlık ‖ gövde. Çerçeve 38 B.</p>
+        <span class="where">PC'de: pcbrain.js wire → linksec.js helloFrame</span></div>
+      <div class="step" style="--sc:var(--violet)"><h3><span>2 · Kartta, parser_task</span>doğrula, N_kart üret, K_s hesapla</h3>
+        <p><code>ls_board_open</code> → <code>ls_hello_check</code>: etiketi K ile yeniden hesaplar. Tutmazsa: cevap yok, anahtarlar değişmez (<code>auth_fail</code>). Yanlış anahtarla gönderilen HELLO hat maskesinden (A1, bölüm 02) beri buraya gelmez bile: maskesi başka anahtardan olduğu için hatta çerçeve olarak bulunmaz (SC-CR-06). Tutarsa: <code>board_random</code> ile N_kart (donanım rastgele sayı üreteci), <code>ls_board_hello</code> ile K_s. Kartın <b>alan ucu hemen</b> K_s'e geçer; N_pc, N_kart, K_s 1 yerlik posta kutusuna (<code>ls_mb</code>) yazılır.</p>
+        <span class="where">Kartta: parser_task (App/Src/product.c parser_on_frame)</span></div>
+      <div class="step" style="--sc:var(--magenta)"><h3><span>3 · Kart → PC, tx_task</span>HELLO_RSP</h3>
+        <p>tx_task posta kutusundan son doğrulanan HELLO'yu alır, <b>gönderen ucunu</b> K_s'e geçirir ve HELLO_RSP'yi yazar: VER 2, TYPE 0x81, kartın oturumu, CTR 0. Açık gövde: N_kart + 28 B bilgi (yazılım adı ve sürümü, baud, reset bayrakları, önceki reset nedeni …). Etiket: GMAC, K, IV = 'R' ‖ N_kart ‖ 000, AAD = başlık ‖ <b>N_pc</b> ‖ gövde. Çerçeve 63 B.</p>
+        <span class="where">Kartta: tx_task (tx_frame → ls_board_tx)</span></div>
+      <div class="step" style="--sc:var(--amber)"><h3><span>4 · PC</span>doğrula, aynı K_s, iki uç yeni anahtarda</h3>
+        <p><code>helloRspCheck</code> etiketi kendi son N_pc'siyle doğrular: N_pc AAD'de olduğu için <b>başka bir HELLO'nun cevabı reddedilir</b> (eski ya da yolda gecikmiş cevap). Tutarsa aynı K_s hesaplanır, PC'nin gönderen ve alan ucu K_s'e geçer, sayaçlar 0'dan başlar. Bundan sonra iki yön de şifreli.</p>
+        <span class="where">PC'de: pcbrain.js onWire</span></div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Uç</th><th>Ne zaman K_s'e geçer</th><th>Neden bu an</th></tr></thead>
+      <tbody>
+        <tr><td>Kart, alan uç (parser_task)</td><td>HELLO doğrulanınca, hemen</td><td>PC cevabı alır almaz yeni anahtarla gönderir; parser o çerçeveleri açabilmeli. PC beklerken şifreli çerçeve göndermez (yenileme sürüyor).</td></tr>
+        <tr><td>Kart, gönderen uç (tx_task)</td><td>HELLO_RSP'yi gönderirken</td><td>HELLO_RSP K ile etiketlenir (K_s ile değil); ondan önce kuyruktaki çerçeveler PC'nin hâlâ bildiği eski anahtarla gider. Gönderen ucun tek sahibi tx_task: parser ona dokunmaz, posta kutusu aradaki köprüdür.</td></tr>
+        <tr><td>PC, iki uç</td><td>HELLO_RSP doğrulanınca</td><td>Kartın gönderen ucu tam o çerçeveden sonra yeni anahtara geçmiştir.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="why"><b>Ardışık HELLO:</b> PC 300 ms'de cevap alamazsa yeni N_pc ile tekrar gönderir. Posta kutusu üzerine yazıldığı için kartta son doğrulanan HELLO geçerlidir; PC de yalnız son N_pc'sine ait cevabı kabul eder. İki taraf her zaman aynı (N_pc, N_kart) çiftinde buluşur.</div>
+  </div>
+</section>
+
+<section class="band dark" id="lab" data-name="Laboratuvar" style="--acc:var(--violet)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">04</div>
+      <div><div class="eyebrow">Canlı, kodla eşli</div><h2>Şifreli bağlantı laboratuvarı</h2></div>
+      <div class="goal"><strong>Nasıl kullanılır:</strong> bir senaryo seçin. <b>Sonraki gönderim</b> bir çerçeveyi gönderenin ucunda mühürler ve alıcıya verir; cevabı varsa o da karşı uca gider. <b>Adım</b> o gönderimin kod satırlarını değişkenleriyle tek tek gösterir (kart kodu C, PC'nin oturum kararları pcbrain.js; PC'nin mühürleme ve açması C'dekiyle aynı algoritmadır, linksec.js). Sağdaki tablo iki ucun anahtarını, sayaçlarını ve ret sayaçlarını gösterir; değişen hücre sarı.</div>
+    </div>
+    <div class="chips" id="scChips" role="group" aria-label="Senaryo"></div>
+    <p class="scnote" id="scNote"></p>
+    <p class="scnote" id="scPre"></p>
+    <div class="ctl">
+      <button class="btn pri" id="bNext" type="button">Sonraki gönderim</button>
+      <button class="btn" id="bStep" type="button">Adım</button>
+      <button class="btn" id="bAll" type="button">Hepsini gönder</button>
+      <button class="btn" id="bReset" type="button">Sıfırla</button>
+    </div>
+    <div class="wire" aria-label="Gönderen ve alan">
+      <div id="wPc">PC<small>pcbrain.js</small></div>
+      <div id="wMid">hat</div>
+      <div id="wKb">kart<small>parser_task / tx_task</small></div>
+    </div>
+    <div class="lab split">
+      <div class="panel">
+        <div class="lgd">
+          <span><i class="sy"></i>SYNC</span><span><i class="ad"></i>başlık = AAD</span><span><i class="ct"></i>şifreli yük</span><span><i class="hb"></i>el sıkışma gövdesi (açık)</span>
+          <span><i class="tg"></i>etiket</span><span><i class="cr"></i>CRC</span><span><i class="v1"></i>sürüm 1 başlık</span><span><i class="pl"></i>şifresiz yük</span><span><i class="pt"></i>düz yük (uçta)</span>
+        </div>
+        <ul class="items" id="items"></ul>
+      </div>
+      <div class="panel">
+        <h3>Uçlar</h3>
+        <div class="tbl" style="margin-top:6px"><table class="ends">
+          <thead><tr><th>Durum</th><th>PC</th><th>Kart</th></tr></thead>
+          <tbody id="endsBody"></tbody>
+        </table></div>
+        <h3 style="margin-top:14px">Kod: link_sec.c, frame.c, product.c, pcbrain.js</h3>
+        <div class="codev" id="cvCode"></div>
+        <div id="cvVars"></div>
+      </div>
+    </div>
+    <div class="note warn"><b>Gösterim:</b> anahtar HT-CR-04/06'nın test anahtarı (00 01 … 0F), N_pc ve N_kart sabit tohumlu üreteçten: sayfa ve test (<code>tests/host/test_cr_sc.js</code>) her açılışta aynı baytları görür. Sadeleştirilmedi: mühürleme, açma, el sıkışma ve çerçeve katmanı gerçek JS eşleridir (<code>linksec.js</code> + <code>aesgcm.js</code> = <code>link_sec.c</code> + mbedTLS, <code>fr_core.js</code> = <code>frame.c</code>). Kartın yapıştırıcısı (parser / tx sırası) ve PC'nin oturum kararı <code>scen.js</code>'te C ve pcbrain.js ile aynı sırada yazılıdır. Ctrl yerine sabit karar: güvenilir komuta ACK, SENSOR'e cevap yok.</div>
+  </div>
+</section>
+
+<section class="band tint" id="ret" data-name="Ret" style="--acc:var(--magenta);--acc-ink:var(--magenta-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">05</div>
+      <div><div class="eyebrow">Sayaçlar · HEALTH B</div><h2>Reddedilen çerçeveler ve sayaçları</h2></div>
+      <div class="goal"><strong>Kural:</strong> reddedilen çerçeveye cevap yoktur, NACK da yok (saldırgana bilgi verilmez) ve hiçbir yan etkisi olmaz. Her ret yolunun kendi sayacı vardır; kart sayaçları HEALTH sayfa B'de PC'ye gider.</div>
+    </div>
+    <div class="box-what"><b>Ne oluyor?</b>Kartta <code>ls_open_frame</code> denetimleri ucuzdan pahalıya sıralar: önce sürüm, sonra anahtar var mı, sonra CTR; şifre çözme (en pahalısı) en sonda. Tekrar edilen bir çerçeve için işlemci harcanmaz.</div>
+    <div class="tbl"><table>
+      <thead><tr><th>Sayaç</th><th>Ne zaman</th><th>Nerede sayılır, nerede görünür</th><th>Senaryo</th></tr></thead>
+      <tbody>
+        <tr><td class="id">crc_err</td><td>CRC tutmadı (hat gürültüsü ya da kesik çerçeve)</td><td>çerçeve katmanı (<code>frame.c</code>); şifre çözmeye gelmez</td><td>SC-CR-03 · 3</td></tr>
+        <tr><td class="id">plain</td><td>VER 1: şifresiz çerçeve</td><td><code>ls_rx.plain</code>; HEALTH B <code>ls_plain</code> (nokey ile toplam)</td><td>SC-CR-05 · 3</td></tr>
+        <tr><td class="id">nokey</td><td>oturum anahtarı yok (kart yeni açıldı, PC henüz HELLO göndermedi)</td><td>alan uç: <code>ls_rx.nokey</code> → HEALTH B <code>ls_plain</code>; gönderen uç: <code>ls_tx.nokey</code> (çerçeve yazılmaz, tx "işlendi" sayar)</td><td>SC-CR-05 · 1 (gönderen uç). Alan uçta eski anahtarla gelen çerçeve hat maskesinden (A1) beri hatta bulunmaz, açmaya gelmez: SC-CR-05 · 2 "maske"</td></tr>
+        <tr><td class="id">replay</td><td>CTR son kabul edilenden büyük değil</td><td><code>ls_rx.replay</code>; HEALTH B <code>ls_replay</code></td><td>SC-CR-04 · 3, 6</td></tr>
+        <tr><td class="id">auth_fail</td><td>etiket tutmadı (değiştirilmiş çerçeve, yanlış anahtar, yanlış yön) ya da HELLO'nun etiketi tutmadı</td><td><code>ls_rx.auth_fail</code>; HEALTH B <code>ls_auth_fail</code>. PC'de <code>b.ls.rx.authFail</code></td><td>SC-CR-03 · 1, 2; SC-CR-07 (PC'de). SC-CR-06'nın yanlış anahtarlı HELLO'su A1'den beri hatta bulunmaz ("maske", kartta auth_fail 0)</td></tr>
+        <tr><td class="id">rspBad</td><td>PC: HELLO_RSP doğrulanamadı (yanlış anahtar ya da başka HELLO'nun cevabı)</td><td>PC <code>b.ls.rspBad</code> ve günlükte "HELLO_RSP doğrulanamadı"</td><td>SC-CR-07 · 1</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>HEALTH sayfa B'deki alanlar</h3>
+        <ul>
+          <li><code>ls_seal_max</code>: tx_task'ta <code>ls_board_tx</code>'in en uzun süresi (µs, HELLO_RSP hariç).</li>
+          <li><code>ls_open_max</code>: parser_task'ta açılan çerçeve için <code>ls_board_open</code>'ın en uzun süresi.</li>
+          <li><code>ls_auth_fail</code>, <code>ls_replay</code>, <code>ls_plain</code> (= plain + nokey).</li>
+        </ul>
+        <p class="mu">Her sayacın tek yazarı var (alan uç parser_task, gönderen uç tx_task); HEALTH'i hazırlayan görev 32 bitlik kelimeyi tek okumayla alır, bölünmez.</p>
+      </div>
+      <div class="card">
+        <h3>Bring-up firmware'i şifresiz kalır</h3>
+        <p>Faz 1 bring-up firmware'i (<code>APP_PROFILE_BRINGUP</code>: tezgâh testleri, ekran demosu) sürüm 1 konuşur, şifresizdir; tests/hil/bringup.py onunla çalışır. Ürün firmware'i sürüm 1 çerçeveyi <b>hiç</b> almaz (<code>plain</code>): şifresiz bir araç ya da saldırgan ürün kartına komut veremez.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="kartta" data-name="Kartta" style="--acc:var(--amber);--acc-ink:var(--amber-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">06</div>
+      <div><div class="eyebrow">RTOS yerleşimi · bellek · anahtar</div><h2>Kartta nerede, hangi bellekle</h2></div>
+      <div class="goal"><strong>Kural:</strong> her ucun tek sahibi bir görevdir: alan uç (<code>ls_rx</code>) parser_task'ın, gönderen uç (<code>ls_tx</code>) tx_task'ın. Paylaşılan tek şey mbedTLS'in bellek havuzu: kritik bölgeyle kilitli. Çalışırken heap kullanılmaz.</div>
+    </div>
+    <div class="box-what"><b>Ne oluyor?</b>UART'tan gelen baytlar parser_task'ta çerçeveye dönüşür; parser zarfı açar ve iç protokole düz sürüm 1 görünüm verir. Ctrl'un kararları tx_task'a gelir; tx her çerçeveyi göndermeden hemen önce mühürler. Yeni oturum parser'da doğar (HELLO), gönderen uca 1 yerlik posta kutusuyla geçer.<br><span class="where">Kartta: App/Src/product.c (görevler), App/Src/link_sec.c (bağlantı), App/Src/frame.c (çerçeve)</span></div>
+    <div class="pipe">
+      <div class="stage"><b>UART RX ISR</b>DMA halkasından baytlar <code>rx_stream</code>'e (A-01).</div>
+      <div class="stage"><b>parser_task · ls_rx</b><code>frame_push</code> → <code>ls_board_open</code>: HELLO'yu doğrular ya da çerçeveyi açar; atılanın yan etkisi yok. HELLO'da N_kart, K_s, <code>ls_mb</code>.</div>
+      <div class="stage"><b>iç protokol</b><code>protocol_route</code> (A-03) sürüm 1 görünümü alır: SENSOR → <code>sensor_q</code>, komut → <code>cmd_q</code>, HELLO → HELLO_RSP isteği.</div>
+      <div class="stage"><b>ctrl_task</b>Kararlar (GRANT, ROUTE, ACK …) → <code>tx_ctrl_q</code>. Bağlantıdan habersiz.</div>
+      <div class="stage"><b>tx_task · ls_tx</b><code>ls_board_tx</code>: HELLO_RSP ise posta kutusundan K_s alır, değilse mühürler; sonra UART TX DMA.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Nesne</th><th>Boy</th><th>Sahibi</th><th>Neden böyle</th></tr></thead>
+      <tbody>
+        <tr><td><code>ls_rx</code>, <code>ls_tx</code> (LsEnd)</td><td>iki GCM bağlamı + sayaçlar</td><td>parser_task, tx_task</td><td>Tek yazar: kilit gerekmez. Her uçta uzun dönem anahtar (yalnız el sıkışma etiketi) ve oturum anahtarı.</td></tr>
+        <tr><td><code>ls_mb</code></td><td>1 × 32 B (N_pc, N_kart, K_s)</td><td>parser yazar, tx okur</td><td><code>xQueueOverwrite</code>: ardışık HELLO'da sonuncusu geçerli; tx beklemeden alır (zaman aşımı 0).</td></tr>
+        <tr><td><code>ls_pt</code></td><td>101 B</td><td>parser_task</td><td>Açılmış yük; <code>protocol_route</code> kuyruğa değerle kopyalar.</td></tr>
+        <tr><td>Bellek havuzu</td><td>4 blok × 296 B = 1184 B</td><td>ikisi; <code>taskENTER_CRITICAL</code> ile kilitli</td><td>Parser ve tx aynı anda anahtar kurabilir (HELLO). Kilit <code>ls_set_lock</code> ile scheduler başlamadan kurulur.</td></tr>
+        <tr><td>AES bağlamı (<code>ls_session_key</code>)</td><td>280 B, yığında</td><td>parser_task</td><td>Tek blok için; işi bitince silinir (anahtar çizelgesi bellekte kalmaz).</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>Statik havuz: malloc yok, deterministik</h3>
+        <p>mbedTLS'in GCM bağlamı anahtar kurulurken alttaki AES bağlamını (280 B) <code>mbedtls_calloc</code> ile ister. <code>App/Inc/mbedtls/config.h</code> bunu <code>ls_calloc</code> / <code>ls_free</code>'ye yönlendirir: 296 baytlık 4 bloktan oluşan sabit havuz (<code>LS_POOL_N</code> 4). Kartta 4 GCM bağlamı var (parser: uzun dönem + oturum; tx: aynı), yeniden anahtarlamada eski blok önce bırakılır, sonra alınır: tepe 4'te kalır.</p>
+        <p>Havuz dolarsa <code>ls_calloc</code> NULL döner, mbedTLS hata kodu verir, uç "anahtarsız" kalır (<code>nokey</code>): çökme yok, heap'e düşme yok (HT-CR-05). Sayı ve boy sabit: aynı girdi aynı belleği kullanır (K-31).</p>
+      </div>
+      <div class="card">
+        <h3>mbedTLS'ten yalnız gereken kadar</h3>
+        <p>mbedTLS 2.16.2, yerel STM32CubeF7 V1.17.4 paketinden (indirme yapılmadı), Apache-2.0. Alınan 6 kaynak: <code>aes.c</code>, <code>gcm.c</code>, <code>cipher.c</code>, <code>cipher_wrap.c</code> (GCM alttaki AES'e cipher katmanıyla ulaşır), <code>platform.c</code>, <code>platform_util.c</code> (bellek yönlendirme, güvenli silme). Hiçbiri değiştirilmedi; yalnız <code>config.h</code> yazıldı. TLS, X.509, RSA, özet fonksiyonları ve rastgele sayı üreteci modülleri alınmadı.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:28px">Anahtar nereden gelir</h3>
+    <div class="box-what"><b>Ne oluyor?</b>Uzun dönem anahtar K tek bir metin dosyasında tutulur: <code>tools/link_key.txt</code> (32 onaltılık hane = 16 B). <code>tools/gen_link_key.py</code> onu üç dile yazar: kart için <code>App/Inc/link_key.h</code>, PC sayfası için <code>tools/html/19_algo/common/link_key.js</code>, Python test araçları için <code>pc/link_key.py</code>. Bu üç dosya elle düzenlenmez.</div>
+    <div class="steps">
+      <div class="step"><h3><span>Adım 1</span>Var olan anahtarı üç dosyaya yaz</h3>
+        <div class="box-what"><b>Ne oluyor?</b>Betik <code>tools/link_key.txt</code>'i okur, 32 onaltılık hane mi diye denetler ve üç dosyayı yeniden yazar. Karta bir şey yazmaz.</div>
+        <span class="where">PC'de (PowerShell)</span>
+<pre><code># Deponun kök klasörüne geçilir (kendi klonunuzun tam yolu; bu projede):
+cd C:\Users\Asus\Documents\GitHub\RTOS_Final_Project
+# tools\link_key.txt'teki anahtar C, JS ve Python dosyalarına yazılır:
+python tools\gen_link_key.py</code></pre>
+        <p><b>Beklenen sonuç:</b> <code>anahtar yazıldı: App/Inc/link_key.h, tools/html/19_algo/common/link_key.js, pc/link_key.py</code>. <b>Olmazsa:</b> "link_key.txt: 32 onaltılık hane olmalı" hatası: dosyada boşluksuz tam 32 karakter (0–9, A–F) olmalı.</p></div>
+      <div class="step"><h3><span>Adım 2</span>Yeni anahtar (gerekirse)</h3>
+        <div class="box-what"><b>Ne oluyor?</b><code>--new</code> seçeneği Python'un <code>secrets</code> modülüyle yeni 16 baytlık rastgele anahtar üretir, <code>tools/link_key.txt</code>'in üzerine yazar, sonra Adım 1'deki üç dosyayı yazar. Eski anahtar geri gelmez. Kart eski anahtarı taşımaya devam eder: firmware yeniden derlenip yüklenene kadar PC ile kart konuşamaz.</div>
+        <span class="where">PC'de (PowerShell)</span>
+<pre><code># Deponun kök klasöründe:
+cd C:\Users\Asus\Documents\GitHub\RTOS_Final_Project
+# Yeni rastgele anahtar üretilir ve üç dosyaya yazılır:
+python tools\gen_link_key.py --new
+# PC kart modu sayfası (pc\pc_kart_modu.html) anahtarı gömer: yeniden üretilir:
+python tools\html\build.py PC-K</code></pre>
+        <p><b>Sonra:</b> firmware STM32CubeIDE'de yeniden derlenir (Project → Build) ve karta yüklenir (Run). <b>Beklenen sonuç:</b> PC kart modunda bağlanınca günlükte "oturum 0x…" görünür. <b>Olmazsa:</b> PC 300 ms'de bir HELLO gönderir ama cevap gelmez: kart eski anahtarla çalışıyordur (yükleme yapılmamış ya da eski <code>link_key.h</code> ile derlenmiş).</p></div>
+    </div>
+    <div class="note danger"><b>Sınır (kullanıcı kararı, 06.12.2026):</b> anahtar depoda duruyor; bu bir gösterim projesi. Depoya erişen herkes K'yi bilir: o kişi HELLO yapıp oturum açabilir, kaydedilmiş eski trafiği de çözebilir (N_pc ve N_kart hatta açık gittiği için K_s hesaplanır). Gerçek bir üründe anahtar depoda olmaz, her cihazın anahtarı farklı olur, kartta okumaya kapalı bellekte tutulur ve oturum anahtarı açık anahtarlı bir anlaşmayla (örneğin ECDH) kurulur.</div>
+  </div>
+</section>
+
+<section class="band amber" id="pc" data-name="PC" style="--acc:var(--amber);--acc-ink:#4A3500">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">07</div>
+      <div><div class="eyebrow">pcbrain.js · yenileme</div><h2>PC tarafı: sessizlik, yenileme, aynı mı yeni mi</h2></div>
+      <div class="goal"><strong>Kural:</strong> PC 2 s boyunca hiç doğrulanmış çerçeve görmezse HELLO'yu yeniler (kart HEALTH'i saniyede 5 kez gönderir: 2 s ≈ 10 kayıp HEALTH). HELLO_RSP gelmezse 300 ms'de bir, her seferinde yeni N_pc ile tekrar eder.</div>
+    </div>
+    <div class="box-what"><b>Ne oluyor?</b>Kart yeniden başladıysa oturum anahtarı RAM'deydi ve silindi: PC'nin eski anahtarla gönderdikleri kartta açılmaz, kart da PC'ye bir şey gönderemez (anahtarı yok). PC bunu sessizlikten anlar ve el sıkışmayı yeniler. HELLO_RSP'deki oturum numarası kartın yeniden başlayıp başlamadığını söyler.<br><span class="where">PC'de: tools/html/19_algo/common/pcbrain.js (PC kart modu sayfası ve SIL/HIL testleri aynı dosyayı kullanır)</span></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Durum</th><th>PC ne yapar</th><th>Neden</th></tr></thead>
+      <tbody>
+        <tr><td>Açılış, oturum yok</td><td>HELLO; cevap yoksa 300 ms'de bir yeni N_pc ile</td><td>HELLO ya da cevabı kaybolmuş olabilir</td></tr>
+        <tr><td>HELLO_RSP doğrulandı</td><td>K_s; gönderen ve alan uç yeni anahtarda, sayaçlar 0; oturum kaydedilir</td><td>bölüm 03</td></tr>
+        <tr><td>Çalışırken</td><td>her doğrulanmış çerçeve "son doğrulanmış an"ı yeniler</td><td>doğrulanmamış (değiştirilmiş, tekrar) çerçeve bağlantıyı canlı göstermez</td></tr>
+        <tr><td>2 s doğrulanmış çerçeve yok</td><td>oturumu kapatır; kendi robotlarını bağlantı STOP'uyla durdurur; önceki oturumu not eder; HELLO'yu yeniler. Yenileme sürerken şifreli çerçeve göndermez, bekleyen komutların deneme hakkı harcanmaz</td><td>kartın alan ucu yeni anahtara geçmiş olabilir: eski anahtarlı çerçeve boşa gider ve reddedilen sayılır</td></tr>
+        <tr><td>Cevap, <b>aynı</b> oturum</td><td>kaldığı yerden sürer: bekleyen komutlar ve GRANT aynası korunur, yalnız PC'nin durdurduğu robotlar bırakılır (kartın kendi STOP'ları kalır)</td><td>kart yeniden başlamamış, yalnız bağlantı kesilmiş (SC-CR-07)</td></tr>
+        <tr><td>Cevap, <b>farklı</b> oturum</td><td>kart yeniden başlamış: bekleyen komutlar silinir (yeni kartta STALE_SESSION olurdu), GRANT aynası silinir; kart açılış senkronu ister (SYNC_REQ BOOT); HELLO_RSP'deki reset bayrakları ve önceki neden gösterilir. STOP kuşak kayıtları da sıfırlanır: robot başına son görülen STOP kuşağı (<code>seenStop</code> 0) ve RESUME ile kaldırılan STOP kuşağı (<code>resumedStop</code> −1) (H-121, 13.12.2026)</td><td>SC-CR-05. Yeni kartın STOP kuşağı 1'den başlar; eski oturumun kayıtları kalırsa yeni kartın ilk operatör STOP'u "RESUME'dan önce yola çıkmış tekrar" sayılıp yok sayılabiliyordu (SIL-28: düzeltmesiz R1 STOP'u yok sayıp yürüdü). Aynı oturumda ve LINK / RECOVERY senkronunda sıfırlanmaz: orada kartın STOP sayacı sürer</td></tr>
+        <tr><td>Kart tam senkron istedi (SYNC_REQ BOOT, LINK ya da RECOVERY)</td><td>cevabı gelmemiş giriş olayları (ENTER_LANE, ENTER_NODE, ENTER_SAFETY) ve RELEASE'ler bekleyenlerden düşürülür (sayaç <code>staleDropped</code>); GRANT kuşak kayıtları (robot başına son görülen GRANT kuşağı <code>seenGrant</code> ve ROUTE ile bırakılmış kuşak <code>dropGen</code>) ve GRANT aynası silinir, kuşak 1'den yeniden başlar (H-115, 13.12.2026)</td><td>Kart senkronda GRANT kuşağını ve olay sırasını sıfırlar; aynı SEQ ile yeniden gönderilen eski ENTER kural dışı giriş sayılıp kartı SAFE + RECOVERY senkronuna sokuyordu (SIL-23). Robotun yeri ve kaynakları zaten senkronun anlık görüntüsünde</td></tr>
+        <tr><td>Bir EVENT ya da RELEASE 3 denemede (150 ms arayla) cevapsız kaldı</td><td>olay atılır; robotlar durur, PC 1,2 s susar (<code>RELINK_QUIET_MS</code>): kart PC'yi 500 ms duymayınca SAFE'e geçer, dönüşte tam senkron ister (H-118, 13.12.2026); kesinti başına bir kez: o an tükenmiş bütün EVENT / RELEASE'ler birlikte kayıp sayılır, 5 s içinde yeni sessizlik kurulmaz (H-123, SIL-29). Kartın şifreli sayacında boşluk görülünce de aynı yol izlenir</td><td>Kartın dünyası PC'ninkinden ayrıldı: atılıp devam edilseydi sonraki olaylar kartta ihlal sayılırdı. Bekleyen bayat olaylar senkronda düşer (bir üst satır)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="why"><b>Kartın kendi bekçisi ayrı:</b> kart PC'den 500 ms çerçeve gelmezse kendi tarafında bağlantı kaybı sayar ve robotları güvenli duruma alır (A-14, 08_Protokol). PC'nin 2 s kuralı yalnız şifreli oturumu yenilemek içindir; güvenliği o sağlamaz.</div>
+  </div>
+</section>
+
+<section class="band dark" id="maliyet" data-name="Maliyet" style="--acc:var(--cyan)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">08</div>
+      <div><div class="eyebrow">Kartta ölçüldü</div><h2>Ne kadar sürer, ne kadar yer kaplar</h2></div>
+      <div class="goal"><strong>Ölçüm (HIL-01..14, tick kancalı firmware, 06.12.2026):</strong> 14 ürün koşusunda HEALTH B'nin gösterdiği en uzun süreler ve ret sayaçları; FI-15'te saldırı çerçeveleriyle. Süreler TIM2'nin mikrosaniye sayacıyla, ölçülen çağrının hemen öncesi ve sonrası arasında alınır.</div>
+    </div>
+    <div class="regs">
+      <div class="reg"><b>596 µs</b><span>en uzun mühürleme (tx_task, <code>ls_seal_max</code>, HIL-09); koşuların çoğunda 265–280 µs, tipik ~260 µs. tx önceliği 2: araya giren task'lar süreye girer (tick kancasından önceki 13 koşuda en çok 479 µs; ctrl turları artık tick sınırına hizalı ve tx'in aralığına daha sık denk geliyor)</span></div>
+      <div class="reg"><b>213 µs</b><span>en uzun açma (parser_task, öncelik 4, <code>ls_open_max</code>; önceki 13 koşuda 216 µs)</span></div>
+      <div class="reg"><b>0</b><span>reddedilen (13 HIL koşusu): auth_fail, replay, plain. FI-15'te saldırılar: replay +1, auth_fail +2, plain +1, hiçbirine cevap yok</span></div>
+      <div class="reg"><b>+16 B</b><span>çerçeve başına (4 B CTR + 12 B etiket); 1 Mbaud'da +160 µs hat süresi</span></div>
+      <div class="reg"><b>101 B</b><span>en büyük yük (sürüm 1'de 117): TRACE 7 kayıt, LAT 24 örnek, WORLD_SYNC parçaları buna göre</span></div>
+      <div class="reg"><b>1184 B</b><span>mbedTLS havuzu (4 × 296 B, statik); heap 0</span></div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>Bu sayılar nasıl okunur</h3>
+        <ul>
+          <li>Değerler <b>üst sınırdır</b>, ortalama değil: ölçülen aralıkta daha yüksek öncelikli bir görev ya da kesme araya girerse o süre de eklenir.</li>
+          <li>Mühürleme süresi HELLO_RSP'yi içermez (o K ile GMAC'tir); açma süresi yalnız açılan çerçevelerde ölçülür (atılanlar daha kısa sürer).</li>
+          <li>216 MHz Cortex-M7, AES yazılımla (tablolar flash'ta). En büyük çerçeve 101 B: 7 AES bloğu yük + 2 blok (H ve etiket) + GHASH.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Şifreli bağlantıyla geçen sistem testleri</h3>
+        <ul>
+          <li><b>SIL-01..13</b> (host): kartın C kodu PC'de, pcbrain.js ile şifreli konuşarak bütün depo senaryolarını geçti.</li>
+          <li><b>HT-DET-01</b>: SIL-01, 08 ve 13 iki kez koşulur, bayt bayt aynı çıkar (N_pc ve N_kart SIL'de tohumlu: K-31 determinizm).</li>
+          <li><b>HIL-01</b> (kart): ret sayaçları 0, yukarıdaki süreler.</li>
+        </ul>
+        <p class="mu">Komut: <code>mingw32-make -C tests/host</code> (SIL ve HT-DET dahil). HIL kartta koşar, bu sayfanın günlüğünde değildir.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band neon" id="sinirlar" data-name="Sınırlar" style="--acc:var(--lime);--acc-ink:var(--lime-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">09</div>
+      <div><div class="eyebrow">Dürüst sınırlar</div><h2>Neyi korur, neyi korumaz</h2></div>
+      <div class="goal"><strong>Korur:</strong> gizlilik (yük okunmaz), bütünlük (başlık, yük ya da etiketteki tek bit değişikliği reddedilir), tekrar koruması (kaydedilen çerçeve yeniden kabul edilmez), anahtarı bilmeyenin oturum açmaması. <strong>Bundan fazlasını korumaz:</strong></div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Sınır</th><th>Ne demek</th><th>Neden kabul edildi</th></tr></thead>
+      <tbody>
+        <tr><td>İleri gizlilik yok</td><td>K bir gün ele geçerse kaydedilmiş bütün eski trafik çözülür: N_pc ve N_kart hatta açık, K_s = AES(K, N_pc ‖ N_kart) hesaplanır.</td><td>Açık anahtarlı anlaşma (ECDH) kart tarafında ayrı kütüphane ve el sıkışmada ek süre ister; gösterim projesinde gereksinim değil.</td></tr>
+        <tr><td>Anahtar depoda</td><td>Depoya erişen herkes K'yi bilir (bölüm 06).</td><td>Kullanıcı kararı (06.12.2026).</td></tr>
+        <tr><td>Hizmet engelleme önlenmez</td><td>Gürültü, hattı kesmek, çerçeve silmek iletişimi durdurur. Eski bir HELLO'yu yeniden gönderen biri kartı yeni anahtara geçirir: PC ile kart birbirini açamaz, PC 2 s sonra yeniden el sıkışır (SC-CR-07). Okuma ya da değiştirme yok, kayıp süre.</td><td>Bir seri hatta engellenemez. Kart kendi bekçisiyle robotları güvenli duruma alır.</td></tr>
+        <tr><td>Trafik görünür</td><td>Başlık açık: dinleyen mesaj tipini (TYPE), boyunu (LEN), sırasını ve zamanlamasını görür (örneğin bir STOP_REQ gittiğini).</td><td>Çerçeve katmanı ve tekrar algılama başlığı okumak zorunda; içerik gizli.</td></tr>
+        <tr><td>Kart fiziksel olarak ele geçirilirse</td><td>Flash okunabilirse K alınır.</td><td>Okuma koruması ve güvenli anahtar saklama bu projenin kapsamında değil.</td></tr>
+        <tr><td>Kartın rastgele sayı yedeği zayıf</td><td><code>board_random</code> donanım rastgele sayı üretecini kullanır; o hata dönerse çevrim sayacından (DWT) türetir. Yedek tahmin edilebilir; aynı N_kart tekrar ederse el sıkışma etiketlerinde K ile nonce tekrarı olur.</td><td>Yedek yalnız donanım hatasında; normal çalışmada donanım üreteci.</td></tr>
+        <tr><td>Bring-up firmware'i şifresiz</td><td>Faz 1 tezgâh firmware'i sürüm 1 konuşur.</td><td>Yalnız tezgâh testleri; ürün firmware'i sürüm 1'i reddeder.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" id="testler" data-name="Testler" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">10</div>
+      <div><div class="eyebrow">Önce koşullar, sonra kod</div><h2>Test koşulları ve sonuçlar</h2></div>
+      <div class="goal"><strong>Dört katman:</strong> (1) mbedTLS ile derlenen gerçek <code>link_sec.c</code> üzerinde C birim testleri, (2) aynı anahtar ve nonce'larla C, JS ve Python'un bayt bayt aynı çerçeve ürettiği karşılaştırma, (3) bu sayfanın yedi senaryosunun ölçütleri, (4) senaryolarda mühürlenen her çerçevenin Node'un kendi AES-GCM'iyle (OpenSSL) bağımsız açılması. Komut: <code>mingw32-make -C tests/host</code>.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>ID</th><th>Neyi doğrular</th><th>Girdi</th><th>Beklenen / ölçüt</th><th>Yöntem</th><th>Sonuç</th></tr></thead>
+      <tbody>
+        <tr><td class="id">HT-CR-01</td><td>GCM doğru mu</td><td>McGrew-Viega GCM test vektörleri 2, 3, 4 (AES-128; NIST'in yayımladığı)</td><td>şifreli metin ve etiket birebir; 12 B etiket = 16 B'nin ilk 12'si; TC4 çözülür</td><td>C birim (mbedTLS)</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-CR-02</td><td>Değiştirilmiş çerçeve</td><td>TYPE, SEQ, yük, etiketin 1 biti (CRC yeniden hesaplanmış); CRC düzeltilmemiş gürültü</td><td>4 × auth_fail, CTR ilerlemez; gürültü CRC hatası</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-CR-03</td><td>Tekrar ve ret yolları</td><td>aynı çerçeve 2. kez; atlayan sayaç; geç gelen eski; sürüm 1; anahtarsız</td><td>replay; kabul; replay; plain; nokey</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-CR-04</td><td>El sıkışma</td><td>HELLO / HELLO_RSP; yanlış anahtar (iki yönde); başka HELLO'nun N_pc'si; yön ters çerçeve</td><td>iki uç aynı K_s; HELLO 38 B, SENSOR 39 B; ret; ret; ret; yük hatta şifreli</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-CR-05</td><td>Bellek havuzu</td><td>4 uç × 10 yeniden anahtarlama; havuzu taşırma; 4096 B istek</td><td>tepe ≤ havuz; NULL (heap'e düşmez); NULL</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-CR-06</td><td>C = JS = Python</td><td>sabit anahtar ve nonce: HELLO, HELLO_RSP, K_s, iki yönde çerçeve; 300 rastgele GCM durumu</td><td>bayt bayt aynı; çapraz açma; aesgcm.js = Node crypto 300/300</td><td>C vektör dosyası + Node + Python (<code>cryptography</code>)</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-CR-07</td><td>Boy sınırı</td><td>101 B ve 102 B yük</td><td>128 B çerçeve açılır; 102 reddedilir</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-CR-08</td><td>Hat maskesi (A1)</td><td>80 SENSOR; biri bozuk, 22'si hiç gelmez, aralarına çöp bayt; 7 baytlık parçalar</td><td>hatta <code>A5 5A</code> yok, çerçeve başları her seferinde farklı; 57 sağlam çerçevenin hepsi bulunur, 1 CRC hatası</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-CR-09</td><td>Anahtar yükleme (A2)</td><td>KEY_SET düz yükü 15 B ve 16 B; yeni ve eski anahtarla HELLO</td><td>15 B ret; 16 B anahtar değişir; yeni anahtarlı HELLO bulunur ve doğrulanır, eskisi hatta bulunmaz; HELLO_RSP yeni anahtarla etiketlenir</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-CR-10</td><td>Çakışan adaylı oturum (H-110)</td><td>gerçek anahtar türetmesiyle iki adayın senkronu aynı olan oturum aranır (bulunan çift 22-40); 64 sınıfın her birinden 2, toplam 128 çerçeve, araya çöp, 7 baytlık parçalar</td><td>128 / 128 açılır, CRC hatası 0; JS ve Python aynı çifti bulur, aynı sonucu verir (düzeltmeden önce üçünde de 126 / 128)</td><td>C birim + Node + Python</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-CR-11</td><td>Yanlış aday CRC'de kalır (H-110)</td><td>iki aday aynı senkronla; ilkinin bloğu başlığı geçerli bir başlığa açar</td><td>sıradaki aday çerçeveyi bulur (CTR 4), CRC hatası 0 (önce: çerçeve 0, CRC hatası 1)</td><td>C birim + Node + Python</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-CR-12</td><td>Gerçek bozulma görünür kalır (H-110)</td><td>doğru adayın çerçevesinin yükünde 1 bit bozuk; sırada aynı senkronlu aday</td><td>sıradaki aday denenir, o da tutmaz: çerçeve yok, tek CRC hatası (Python'da tek parça ve bayt bayt aynı)</td><td>C birim + Node + Python</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PY-05</td><td>Python bağlantısı, parça içinde yeni anahtar (H-111)</td><td><code>tests/hil/bringup.py</code> <code>Link</code> sahte portla; HELLO_RSP ve yeni oturum anahtarıyla maskeli 3 çerçeve aynı okuma parçasında</td><td>SEQ 1, 2, 3, 4 gelir: çerçeveler tek tek çıkarılır, her birinden önce maske adayları güncellenir (önce yalnız SEQ 1: kartta WD-04'ün kaybettiği SYNC_REQ(BOOT) böyle kayboluyordu)</td><td>Python</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-CR-01</td><td>El sıkışma</td><td>HELLO, ilk SENSOR, ilk GRANT</td><td>iki uç aynı K_s (Node AES-ECB ile de aynı); dört uçta CTR 1; ret 0</td><td>Node (scen.js)</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-CR-02</td><td>Mühürle ve aç</td><td>JOB 501 iki kez (aynı SEQ, CTR 1 ve 2)</td><td>iki farklı şifreli yük ve etiket; elle CTR hesabı çerçeveyle aynı; aynı IV'de C1 ⊕ C2 = P1 ⊕ P2; ikinci ACK DUPLICATE</td><td>Node</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-CR-03</td><td>Bit değişikliği</td><td>yükte ve başlıkta 1 bit (CRC düzeltilmiş); gürültü; asıl çerçeve</td><td>auth_fail 2, crc_err 1; asıl çerçeve açılır, CTR 1</td><td>Node</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-CR-04</td><td>Tekrar</td><td>kaydedilen RESUME_REQ; tutulan ve geç gönderilen SENSOR</td><td>replay 2; atlayan sayaç kabul; son CTR 4</td><td>Node</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-CR-05</td><td>Anahtarsız, şifresiz</td><td>kart yeniden başladı: HEALTH, eski anahtarlı SENSOR, sürüm 1 JOB, HELLO yenileme</td><td>tx nokey 1; eski anahtarlı çerçeve hatta bulunmaz ("maske", rx nokey 0); plain 1; PC oturum değişimini görür</td><td>Node</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-CR-06</td><td>Yanlış anahtar</td><td>yanlış K ile iki HELLO; dinlenen HELLO_RSP</td><td>cevap yok: iki HELLO da hatta bulunmaz ("maske", kartta auth_fail 0); asıl oturum bozulmaz; cihaz dinlediği HELLO_RSP'yi hatta bulamaz</td><td>Node</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-CR-07</td><td>Eski HELLO tekrarı (sınır)</td><td>önceki el sıkışmanın HELLO'su yeniden</td><td>PC cevabı reddeder (rspBad 1); iki yönde birer çerçeve hatta bulunamaz ("maske"); 2 s sonra aynı oturumla yenilenir</td><td>Node</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-CR bağımsız</td><td>Sayfadaki baytlar gerçek AES-GCM mi</td><td>senaryolarda mühürlenen her çerçeve ve her el sıkışma etiketi</td><td>Node crypto (OpenSSL) açar / aynı etiketi hesaplar: @@NUM:cr_sc:çerçeve@@ çerçeve</td><td>Node</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="lbl">Kart testi (hata enjeksiyonu takımı, gerçek kartta)</div>
+    <div class="tbl"><table>
+      <thead><tr><th>ID</th><th>Neyi doğrular</th><th>Girdi</th><th>Beklenen / ölçüt</th><th>Yöntem</th><th>Sonuç</th></tr></thead>
+      <tbody>
+        <tr><td class="id">FI-17</td><td>Maske adayı çakışması kartta (H-110)</td><td>Kart READY'deyken HELLO'yu anahtar yenilemesi sayar. PC canlılık HELLO'sunu kapatır ve el sıkışmayı, adaylarda çakışma olan oturum bulunana kadar yeniler (beklenen yaklaşık 26 deneme). 1) Kartın alıcısında çakışma: 160 CONFIG, 64 sınıfın her biri en az 2 kez. 2) PC'nin alıcısında çakışma: 6 s boyunca kartın akışı</td><td>160 CONFIG'in hepsi cevaplanır; kart → PC en az 200 çerçeve, kayıp 0; kartta <code>ls_auth_fail</code> ve <code>ls_replay</code> 0; READY sürer</td><td>Kart (<code>tests/hil/product_fi.py</code>)</td><td><span class="b b-red">KALDI</span> eski firmware (10.12 derlemesi), 11.12.2026 gece: aday 48-51, 158 / 160, kaybolan sınıf 43; 2. bölüm (düzeltilmiş Python alıcısı) 2639 çerçeve, kayıp 0 (aday 17-54)<br><span class="b b-ok">GEÇTİ</span> yeni firmware, 11.12.2026 gece ikinci kart turu (FI / WD 22 / 22): kartın alıcısında aday 39-48 (15 deneme), 160 / 160 CONFIG; PC'nin alıcısında aday 31-35 (84 deneme), 2 025 çerçeve, kayıp 0</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn"><b>Burada sınanmayan:</b> kartta görevler arası zamanlama (posta kutusu, kritik bölge süresi) ve gerçek saldırı denemesi HIL / hata enjeksiyonu testlerindedir (13_Test_Plani). HIL-01..14 ve FI-15'in sayıları kartta ölçüldü (<code>results/hil</code>, <code>results/fi</code>); bu günlükte değil. Şifrelemenin yan etkisi: parser artık çerçeve başına ~200 µs çalışıyor; bu, ctrl'nin 10 ms tikinde ara sıra tam bir tick geç uyanmayı görünür kılmıştı; tik artık tick kancasından geliyor, 14 HIL koşusunda en büyük sapma 113–381 µs (<code>12_Performans</code> 10, TICK-01).</div>
+    <div class="lbl">Test çıktısı (make, bu sayfa üretilirken): crypto_test.c @@NUM:cr_ht:kontrol@@ kontrol, test_cr_js.js, test_cr_py.py, test_cr_sc.js</div>
+    <pre class="code">@@LOG:cr_ht@@@@LOG:cr_sc@@</pre>
+  </div>
+</section>
+
+<section class="band tint" id="kod" data-name="Kod" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">11</div>
+      <div><div class="eyebrow">Tam kaynak</div><h2>Kod</h2></div>
+      <div class="goal"><strong>Sayfa kodla birlikte üretilir:</strong> vurgu çapaları C kodunda ve pcbrain.js'te aranır; kod değişip sayfa yeniden üretilmezse <code>make -C tests/host</code> geçmez.</div>
+    </div>
+    <details><summary><b>link_sec.h</b> · App/Inc/link_sec.h</summary>@@SRC:App/Inc/link_sec.h@@</details>
+    <details><summary><b>link_sec.c</b> · App/Src/link_sec.c (K-27)</summary>@@SRC:App/Src/link_sec.c@@</details>
+    <details><summary><b>frame_encode2</b> · App/Src/frame.c</summary>@@SRCFN:App/Src/frame.c#frame_encode2@@</details>
+    <details><summary><b>config.h</b> · App/Inc/mbedtls/config.h (mbedTLS'in en küçük yapılandırması)</summary>@@SRC:App/Inc/mbedtls/config.h@@</details>
+    <details><summary><b>linksec.js</b>, <b>aesgcm.js</b> · PC'nin JS eşi</summary>@@SRC:tools/html/19_algo/common/linksec.js@@@@SRC:tools/html/19_algo/common/aesgcm.js@@</details>
+    <details><summary><b>linksec.py</b> · Python ucu (HIL araçları)</summary>@@SRC:pc/linksec.py@@</details>
+    <details><summary><b>gen_link_key.py</b> · anahtar üretimi</summary>@@SRC:tools/gen_link_key.py@@</details>
+    <details><summary><b>scen.js</b> · yedi senaryo, kart ve PC yapıştırıcısı</summary>@@SRC:tools/html/19_algo/a22_sifreli/scen.js@@</details>
+    <details><summary><b>crypto_test.c</b> · HT-CR-01..05, 07..12 ve HT-CR-06 vektörleri</summary>@@SRC:tests/host/crypto_test.c@@</details>
+    <details><summary><b>test_cr_js.js</b>, <b>test_cr_py.py</b> · HT-CR-06, HT-CR-10..12 (JS, Python), HT-PY-05</summary>@@SRC:tests/host/test_cr_js.js@@@@SRC:tests/host/test_cr_py.py@@</details>
+    <details><summary><b>test_cr_sc.js</b> · SC-CR-01..07 ve bağımsız doğrulama</summary>@@SRC:tests/host/test_cr_sc.js@@</details>
+  </div>
+</section>
+
+<footer class="band dark" style="--acc:var(--mint)">
+  <div class="wrap">
+    <p><a href="../algoritmalar_dizini.html">19 · Algoritmalar dizini</a> · <a href="../A03_komut/A03_komut_yolu.html">A-01..A-05 Komut yolu</a> · <a href="../A19_saglik/A19_saglik_baglanti.html">A-19 / A-14 Sağlık ve bağlantı</a> · <a href="../../17_Yazilim/01_crc16_frame/crc16_frame.html">17/01 CRC ve çerçeve</a> · Tasarım kaynağı: <code>docs/02_Gereksinimler</code> K-27, <code>docs/08_Protokol</code> 2.2.</p>
+    <p class="mu">Bu dosya üretilmiştir: kaynak <code>tools/html/19_algo/a22_sifreli/</code>. Elle düzenlemeyin.</p>
+  </div>
+</footer>
+
+<script>
+const CODE = @@CODE_JSON@@;
+@@JS:common/player.js@@
+@@JS:../17_01_crc16_frame/fr_core.js@@
+@@JS:common/aesgcm.js@@
+@@JS:common/linksec.js@@
+@@JS:a22_sifreli/scen.js@@
+@@JS:a22_sifreli/page.js@@
+</script>
+</body>
+</html>

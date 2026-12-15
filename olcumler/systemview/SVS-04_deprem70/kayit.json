@@ -1,0 +1,344 @@
+{
+ "kimlik": "SVS-04",
+ "senaryo": "deprem70",
+ "bolumler": [
+  {
+   "bayt": 5032949,
+   "sure_s": 66.75,
+   "bitis": "sessizlik (kart resetlendi)",
+   "gecis": 105258,
+   "api": 262746,
+   "idle": 72598,
+   "overflow_paket": 45,
+   "kayip": 31724,
+   "isr": 0,
+   "bilinmeyen": 0,
+   "tasklar": [
+    "Tmr Svc",
+    "ctrl",
+    "display",
+    "imu",
+    "parser",
+    "supervisor",
+    "tx"
+   ],
+   "sysdesc": [
+    "N=Akilli Depo,D=STM32F746NG,C=Cortex-M7,O=FreeRTOS"
+   ],
+   "cpu": {
+    "IDLE": 88.69,
+    "display": 3.44,
+    "ctrl": 1.67,
+    "imu": 1.13,
+    "tx": 1.25,
+    "parser": 3.77,
+    "supervisor": 0.05
+   },
+   "okuma_araligi_max_ms": 16.0,
+   "seri_hata": {
+    "CE_RXOVER": 0,
+    "CE_OVERRUN": 0,
+    "CE_RXPARITY": 0,
+    "CE_FRAME": 1,
+    "CE_BREAK": 0
+   },
+   "dosya": "SVS-04_1.SVDat",
+   "t0_epoch": 1797286571.7336988,
+   "baslangic": "01:16:11"
+  }
+ ],
+ "sonuc": "PASS",
+ "denetimler": [
+  [
+   true,
+   "O1 SystemView: 1 dosya, ISR 0, bilinmeyen 0, OVERFLOW 45 paket"
+  ],
+  [
+   true,
+   "O2 sayfa hatası 0"
+  ],
+  [
+   true,
+   "O3 PC ihlal 0→0, PC değişmez 0→0; kart ihlal 0→0, değişmez 0→0"
+  ],
+  [
+   true,
+   "O4 sonda oturum 0x8309, mod 3 (READY 3)"
+  ],
+  [
+   true,
+   "reset yok (oturumlar ['0x8309'])"
+  ],
+  [
+   true,
+   "deprem başladı True, sonda sürüyor False; düşen 7, kaldırılan 9"
+  ]
+ ],
+ "s0": {
+  "session": 33545,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 0,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 3,
+  "drops": 0,
+  "picks": 0,
+  "falls": 0,
+  "cleared": 0,
+  "lifted": 0,
+  "dropped": 0,
+  "obs": 0,
+  "wall": 1797286578.252895
+ },
+ "s1": {
+  "session": 33545,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 2,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 6,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 101,
+  "drops": 7,
+  "picks": 9,
+  "falls": 6,
+  "cleared": 7,
+  "lifted": 0,
+  "dropped": 0,
+  "obs": 0,
+  "wall": 1797286638.3224764
+ },
+ "olaylar": [
+  "Senaryo başladı: Deprem M 7,0: dar geçitte zemin hasarı da",
+  "R3 Y2'de yükü aldı · iş 100 · K13 → T1",
+  "Yeni iş 101: K14 Y2 → T2",
+  "İş 101 R4'e verildi: Y2 → T2",
+  "Deprem başladı: tepe M 7,0, 24 s",
+  "Senaryonun adımları bitti: Deprem M 7,0: dar geçitte zemin hasarı da",
+  "Yeni iş 102: K15 Y2 → T2 (acil)",
+  "İş 102 R1'e verildi: Y2 → T2",
+  "Deprem L1: hız %60'a iniyor",
+  "Yeni iş 103: K16 Y2 → T1 (acil)",
+  "İş 103 R2'ye verildi: Y2 → T1",
+  "R4 Y2'de yükü aldı · iş 101 · K14 → T2",
+  "R2 başka yoldan gidiyor (kapalı yol)",
+  "Deprem L2: hız %30, dar geçitler (Z1, B2, Z2) kapandı, raflardan kutu düşebilir",
+  "Yeni iş 104: K9 Y2 → T1",
+  "RAF4'ten kutu düştü: B2–C2 yolu kapandı",
+  "RAF1'den kutu düştü: A0–A1 yolu kapandı",
+  "Z1'de zemin hasarı: deprem bitince denetlenecek",
+  "R2 başka yoldan gidiyor (kapalı yol)",
+  "YR1 kutuyu kaldırmaya gidiyor (A0–A1, A0 ucundan)",
+  "Yeni iş 105: K2 Y1 → T1",
+  "RAF2'den kutu düştü: A4–B4 yolu kapandı",
+  "R2 başka yoldan gidiyor (kapalı yol)",
+  "YR2 kutuyu kaldırmaya gidiyor (A4–B4, B4 ucundan)",
+  "RAF2'den kutu düştü: A3–A4 yolu kapandı",
+  "Yeni iş 106: K11 Y2 → T2",
+  "R3 kutunun önünde durdu (A3–A4)",
+  "YR2 kutuyu kaldırıyor (A4–B4, 3 s)",
+  "RAF2'den kutu düştü: A2–A3 yolu kapandı",
+  "R1 Y2'de yükü aldı · iş 102 · K15 → T2",
+  "RAF4'ten kutu düştü: B4–C4 yolu kapandı",
+  "Yeni iş 107: K4 Y1 → T2",
+  "YR2 kutuyu kaldırdı: A4–B4 açıldı",
+  "YR2 kutuyu kaldırmaya gidiyor (A3–A4, A4 ucundan)",
+  "YR1 kutuyu kaldırıyor (A0–A1, 3 s)",
+  "Deprem L1'e indi: dar geçitler açıldı, hız %60",
+  "Yeni iş 108: K5 Y1 → T2 (acil)",
+  "YR1 kutuyu kaldırdı: A0–A1 açıldı",
+  "YR1 kutuyu kaldırmaya gidiyor (A2–A3, A2 ucundan)",
+  "İş 108 R2'ye verildi: Y1 → T2",
+  "Deprem bitti: hız %100, kart denetim senkronu istiyor",
+  "YR2 kutuyu kaldırıyor (A3–A4, 3 s)",
+  "R4 yükü T2'ye bıraktı · iş 101 bitti",
+  "Yeni iş 109: K14 Y2 → T1 (acil)",
+  "İş 106 R4'e verildi: Y2 → T2",
+  "YR2 kutuyu kaldırdı: A3–A4 açıldı",
+  "YR2 kutuyu kaldırmaya gidiyor (B4–C4, B4 ucundan)",
+  "R2 Y1'de yükü aldı · iş 108 · K5 → T2",
+  "YR1 kutuyu kaldırıyor (A2–A3, 3 s)",
+  "Yeni iş 110: K15 Y2 → T2",
+  "R1 yükü T2'ye bıraktı · iş 102 bitti",
+  "İş 107 R1'e verildi: Y1 → T2",
+  "R3 yükü T1'e bıraktı · iş 100 bitti",
+  "YR1 kutuyu kaldırdı: A2–A3 açıldı",
+  "YR1 hasarı denetlemeye gidiyor (A2–B2, A2 ucundan)",
+  "Yeni iş 111: K16 Y2 → T2",
+  "YR2 kutuyu kaldırıyor (B4–C4, 3 s)",
+  "R4 Y2'de yükü aldı · iş 106 · K11 → T2",
+  "Yeni iş 112: K1 Y1 → T1 (acil)",
+  "YR1 hasarı denetliyor (A2–B2, 4 s)",
+  "YR2 kutuyu kaldırdı: B4–C4 açıldı",
+  "YR2 kutuyu kaldırmaya gidiyor (B2–C2, C2 ucundan)",
+  "Yeni iş 113: K10 Y2 → T1",
+  "R2 yükü T2'ye bıraktı · iş 108 bitti",
+  "YR1 hasarı denetledi: A2–B2 açıldı",
+  "İş 104 R2'ye verildi: Y2 → T1",
+  "YR1 dar geçitten geri çekiliyor",
+  "YR1 kutuları RAF1'e götürüyor",
+  "Yeni iş 114: K11 Y2 → T1",
+  "R1 Y1'de yükü aldı · iş 107 · K4 → T2",
+  "YR2 kutuyu kaldırıyor (B2–C2, 3 s)",
+  "R4 yükü T2'ye bıraktı · iş 106 bitti",
+  "İş 105 R4'e verildi: Y1 → T1",
+  "R3 Y2'de yükü aldı · iş 103 · K16 → T1",
+  "YR1 RAF1'e 1 kutu koyuyor (2 s)",
+  "Yeni iş 115: K12 Y2 → T1",
+  "YR2 kutuyu kaldırdı: B2–C2 açıldı",
+  "YR2 dar geçitten geri çekiliyor",
+  "YR2 kutuları RAF2'ye götürüyor",
+  "RAF1 dolduruldu (8/8)",
+  "YR1 kutuları RAF2'ye götürüyor",
+  "Yeni iş 116: K13 Y2 → T1",
+  "R2 Y2'de yükü aldı · iş 104 · K9 → T1",
+  "YR1 RAF2'ye 1 kutu koyuyor (2 s)",
+  "Yeni iş 117: K14 Y2 → T2",
+  "RAF2 dolduruldu (6/8)",
+  "YR1 üssüne dönüyor",
+  "Yeni iş 118: K15 Y2 → T2",
+  "R4 Y1'de yükü aldı · iş 105 · K2 → T1",
+  "YR2 RAF2'ye 2 kutu koyuyor (4 s)",
+  "Yeni iş 119: K16 Y2 → T1 (acil)",
+  "R3 yükü T1'e bıraktı · iş 103 bitti",
+  "İş 109 R3'e verildi: Y2 → T1",
+  "RAF2 dolduruldu (8/8)",
+  "Yeni iş 120: K9 Y2 → T2",
+  "YR2 kutuları RAF4'e götürüyor",
+  "R1 yükü T2'ye bıraktı · iş 107 bitti",
+  "İş 112 R1'e verildi: Y1 → T1"
+ ],
+ "ana_bolum_cpu": {
+  "IDLE": 88.69,
+  "display": 3.44,
+  "ctrl": 1.67,
+  "imu": 1.13,
+  "tx": 1.25,
+  "parser": 3.77,
+  "supervisor": 0.05
+ },
+ "kart_sayaclari": {
+  "bas": null,
+  "son": null
+ },
+ "pc": {
+  "teknik_kayit": [
+   "28,5 s  PC: SYNC_REQ QUAKE (2)"
+  ],
+  "baglanti_bas": {
+   "pcTx": {
+    "ctr": 1201,
+    "ok": 1201,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 304,
+    "ok": 304,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 3320,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 364,
+    "open": 184
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 1202,
+    "retries": 0,
+    "acks": 7,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  },
+  "baglanti_son": {
+   "pcTx": {
+    "ctr": 23342,
+    "ok": 23342,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 6510,
+    "ok": 6510,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 63390,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 558,
+    "open": 203
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 23339,
+    "retries": 4,
+    "acks": 530,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  },
+  "tik_epoch": 1797286578.2608783,
+  "deprem_epoch": 1797286582.354033,
+  "kilit_epoch": null,
+  "oturum_epoch": [
+   [
+    1797286578.7835066,
+    33545
+   ]
+  ]
+ }
+}

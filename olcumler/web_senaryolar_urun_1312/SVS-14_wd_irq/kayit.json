@@ -1,0 +1,201 @@
+{
+ "kimlik": "SVS-14",
+ "senaryo": "wd_irq",
+ "bolumler": [],
+ "sonuc": "PASS",
+ "denetimler": [
+  [
+   true,
+   "O1 SystemView: kayıt alınmadı (--sv-yok, ürün firmware'i)"
+  ],
+  [
+   true,
+   "O2 sayfa hatası 0"
+  ],
+  [
+   true,
+   "O3 PC ihlal 0→0, PC değişmez 0→0; kart ihlal 0→0, değişmez 0→0"
+  ],
+  [
+   true,
+   "O4 sonda oturum 0xC20B, mod 3 (READY 3)"
+  ],
+  [
+   true,
+   "reset: oturumlar ['0x1DAB', '0xC20B']; son açılış 'Kart oturumu açıldı · son reset: bağımsız watchdog (IWDG) · neden: kesmeler kapalı (IRQ_OFF) · ardışık reset 1'"
+  ]
+ ],
+ "s0": {
+  "session": 7595,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 4,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 30,
+  "drops": 4,
+  "picks": 7
+ },
+ "s1": {
+  "session": 49675,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 6,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 57,
+  "drops": 10,
+  "picks": 11
+ },
+ "olaylar": [
+  "Senaryo başladı: WATCHDOG: kesmeler kapanır (IRQ_OFF) → reset",
+  "Senaryonun adımları bitti: WATCHDOG: kesmeler kapanır (IRQ_OFF) → reset",
+  "Yeni iş 229: K14 Y2 → T2",
+  "KART YENİDEN BAŞLADI: yeni oturum; sayfa yeniden bağlanıyor ve dünyayı gönderecek",
+  "Kart oturumu açıldı · son reset: bağımsız watchdog (IWDG) · neden: kesmeler kapalı (IRQ_OFF) · ardışık reset 1",
+  "R1 yükü T2'ye bıraktı · iş 225 bitti",
+  "İş 228 R1'e verildi: Y2 → T1",
+  "R3 yükü T1'e bıraktı · iş 223 bitti",
+  "İş 226 R3'e verildi: Y1 → T2",
+  "Yeni iş 230: K15 Y2 → T2",
+  "R4 yükü T1'e bıraktı · iş 224 bitti",
+  "İş 229 R4'e verildi: Y2 → T2",
+  "R2 Y1'de yükü aldı · iş 227 · K4 → T2",
+  "Yeni iş 231: K8 Y1 → T1 (acil)",
+  "R1 Y2'de yükü aldı · iş 228 · K13 → T1",
+  "R3 Y1'de yükü aldı · iş 226 · K3 → T2",
+  "Yeni iş 232: K9 Y2 → T1",
+  "Yeni iş 233: K10 Y2 → T1",
+  "R4 Y2'de yükü aldı · iş 229 · K14 → T2",
+  "Yeni iş 234: K11 Y2 → T1",
+  "R2 yükü T2'ye bıraktı · iş 227 bitti",
+  "İş 231 R2'ye verildi: Y1 → T1",
+  "Yeni iş 235: K12 Y2 → T1",
+  "R3 yükü T2'ye bıraktı · iş 226 bitti",
+  "İş 230 R3'e verildi: Y2 → T2",
+  "R4 yükü T2'ye bıraktı · iş 229 bitti",
+  "İş 232 R4'e verildi: Y2 → T1"
+ ],
+ "ana_bolum_cpu": null,
+ "kart_sayaclari": {
+  "bas": null,
+  "son": null
+ },
+ "pc": {
+  "teknik_kayit": [
+   "41,4 s  PC: 14873 cevapsız kaldı (3 deneme)",
+   "41,4 s  PC: 14874 cevapsız kaldı (3 deneme, aynı kesinti)",
+   "41,4 s  PC: olay 14873 cevapsız, kart da sessiz (yeniden başlıyor olabilir): robotlar durdu, 1.2 s susup senkron bekleniyor",
+   "42,5 s  PC: 2 s doğrulanmış çerçeve yok: 1.2 s susup HELLO yenileniyor",
+   "43,7 s  PC: kart yeniden başladı (oturum 0x1DAB → 0xC20B)",
+   "43,7 s  PC: oturum 0xC20B · son reset: bağımsız watchdog (IWDG), neden: kesmeler kapalı (IRQ_OFF), ardışık 1",
+   "43,7 s  PC: SYNC_REQ BOOT (1)"
+  ],
+  "baglanti_bas": {
+   "pcTx": {
+    "ctr": 14062,
+    "ok": 14062,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 3811,
+    "ok": 3811,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 38340,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 403,
+    "open": 187
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 14063,
+    "retries": 0,
+    "acks": 262,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  },
+  "baglanti_son": {
+   "pcTx": {
+    "ctr": 9097,
+    "ok": 24288,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 2529,
+    "ok": 6554,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 1,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 2,
+   "rspBad": 0,
+   "now": 68420,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 394,
+    "open": 191
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 24284,
+    "retries": 6,
+    "acks": 478,
+    "lost": 2,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,290 @@
+{
+ "kimlik": "SVS-05",
+ "senaryo": "kilit",
+ "bolumler": [
+  {
+   "bayt": 3782470,
+   "sure_s": 51.86,
+   "bitis": "sessizlik (kart resetlendi)",
+   "gecis": 75219,
+   "api": 201693,
+   "idle": 50570,
+   "overflow_paket": 0,
+   "kayip": 0,
+   "isr": 0,
+   "bilinmeyen": 0,
+   "tasklar": [
+    "Tmr Svc",
+    "ctrl",
+    "display",
+    "imu",
+    "parser",
+    "supervisor",
+    "tx"
+   ],
+   "sysdesc": [
+    "N=Akilli Depo,D=STM32F746NG,C=Cortex-M7,O=FreeRTOS"
+   ],
+   "cpu": {
+    "IDLE": 89.18,
+    "ctrl": 1.61,
+    "imu": 1.13,
+    "display": 3.11,
+    "parser": 3.69,
+    "tx": 1.23,
+    "supervisor": 0.05
+   },
+   "okuma_araligi_max_ms": 16.0,
+   "seri_hata": {
+    "CE_RXOVER": 0,
+    "CE_OVERRUN": 0,
+    "CE_RXPARITY": 0,
+    "CE_FRAME": 0,
+    "CE_BREAK": 0
+   },
+   "dosya": "SVS-05_1.SVDat",
+   "t0_epoch": 1797285873.082203,
+   "baslangic": "01:04:33"
+  }
+ ],
+ "sonuc": "PASS",
+ "denetimler": [
+  [
+   true,
+   "O1 SystemView: 1 dosya, ISR 0, bilinmeyen 0, OVERFLOW 0 paket"
+  ],
+  [
+   true,
+   "O2 sayfa hatası 0"
+  ],
+  [
+   true,
+   "O3 PC ihlal 0→0, PC değişmez 0→0; kart ihlal 0→0, değişmez 0→0"
+  ],
+  [
+   true,
+   "O4 sonda oturum 0x3E94, mod 3 (READY 3)"
+  ],
+  [
+   true,
+   "reset yok (oturumlar ['0x3E94'])"
+  ]
+ ],
+ "s0": {
+  "session": 16020,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 0,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 3,
+  "drops": 0,
+  "picks": 0,
+  "falls": 0,
+  "cleared": 0,
+  "lifted": 0,
+  "dropped": 0,
+  "obs": 0,
+  "wall": 1797285879.619672
+ },
+ "s1": {
+  "session": 16020,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 7,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 53,
+  "drops": 7,
+  "picks": 8,
+  "falls": 0,
+  "cleared": 0,
+  "lifted": 0,
+  "dropped": 0,
+  "obs": 0,
+  "wall": 1797285924.8170784
+ },
+ "olaylar": [
+  "Senaryo başladı: Kilitlenme: kart çözemez, 10 s sonra kurtarıcı gelir (deney)",
+  "Senaryonun adımları bitti: Kilitlenme: kart çözemez, 10 s sonra kurtarıcı gelir (deney)",
+  "Deney: önleme ve kartın kilitlenme çözümü kapalı; kilitlenme 10 s sürerse YR kurtarır",
+  "R3 Y2'de yükü aldı · iş 173 · K14 → T1",
+  "Yeni iş 174: K15 Y2 → T2",
+  "İş 174 R4'e verildi: Y2 → T2",
+  "Yeni iş 175: K16 Y2 → T2 (acil)",
+  "İş 175 R1'e verildi: Y2 → T2",
+  "Yeni iş 176: K9 Y2 → T1 (acil)",
+  "İş 176 R2'ye verildi: Y2 → T1",
+  "Yeni iş 177: K10 Y2 → T1",
+  "R4 Y2'de yükü aldı · iş 174 · K15 → T2",
+  "Yeni iş 178: K3 Y1 → T1",
+  "Yeni iş 179: K12 Y2 → T2",
+  "R1 Y2'de yükü aldı · iş 175 · K16 → T2",
+  "R3 yükü T1'e bıraktı · iş 173 bitti",
+  "Yeni iş 180: K5 Y1 → T2",
+  "İş 177 R3'e verildi: Y2 → T1",
+  "Yeni iş 181: K6 Y1 → T2 (acil)",
+  "R4 yükü T2'ye bıraktı · iş 174 bitti",
+  "İş 181 R4'e verildi: Y1 → T2",
+  "Yeni iş 182: K15 Y2 → T1 (acil)",
+  "R2 Y2'de yükü aldı · iş 176 · K9 → T1",
+  "R1 yükü T2'ye bıraktı · iş 175 bitti",
+  "İş 182 R1'e verildi: Y2 → T1",
+  "Yeni iş 183: K16 Y2 → T2",
+  "Yeni iş 184: K9 Y2 → T2",
+  "Yeni iş 185: K2 Y1 → T1 (acil)",
+  "Yeni iş 186: K11 Y2 → T1",
+  "R3 Y2'de yükü aldı · iş 177 · K10 → T1",
+  "R1 Y2'de yükü aldı · iş 182 · K15 → T1",
+  "Yeni iş 187: K12 Y2 → T1",
+  "R4 Y1'de yükü aldı · iş 181 · K6 → T2",
+  "Yeni iş 188: K13 Y2 → T1",
+  "R2 yükü T1'e bıraktı · iş 176 bitti",
+  "İş 178 R2'ye verildi: Y1 → T1",
+  "Yeni iş 189: K14 Y2 → T1",
+  "Yeni iş 190: K15 Y2 → T2",
+  "Yeni iş 191: K16 Y2 → T2",
+  "Yeni iş 192: K9 Y2 → T1 (acil)",
+  "R3 yükü T1'e bıraktı · iş 177 bitti",
+  "İş 179 R3'e verildi: Y2 → T2",
+  "R2 Y1'de yükü aldı · iş 178 · K3 → T1",
+  "Yeni iş 193: K10 Y2 → T2",
+  "R1 yükü T1'e bıraktı · iş 182 bitti",
+  "İş 180 R1'e verildi: Y1 → T2",
+  "R4 yükü T2'ye bıraktı · iş 181 bitti",
+  "İş 185 R4'e verildi: Y1 → T1",
+  "Yeni iş 194: K3 Y1 → T1 (acil)",
+  "Yeni iş 195: K12 Y2 → T1 (acil)"
+ ],
+ "ana_bolum_cpu": {
+  "IDLE": 89.18,
+  "ctrl": 1.61,
+  "imu": 1.13,
+  "display": 3.11,
+  "parser": 3.69,
+  "tx": 1.23,
+  "supervisor": 0.05
+ },
+ "kart_sayaclari": {
+  "bas": null,
+  "son": null
+ },
+ "pc": {
+  "teknik_kayit": [],
+  "baglanti_bas": {
+   "pcTx": {
+    "ctr": 1201,
+    "ok": 1201,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 299,
+    "ok": 299,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 3320,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 267,
+    "open": 197
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 1202,
+    "retries": 0,
+    "acks": 7,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  },
+  "baglanti_son": {
+   "pcTx": {
+    "ctr": 17837,
+    "ok": 17837,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 4928,
+    "ok": 4928,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 48510,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 460,
+    "open": 211
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 17838,
+    "retries": 0,
+    "acks": 377,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  },
+  "tik_epoch": 1797285879.6319382,
+  "deprem_epoch": null,
+  "kilit_epoch": null,
+  "oturum_epoch": [
+   [
+    1797285880.1571398,
+    16020
+   ]
+  ]
+ }
+}

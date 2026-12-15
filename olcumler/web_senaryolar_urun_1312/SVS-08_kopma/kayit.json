@@ -1,0 +1,195 @@
+{
+ "kimlik": "SVS-08",
+ "senaryo": "kopma",
+ "bolumler": [],
+ "sonuc": "PASS",
+ "denetimler": [
+  [
+   true,
+   "O1 SystemView: kayıt alınmadı (--sv-yok, ürün firmware'i)"
+  ],
+  [
+   true,
+   "O2 sayfa hatası 0"
+  ],
+  [
+   true,
+   "O3 PC ihlal 0→0, PC değişmez 0→0; kart ihlal 0→0, değişmez 0→0"
+  ],
+  [
+   true,
+   "O4 sonda oturum 0x5219, mod 3 (READY 3)"
+  ],
+  [
+   true,
+   "reset yok (oturumlar ['0x5219'])"
+  ],
+  [
+   true,
+   "SAFE 0→1, senkron 1→2"
+  ]
+ ],
+ "s0": {
+  "session": 21017,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 0,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 3,
+  "drops": 0,
+  "picks": 0
+ },
+ "s1": {
+  "session": 21017,
+  "mode": 3,
+  "safe": 1,
+  "syncs": 2,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 1,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 19,
+  "drops": 1,
+  "picks": 3
+ },
+ "olaylar": [
+  "Senaryo başladı: Sistemi kilitler: bağlantı 1,5 s kopar → kart SAFE, sonra senkron",
+  "R3 Y2'de yükü aldı · iş 173 · K14 → T1",
+  "Yeni iş 174: K15 Y2 → T2",
+  "İş 174 R4'e verildi: Y2 → T2",
+  "Senaryo: bağlantı 1,5 s kesildi",
+  "Senaryonun adımları bitti: Sistemi kilitler: bağlantı 1,5 s kopar → kart SAFE, sonra senkron",
+  "Yeni iş 175: K16 Y2 → T2 (acil)",
+  "İş 175 R1'e verildi: Y2 → T2",
+  "Yeni iş 176: K9 Y2 → T1 (acil)",
+  "İş 176 R2'ye verildi: Y2 → T1",
+  "R4 Y2'de yükü aldı · iş 174 · K15 → T2",
+  "Yeni iş 177: K10 Y2 → T1",
+  "R1 Y2'de yükü aldı · iş 175 · K16 → T2",
+  "R3 yükü T1'e bıraktı · iş 173 bitti",
+  "İş 177 R3'e verildi: Y2 → T1",
+  "Yeni iş 178: K3 Y1 → T1"
+ ],
+ "ana_bolum_cpu": null,
+ "kart_sayaclari": {
+  "bas": null,
+  "son": null
+ },
+ "pc": {
+  "teknik_kayit": [
+   "7,4 s  PC: 2367 cevapsız kaldı (3 deneme)",
+   "7,4 s  PC: 2368 cevapsız kaldı (3 deneme, aynı kesinti)",
+   "7,4 s  PC: olay 2367 cevapsız, kart da sessiz (yeniden başlıyor olabilir): robotlar durdu, 1.2 s susup senkron bekleniyor",
+   "8,6 s  PC: NACK NOT_READY (tip 4, SEQ 2543)",
+   "8,6 s  PC: NACK NOT_READY (tip 5, SEQ 2544)",
+   "8,8 s  PC: SYNC_REQ LINK (2)"
+  ],
+  "baglanti_bas": {
+   "pcTx": {
+    "ctr": 1207,
+    "ok": 1207,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 304,
+    "ok": 304,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 3340,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 291,
+    "open": 137
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 1208,
+    "retries": 0,
+    "acks": 7,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  },
+  "baglanti_son": {
+   "pcTx": {
+    "ctr": 8268,
+    "ok": 8268,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 2357,
+    "ok": 2201,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 156,
+    "ready": true
+   },
+   "relinks": 1,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 23760,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 395,
+    "open": 180
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 8259,
+    "retries": 10,
+    "acks": 124,
+    "lost": 2,
+    "staleDropped": 0,
+    "nacks": {
+     "NOT_READY": 2
+    }
+   }
+  }
+ }
+}

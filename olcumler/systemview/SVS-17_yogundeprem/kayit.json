@@ -1,0 +1,375 @@
+{
+ "kimlik": "SVS-17",
+ "senaryo": "yogundeprem",
+ "bolumler": [
+  {
+   "bayt": 5550706,
+   "sure_s": 73.172,
+   "bitis": "sessizlik (kart resetlendi)",
+   "gecis": 115794,
+   "api": 289976,
+   "idle": 80369,
+   "overflow_paket": 0,
+   "kayip": 0,
+   "isr": 0,
+   "bilinmeyen": 0,
+   "tasklar": [
+    "Tmr Svc",
+    "ctrl",
+    "display",
+    "imu",
+    "parser",
+    "supervisor",
+    "tx"
+   ],
+   "sysdesc": [
+    "N=Akilli Depo,D=STM32F746NG,C=Cortex-M7,O=FreeRTOS"
+   ],
+   "cpu": {
+    "IDLE": 88.75,
+    "display": 3.41,
+    "parser": 3.73,
+    "ctrl": 1.68,
+    "imu": 1.13,
+    "tx": 1.25,
+    "supervisor": 0.05
+   },
+   "okuma_araligi_max_ms": 16.0,
+   "seri_hata": {
+    "CE_RXOVER": 0,
+    "CE_OVERRUN": 0,
+    "CE_RXPARITY": 0,
+    "CE_FRAME": 0,
+    "CE_BREAK": 0
+   },
+   "dosya": "SVS-17_1.SVDat",
+   "t0_epoch": 1797286338.3917522,
+   "baslangic": "01:12:18"
+  }
+ ],
+ "sonuc": "PASS",
+ "denetimler": [
+  [
+   true,
+   "O1 SystemView: 1 dosya, ISR 0, bilinmeyen 0, OVERFLOW 0 paket"
+  ],
+  [
+   true,
+   "O2 sayfa hatası 0"
+  ],
+  [
+   true,
+   "O3 PC ihlal 0→0, PC değişmez 0→0; kart ihlal 0→0, değişmez 0→0"
+  ],
+  [
+   true,
+   "O4 sonda oturum 0x1747, mod 3 (READY 3)"
+  ],
+  [
+   true,
+   "reset yok (oturumlar ['0x1747'])"
+  ],
+  [
+   true,
+   "deprem başladı True, sonda sürüyor False"
+  ],
+  [
+   true,
+   "düşen kutu 6"
+  ],
+  [
+   true,
+   "YR'nin kaldırdığı 7"
+  ],
+  [
+   true,
+   "yerde kalan engel 0"
+  ],
+  [
+   true,
+   "platformda robot yok (çekilen 0, bırakılan 0)"
+  ],
+  [
+   true,
+   "iş bitti 0→7"
+  ]
+ ],
+ "s0": {
+  "session": 5959,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 0,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 3,
+  "drops": 0,
+  "picks": 0,
+  "falls": 0,
+  "cleared": 0,
+  "lifted": 0,
+  "dropped": 0,
+  "obs": 0,
+  "wall": 1797286344.924138
+ },
+ "s1": {
+  "session": 5959,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 2,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 7,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 109,
+  "drops": 7,
+  "picks": 9,
+  "falls": 6,
+  "cleared": 7,
+  "lifted": 0,
+  "dropped": 0,
+  "obs": 0,
+  "wall": 1797286411.4305024
+ },
+ "olaylar": [
+  "Senaryo başladı: Yoğun yükte deprem: 2 s'de bir iş, 8 s sonra M 6,8",
+  "R3 Y2'de yükü aldı · iş 296 · K9 → T1",
+  "Yeni iş 297: K10 Y2 → T2",
+  "İş 297 R4'e verildi: Y2 → T2",
+  "Yeni iş 298: K11 Y2 → T2 (acil)",
+  "İş 298 R1'e verildi: Y2 → T2",
+  "Yeni iş 299: K12 Y2 → T1 (acil)",
+  "İş 299 R2'ye verildi: Y2 → T1",
+  "Deprem başladı: tepe M 6,8, 24 s",
+  "Senaryonun adımları bitti: Yoğun yükte deprem: 2 s'de bir iş, 8 s sonra M 6,8",
+  "Yeni iş 300: K13 Y2 → T1",
+  "R4 Y2'de yükü aldı · iş 297 · K10 → T2",
+  "Yeni iş 301: K6 Y1 → T1",
+  "Deprem L1: hız %60'a iniyor",
+  "Yeni iş 302: K15 Y2 → T2",
+  "R1 Y2'de yükü aldı · iş 298 · K11 → T2",
+  "Deprem L2: hız %30, dar geçitler (Z1, B2, Z2) kapandı, raflardan kutu düşebilir",
+  "Yeni iş 303: K8 Y1 → T2",
+  "R3 yükü T1'e bıraktı · iş 296 bitti",
+  "İş 300 R3'e verildi: Y2 → T1",
+  "RAF4'ten kutu düştü: B2–C2 yolu kapandı",
+  "Yeni iş 304: K1 Y1 → T2 (acil)",
+  "RAF1'den kutu düştü: A0–A1 yolu kapandı",
+  "Z1'de zemin hasarı: deprem bitince denetlenecek",
+  "R3 başka yoldan gidiyor (kapalı yol)",
+  "YR1 kutuyu kaldırmaya gidiyor (A0–A1, A0 ucundan)",
+  "Yeni iş 305: K10 Y2 → T1 (acil)",
+  "RAF2'den kutu düştü: A4–B4 yolu kapandı",
+  "R3 başka yoldan gidiyor (kapalı yol)",
+  "YR2 kutuyu kaldırmaya gidiyor (A4–B4, B4 ucundan)",
+  "RAF3'ten kutu düştü: C1–C2 yolu kapandı",
+  "RAF4'ten kutu düştü: B4–C4 yolu kapandı",
+  "R2 başka yoldan gidiyor (kapalı yol)",
+  "Yeni iş 306: K11 Y2 → T2",
+  "R3 A3 yükü aldı · iş 300 · K13 → T1",
+  "RAF3'ten kutu düştü: B0–C0 yolu kapandı",
+  "YR2 kutuyu kaldırıyor (A4–B4, 3 s)",
+  "Yeni iş 307: K12 Y2 → T2",
+  "R4 yükü T2'ye bıraktı · iş 297 bitti",
+  "Yeni iş 308: K5 Y1 → T1 (acil)",
+  "YR2 kutuyu kaldırdı: A4–B4 açıldı",
+  "YR2 kutuyu kaldırmaya gidiyor (B4–C4, B4 ucundan)",
+  "YR1 kutuyu kaldırıyor (A0–A1, 3 s)",
+  "Yeni iş 309: K14 Y2 → T1",
+  "Deprem L1'e indi: dar geçitler açıldı, hız %60",
+  "Yeni iş 310: K15 Y2 → T1",
+  "YR1 kutuyu kaldırdı: A0–A1 açıldı",
+  "YR1 kutuyu kaldırmaya gidiyor (B0–C0, B0 ucundan)",
+  "İş 301 R3'e verildi: Y1 → T1",
+  "Deprem bitti: hız %100, kart denetim senkronu istiyor",
+  "Yeni iş 311: K16 Y2 → T1",
+  "YR2 kutuyu kaldırıyor (B4–C4, 3 s)",
+  "Yeni iş 312: K9 Y2 → T1",
+  "YR1 kutuyu kaldırıyor (B0–C0, 3 s)",
+  "Yeni iş 313: K10 Y2 → T2",
+  "YR2 kutuyu kaldırdı: B4–C4 açıldı",
+  "YR2 kutuyu kaldırmaya gidiyor (B2–C2, C2 ucundan)",
+  "İş 303 R2'ye verildi: Y1 → T2",
+  "İş 304 R4'e verildi: Y1 → T2",
+  "R3 Y1'de yükü aldı · iş 301 · K6 → T1",
+  "Yeni iş 314: K11 Y2 → T2",
+  "R1 yükü T2'ye bıraktı · iş 298 bitti",
+  "İş 308 R1'e verildi: Y1 → T1",
+  "YR1 kutuyu kaldırdı: B0–C0 açıldı",
+  "YR1 kutuyu kaldırmaya gidiyor (C1–C2, C1 ucundan)",
+  "Yeni iş 315: K12 Y2 → T1 (acil)",
+  "Yeni iş 316: K13 Y2 → T2",
+  "YR1 kutuyu kaldırıyor (C1–C2, 3 s)",
+  "YR2 kutuyu kaldırıyor (B2–C2, 3 s)",
+  "Yeni iş 317: K6 Y1 → T1 (acil)",
+  "R3 yükü T1'e bıraktı · iş 301 bitti",
+  "YR1 kutuyu kaldırdı: C1–C2 açıldı",
+  "R3 başka yoldan gidiyor (kapalı yol)",
+  "YR1 hasarı denetlemeye gidiyor (A2–B2, A2 ucundan)",
+  "Yeni iş 318: K15 Y2 → T1 (acil)",
+  "YR2 kutuyu kaldırdı: B2–C2 açıldı",
+  "YR2 dar geçitten geri çekiliyor",
+  "YR2 kutuları RAF2'ye götürüyor",
+  "Yeni iş 319: K16 Y2 → T2",
+  "R4 Y1'de yükü aldı · iş 304 · K1 → T2",
+  "Yeni iş 320: K9 Y2 → T1",
+  "R2 Y1'de yükü aldı · iş 303 · K8 → T2",
+  "Yeni iş 321: K2 Y1 → T2",
+  "Yeni iş 322: K3 Y1 → T1",
+  "R1 Y1'de yükü aldı · iş 308 · K5 → T1",
+  "Yeni iş 323: K4 Y1 → T1",
+  "YR2 RAF2'ye 1 kutu koyuyor (2 s)",
+  "R3 Y2'de R2'in yükünü aldı · iş 299 · K12 → T1",
+  "Yeni iş 324: K13 Y2 → T1",
+  "RAF2 dolduruldu (8/8)",
+  "YR2 kutuları RAF4'e götürüyor",
+  "Yeni iş 325: K14 Y2 → T1",
+  "YR1 hasarı denetliyor (A2–B2, 4 s)",
+  "R4 yükü T2'ye bıraktı · iş 304 bitti",
+  "Yeni iş 326: K15 Y2 → T1",
+  "R2 yükü T2'ye bıraktı · iş 303 bitti",
+  "İş 305 R2'ye verildi: Y2 → T1",
+  "R1 yükü T1'e bıraktı · iş 308 bitti",
+  "İş 302 R1'e verildi: Y2 → T2",
+  "Yeni iş 327: K8 Y1 → T2",
+  "YR1 hasarı denetledi: A2–B2 açıldı",
+  "YR1 dar geçitten geri çekiliyor",
+  "YR1 kutuları RAF1'e götürüyor",
+  "Yeni iş 328: K1 Y1 → T1",
+  "YR2 RAF4'e 2 kutu koyuyor (4 s)",
+  "YR1 RAF1'e 1 kutu koyuyor (2 s)"
+ ],
+ "ana_bolum_cpu": {
+  "IDLE": 88.75,
+  "display": 3.41,
+  "parser": 3.73,
+  "ctrl": 1.68,
+  "imu": 1.13,
+  "tx": 1.25,
+  "supervisor": 0.05
+ },
+ "kart_sayaclari": {
+  "bas": null,
+  "son": null
+ },
+ "pc": {
+  "teknik_kayit": [
+   "24,0 s  PC: NACK BAD_STATE (tip 4, SEQ 8783)",
+   "32,4 s  PC: SYNC_REQ QUAKE (2)"
+  ],
+  "baglanti_bas": {
+   "pcTx": {
+    "ctr": 1195,
+    "ok": 1195,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 299,
+    "ok": 299,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 3300,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 366,
+    "open": 151
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 1196,
+    "retries": 0,
+    "acks": 7,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  },
+  "baglanti_son": {
+   "pcTx": {
+    "ctr": 25726,
+    "ok": 25726,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 7188,
+    "ok": 7188,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 69820,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 573,
+    "open": 207
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 25727,
+    "retries": 0,
+    "acks": 591,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {
+     "BAD_STATE": 1
+    }
+   }
+  },
+  "tik_epoch": 1797286344.9324348,
+  "deprem_epoch": 1797286353.0781589,
+  "kilit_epoch": null,
+  "oturum_epoch": [
+   [
+    1797286345.4572685,
+    5959
+   ]
+  ]
+ }
+}

@@ -1,0 +1,252 @@
+{
+  "blocks": [
+    {
+      "id": "isr",
+      "title": "RxEventCallback (ISR)",
+      "file": "App/Src/app_isr.c",
+      "func": "HAL_UARTEx_RxEventCallback"
+    },
+    {
+      "id": "drain",
+      "title": "uart_rx_drain()",
+      "file": "App/Src/uart_link.c",
+      "func": "uart_rx_drain"
+    },
+    {
+      "id": "link",
+      "title": "link_task",
+      "file": "App/Src/bringup.c",
+      "func": "link_task"
+    },
+    {
+      "id": "onf",
+      "title": "on_frame()",
+      "file": "App/Src/bringup.c",
+      "func": "on_frame"
+    },
+    {
+      "id": "feed",
+      "title": "display_feed()",
+      "file": "App/Display/display.c",
+      "func": "display_feed"
+    },
+    {
+      "id": "disp",
+      "title": "display_task",
+      "file": "App/Display/display.c",
+      "func": "display_task"
+    },
+    {
+      "id": "work",
+      "title": "worker_task",
+      "file": "App/Src/bringup.c",
+      "func": "worker_task"
+    },
+    {
+      "id": "tx",
+      "title": "tx_task",
+      "file": "App/Src/bringup.c",
+      "func": "tx_task"
+    },
+    {
+      "id": "txf",
+      "title": "tx_frame()",
+      "file": "App/Src/bringup.c",
+      "func": "tx_frame"
+    },
+    {
+      "id": "sup",
+      "title": "supervisor_task",
+      "file": "App/Src/bringup.c",
+      "func": "supervisor_task"
+    },
+    {
+      "id": "imut",
+      "title": "imu_task",
+      "file": "App/Src/imu.c",
+      "func": "imu_task"
+    },
+    {
+      "id": "iblk",
+      "title": "process_block()",
+      "file": "App/Src/imu.c",
+      "func": "process_block"
+    },
+    {
+      "id": "ipub",
+      "title": "publish()",
+      "file": "App/Src/imu.c",
+      "func": "publish"
+    },
+    {
+      "id": "icmd",
+      "title": "handle_cmds()",
+      "file": "App/Src/imu.c",
+      "func": "handle_cmds"
+    },
+    {
+      "id": "ipau",
+      "title": "do_pause()",
+      "file": "App/Src/imu.c",
+      "func": "do_pause"
+    },
+    {
+      "id": "test",
+      "title": "handle_test()",
+      "file": "App/Src/bringup.c",
+      "func": "handle_test"
+    },
+    {
+      "id": "sov",
+      "title": "seis_overlay()",
+      "file": "App/Display/display.c",
+      "func": "seis_overlay"
+    }
+  ],
+  "anchors": {
+    "isr.cb": [
+      "isr",
+      "uart_rx_drain();"
+    ],
+    "drain.pos": [
+      "drain",
+      "uint16_t pos = uart_rx_dma_pos("
+    ],
+    "drain.send": [
+      "drain",
+      "sent += xStreamBufferSendFromISR("
+    ],
+    "link.recv": [
+      "link",
+      "size_t n = xStreamBufferReceive("
+    ],
+    "link.push": [
+      "link",
+      "frame_push(&frx, buf, n, now, epoch, on_frame, NULL);"
+    ],
+    "onf.sess": [
+      "onf",
+      "if (v->session != session)"
+    ],
+    "onf.test": [
+      "onf",
+      "handle_test(&t);"
+    ],
+    "onf.feed": [
+      "onf",
+      "(void)display_feed(v->type, v->payload, v->len);"
+    ],
+    "feed.pub": [
+      "feed",
+      "(void)xQueueOverwrite(scene_mb, &staging);"
+    ],
+    "disp.peek": [
+      "disp",
+      "if (xQueuePeek(scene_mb, &draw, 0) != pdPASS)"
+    ],
+    "disp.build": [
+      "disp",
+      "scene_build(&draw, &list);"
+    ],
+    "disp.show": [
+      "disp",
+      "if (ltdc_show(fb_addr[back]) != 0)"
+    ],
+    "work.recv": [
+      "work",
+      "if (xQueueReceive(work_q, &j, pdMS_TO_TICKS(1000)) != pdPASS)"
+    ],
+    "work.pause": [
+      "work",
+      "display_pause();"
+    ],
+    "work.run": [
+      "work",
+      "run_job(&j);"
+    ],
+    "tx.wait": [
+      "tx",
+      "(void)xTaskNotifyWait(0U, BIT_TX_QUEUE, &v, wait);"
+    ],
+    "tx.encode": [
+      "txf",
+      "size_t n = frame_encode("
+    ],
+    "tx.start": [
+      "txf",
+      "if ((n == 0U) || (uart_tx_start(tx_buf, (uint16_t)n) == 0))"
+    ],
+    "sup.delay": [
+      "sup",
+      "vTaskDelayUntil(&last, pdMS_TO_TICKS(SUP_PERIOD_MS));"
+    ],
+    "sup.feed": [
+      "sup",
+      "watchdog_feed();"
+    ],
+    "imu.cmd": [
+      "imut",
+      "handle_cmds();"
+    ],
+    "imu.pause": [
+      "ipau",
+      "(void)xSemaphoreGive(pause_ack);"
+    ],
+    "imu.cal": [
+      "icmd",
+      "att_calibrate();"
+    ],
+    "imu.full": [
+      "icmd",
+      "if (seismic_full_begin(&seis) == 0)"
+    ],
+    "imu.drdy": [
+      "imut",
+      "if (wait_any(IMU_BIT_DRDY, pdMS_TO_TICKS(DRDY_TIMEOUT_MS)) == 0U)"
+    ],
+    "imu.read": [
+      "imut",
+      "uint32_t n = read_block();"
+    ],
+    "imu.att": [
+      "iblk",
+      "att_update(pts, n, POINT_DT_S, &att);"
+    ],
+    "imu.seis": [
+      "iblk",
+      "att_dynamic_acc(pts[k].acc, a);"
+    ],
+    "imu.ev": [
+      "iblk",
+      "if (seismic_point(&seis, a, &ev) != 0)"
+    ],
+    "imu.view": [
+      "ipub",
+      "(void)xQueueOverwrite(seismic_mb, &sum);"
+    ],
+    "imu.link": [
+      "test",
+      "reply_status(TEST_SEIS, 0U, (imu_request_cal() > 0) ? TST_STARTED : TST_NO_DEVICE);"
+    ],
+    "imu.wpause": [
+      "work",
+      "if ((spi != 0) && (imu_pause() == 0))"
+    ],
+    "imu.tx": [
+      "tx",
+      "if (imu_seis_peek(&s) != 0)"
+    ],
+    "imu.disp": [
+      "sov",
+      "band_put(s, \"KALİBRASYON: kartı sabit tutun %\");"
+    ],
+    "imu.resume": [
+      "ipau",
+      "while (wait_any(IMU_BIT_RESUME, pdMS_TO_TICKS(1000)) == 0U)"
+    ],
+    "imu.peek": [
+      "disp",
+      "seis_overlay(&draw);"
+    ]
+  }
+}

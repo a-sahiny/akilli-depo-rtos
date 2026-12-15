@@ -1,0 +1,28 @@
+{
+  "scope": ["b.", "s.", "c."],
+  "blocks": [
+    {"id": "sensor",  "title": "belief_sensor() · A-12",    "file": "App/Src/belief.c",    "func": "belief_sensor"},
+    {"id": "age",     "title": "belief_age_step()",         "file": "App/Src/belief.c",    "func": "belief_age_step"},
+    {"id": "cons",    "title": "belief_consistent()",       "file": "App/Src/belief.c",    "func": "belief_consistent"},
+    {"id": "restore", "title": "restore()",                 "file": "App/Src/belief.c",    "func": "restore"},
+    {"id": "stop",    "title": "stop_request() · A-13",     "file": "App/Src/belief.c",    "func": "stop_request"},
+    {"id": "due",     "title": "stop_due()",                "file": "App/Src/belief.c",    "func": "stop_due"},
+    {"id": "part",    "title": "reconcile_part() · A-11",   "file": "App/Src/reconcile.c", "func": "reconcile_part"},
+    {"id": "apply",   "title": "reconcile_apply()",         "file": "App/Src/reconcile.c", "func": "reconcile_apply"}
+  ],
+  "anchors": {
+    "b.old":      ["sensor",  "++b->sensor_old;"],
+    "b.recover":  ["sensor",  "++b->recovered;"],
+    "b.quar":     ["sensor",  "B->state = RB_QUARANTINED;"],
+    "b.unknown":  ["age",     "++b->unknown_events;"],
+    "s.stop":     ["stop",    "b->rb[r].stop_gen = b->stop_counter;"],
+    "s.resend":   ["due",     "B->stop_sent_ms = now;"],
+    "c.badid":    ["part",    "return SP_BAD_ID;"],
+    "c.mismatch": ["part",    "return SP_END_MISMATCH;"],
+    "c.end":      ["part",    "st->ended = 1U;"],
+    "c.invalid":  ["apply",   "quarantine(b, out, s->robot);"],
+    "c.audit":    ["apply",   "++out->inconsistent;"],
+    "c.clash":    ["apply",   "w->rs[x] = RS_UNCERTAIN;"],
+    "c.done":     ["apply",   "st->active = 0U;"]
+  }
+}

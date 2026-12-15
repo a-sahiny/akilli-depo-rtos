@@ -1,0 +1,3 @@
+kimlik  senaryo     sonuc dosya    ctrl %    IDLE % overflow   bil   aralik  kart sayaçları (sonda)
+SVS-04  deprem70    PASS      1      1.67     88.69       45     0   16.0ms  None
+SVS-18  kilitdeprem FAIL      1      1.95     88.46       34     0   16.0ms  None

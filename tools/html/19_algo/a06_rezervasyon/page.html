@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · A-06 / A-07 Rezervasyon ve dünya modeli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@@STYLE@@
+.mapwrap{overflow-x:auto;border-radius:10px}
+.mapwrap canvas{min-width:340px}
+.robots{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px;font:12.5px/1.4 var(--mono)}
+@media (min-width:640px){.robots{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.robots div{background:var(--chip);border:1px solid var(--card-line);border-radius:8px;padding:6px 8px;min-width:0;overflow-wrap:anywhere}
+.robots b{display:block}
+.evlog li.wr b{color:var(--amber)}
+.evlog li.cr b{color:#E58A90}
+.evlog li.ok b{color:var(--lime)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font:12.5px/1.4 var(--mono);color:var(--mu)}
+.legend i{display:inline-block;width:22px;height:0;vertical-align:middle;margin-right:6px;border-top:3px solid #6FB8CC}
+.legend i.rs{border-top:2px dashed #6FB8CC}
+.legend i.sf{border-top:2px dotted #3A4866}
+.legend i.nr{border-top:2px solid #7A6A4A}
+</style>
+</head>
+<body>
+
+<header class="band dark hero" style="--acc:var(--cyan)">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="eyebrow">Akıllı Depo · 19 Algoritmalar · A-06 / A-07 · 05.12.2026</div>
+    <h1>Kim nereye girebilir:<br><span>rezervasyon ve dünya modeli.</span></h1>
+    <p class="lead">Depoda iki robotun aynı kutuya ya da aynı şeride girmemesi kartın işidir. Robot bir yere girmeden önce izin (GRANT) ister; kart istenen kaynakların hepsi boşsa hepsini birden o robota ayırır, biri bile doluysa hiçbirini vermez. Robot girdiğini ve çıktığını olay (EVENT) olarak bildirir; kart bu olayları dünya modeline yazar ve kural dışı bir girişi yakalar. Bu sayfadaki depo animasyonu her kararı C koduyla aynı JS kodundan alır; kararlar C'de yeniden oynatılıp satır satır karşılaştırılır.</p>
+    <div class="kpis">
+      <div class="kpi"><b><em>@@KPI_CHECKS:reserve_test@@</em> + <em>10</em></b><span>birim kontrolü + depo senaryosu geçti</span></div>
+      <div class="kpi"><b><em class="cy">@@NUM:rs_js:çağrının@@</em> çağrı</b><span>JS ve C'de satır satır aynı</span></div>
+      <div class="kpi"><b><em>@@NUM:rs_sc:iş@@</em> iş · <em>0</em> ihlal</b><span>6 robot, 90 s, bütün kurallar birlikte</span></div>
+      <div class="kpi"><b>≤ <em>6</em> kaynak</b><span>tek GRANT'ta (dar bölge zinciri)</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Bölümler"><div class="wrap" id="navWrap"></div></nav>
+
+<section class="band" id="ne" data-name="Ne yapar" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">01</div>
+      <div><div class="eyebrow">Kaynak · izin · olay</div><h2>Rezervasyon nasıl çalışır</h2></div>
+      <div class="goal"><strong>Kısaca:</strong> depo haritası 63 kaynağa bölünür. Her kaynağın bir durumu (boş, ayrılmış, dolu) ve bir sahibi vardır. Bir robot yalnız kendisine ayrılmış kaynağa girebilir. İzni veren de, kaynak tablosunu tutan da kartın kontrol görevidir (ctrl_task); PC yalnız fiziği yürütür.</div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>Kaynaklar (63 numara)</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>Numara</th><th>Kaynak</th><th>Kaç robot</th></tr></thead>
+          <tbody>
+            <tr><td>0–20</td><td>Kavşak kutuları (A0…C4), istasyonlar (Y1, Y2, T1, T2), park ve üs yuvaları</td><td>1</td></tr>
+            <tr><td>21 + 3·kenar + 0</td><td>Kenarın a → b yönündeki araç şeridi</td><td>1</td></tr>
+            <tr><td>21 + 3·kenar + 1</td><td>Kenarın b → a yönündeki araç şeridi</td><td>1</td></tr>
+            <tr><td>21 + 3·kenar + 2</td><td>Kenarın ortasındaki güvenlik şeridi (yalnız koridorlarda kullanılır)</td><td>1</td></tr>
+          </tbody>
+        </table></div>
+        <div class="why"><b>Neden yön başına ayrı şerit:</b> karşı yönden gelen iki robot aynı koridoru aynı anda kullanabilir (senaryo "Karşı yönler"). Dar geçitte (Z1, Z2) fiziksel olarak tek şerit vardır; orada iki yönü zincir kuralı ayırır (aşağıda).</div>
+      </div>
+      <div class="card">
+        <h3>Kaynak durumu</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>Durum</th><th>Anlamı</th><th>Kim değiştirir</th></tr></thead>
+          <tbody>
+            <tr><td><code>FREE</code></td><td>Boş, sahibi yok</td><td>RELEASE, girilmemişi bırakma</td></tr>
+            <tr><td><code>RESERVED</code></td><td>GRANT ile bir robota ayrıldı, robot henüz girmedi</td><td><code>reserve_commit</code></td></tr>
+            <tr><td><code>OCCUPIED</code></td><td>Robot içinde (ENTER olayı geldi)</td><td><code>world_enter</code></td></tr>
+            <tr><td><code>UNCERTAIN</code></td><td>Kart robotun nerede olduğundan emin değil (bağlantı koptu); sahibi aynı kalır</td><td>A-11 uzlaştırma; bu sayfanın laboratuvarında kullanılmaz. Başka robot için her zaman dolu sayılır; sahibinin kendi GRANT'ıyla girişi kabul edilir (H-119, bölüm 04)</td></tr>
+          </tbody>
+        </table></div>
+        <div class="why"><b>Tek yazar:</b> <code>rs[]</code> (durum) ve <code>ro[]</code> (sahip) tablolarına yalnız ctrl_task yazar. Rezervasyon modülü (<code>reserve.c</code>) ve dünya modülü (<code>world.c</code>) saf C'dir; RTOS çağrısı yapmaz, host'ta sınanır.</div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:22px">Robot ne ister (<code>reserve_need</code>)</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Robot nerede</th><th>İstenen küme</th><th>Örnek</th></tr></thead>
+      <tbody>
+        <tr><td>Şeritte, durma çizgisinde (kutuya varmadan önce)</td><td>Karar kutusu D + D'den rotadaki çıkış şeridi</td><td>A0→A1 şeridinin ucunda: <code>{A1, A1→A2}</code></td></tr>
+        <tr><td>Park ya da üs yuvasında</td><td>Bağlantının kavşağı M + M'den çıkış şeridi</td><td>P1'de: <code>{A1, A1→A2}</code></td></tr>
+        <tr><td>İstasyon kutusunda (Y1, T1 …) ya da raf kavşağında</td><td>Yalnız çıkış şeridi (kutu zaten robotun)</td><td>T1'de: <code>{T1→A3}</code></td></tr>
+        <tr><td>Çıkış şeridi dar geçitse (Z1, Z2)</td><td>Dar bölge bitene kadar sonraki kutu ve onun çıkışı da kümeye girer (zincir, en çok 6)</td><td>A2'de, rota B2'den C2'ye: <code>{A2, Z1, B2, Z2, C2, C2→C1}</code></td></tr>
+        <tr><td>Kutuda ya da yuvada ve gidecek yeri yok</td><td>Boş küme: istenecek bir şey yok</td><td>-</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box-what"><b>Ne oluyor?</b>Robot kavşak kutusunun içinde beklememeli: kutuda bekleyen robot diğer üç yönü de tıkar. Bu yüzden kutu ile kutudan çıkış şeridi tek parça istenir; biri doluysa robot kutuya hiç girmez, şeridin ucundaki durma çizgisinde bekler. Dar bölgede de aynı mantık daha uzun bir zincirle uygulanır: bölgeye giren robot karşıdan gelen biriyle içeride karşılaşmasın diye bölgenin tamamı ve bölgeden çıkış şeridi birlikte istenir.<br><span class="where">Ürün: kartta ctrl_task · P3 · her 100 ms turunda bekleyen robotlar için yeniden denenir</span></div>
+  </div>
+</section>
+
+<section class="band dark" id="lab" data-name="Laboratuvar" style="--acc:var(--lime)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">02</div>
+      <div><div class="eyebrow">Canlı, kodla eşli</div><h2>Rezervasyon laboratuvarı</h2></div>
+      <div class="goal"><strong>Nasıl kullanılır:</strong> bir senaryo seçin. <b>Oynat</b> depoyu akıtır; sağda son verilen kararın kod satırları yanar. <b>Sonraki karar</b> bir sonraki GRANT, bekleme ya da ihlal anına kadar ilerler ve durur; <b>Adım</b> o kararın satırlarını tek tek gösterir (değişkenleriyle). Yuvarlaklar taşıyıcılar (R1–R6), kareler yardımcı robotlar (YR1, YR2); bekleyen robotun çevresinde sarı (BUSY) ya da kırmızı (CLOSED, BLOCKED) çerçeve vardır.</div>
+    </div>
+    <div class="chips" id="scChips" role="group" aria-label="Senaryo"></div>
+    <p class="scnote" id="scNote"></p>
+    <div class="ctl">
+      <button class="btn pri" id="bPlay" type="button">Oynat</button>
+      <button class="btn" id="bStep" type="button">Adım</button>
+      <button class="btn" id="bNext" type="button">Sonraki karar</button>
+      <button class="btn" id="bReset" type="button">Sıfırla</button>
+      <span class="sep"></span>
+      <label class="mu" for="speed">Hız</label>
+      <select class="sel" id="speed"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    </div>
+    <div class="lab split">
+      <div class="panel">
+        <div class="mapwrap"><canvas class="plot" id="cvMap" aria-label="Depo haritası: robotlar ve kaynakların sahipleri"></canvas></div>
+        <div class="legend">
+          <span><i></i>dolu (robot içinde), sahibinin renginde</span>
+          <span><i class="rs"></i>ayrılmış, henüz girilmedi</span>
+          <span><i class="sf"></i>güvenlik şeridi</span>
+          <span><i class="nr"></i>dar geçit</span>
+        </div>
+        <div class="readout">
+          <div class="ro"><b id="roT">0,0 s</b><span>zaman</span></div>
+          <div class="ro"><b id="roG">0</b><span>GRANT</span></div>
+          <div class="ro"><b id="roW">0</b><span>bekleme</span></div>
+          <div class="ro"><b id="roV">0 / 0</b><span>ihlal / değişmez</span></div>
+        </div>
+        <div class="robots" id="robots"></div>
+        <h3 style="margin-top:14px">Kararlar ve olaylar</h3>
+        <ul class="evlog" id="evLog"></ul>
+      </div>
+      <div class="panel">
+        <h3>Kod: App/Src/reserve.c, world.c</h3>
+        <div class="codev" id="cvCode"></div>
+        <div id="cvVars"></div>
+      </div>
+    </div>
+    <div class="note warn"><b>Modelin sadeleştirmeleri:</b> taşıyıcılar sabit iş döngüsü yapar (iş dağıtımı A-09 kendi sayfasında); kilitlenme çözümü (A-10) yok, "Önleme kapalı" senaryosu kilitlenmenin neden önlendiğini göstermek için orada bırakıldı; mesajlar kayıpsız ve anında iletilir (kayıp, tekrar ve gecikme A-01..A-05 ve A-11'in konusu). Rezervasyon ve dünya kararları sadeleştirilmedi: hepsi <code>reserve.c</code> ve <code>world.c</code>'nin JS eşinden.</div>
+  </div>
+</section>
+
+<section class="band tint" id="kurallar" data-name="Kurallar" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">03</div>
+      <div><div class="eyebrow">A-06</div><h2>GRANT ne zaman verilir</h2></div>
+      <div class="goal"><strong>Ya hepsi ya hiçbiri:</strong> kümedeki kaynaklar sırayla denetlenir; ilk engelde sonuç döner ve hiçbir kaynak ayrılmaz. Hepsi uygunsa ve GRANT mesajı gönderim kuyruğuna girdiyse, kaynakların hepsi tek seferde ayrılır.</div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>Denetim sırası (<code>reserve_check</code>)</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>Sıra</th><th>Koşul</th><th>Sonuç</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>Küme boş</td><td><code>GC_NONE</code> (istenecek yok)</td></tr>
+            <tr><td>1</td><td>Kaynak kapalı bölgede (deprem L2: Z1, B2, Z2), robota ait değil ve robot bölgenin içinde değil</td><td><code>GC_CLOSED</code></td></tr>
+            <tr><td>2</td><td>Araç şeridinde engel var ve şerit görevli YR'nin görev şeridi değil</td><td><code>GC_BLOCKED</code></td></tr>
+            <tr><td>3</td><td>Kaynak boş değil ve başka robotun</td><td><code>GC_BUSY</code> + sahibi</td></tr>
+            <tr><td>-</td><td>Hepsi geçti</td><td><code>GC_OK</code></td></tr>
+          </tbody>
+        </table></div>
+        <div class="why"><b>Kapalı bölgenin içindeki robot:</b> L2 geldiğinde bölgede olan robot çıkış zincirini alabilir; yalnız dışarıdan yeni giriş kapanır (senaryo "L2: dar bölge kapanır").</div>
+        <div class="why"><b>Engel yalnız araç şeritlerini keser:</b> güvenlik şeridi açık kalır; yol veren robot oraya çekilebilir. Engelin kendi kenarındaki görev şeridi, onu kaldırmaya giden YR'ye açıktır (A-15).</div>
+      </div>
+      <div class="card">
+        <h3>Gönderim ve ayırma (<code>grant_try</code>)</h3>
+        <pre class="code"><span class="l">need = reserve_need(w, r, önleme=1)</span><span class="l">g = reserve_check(w, r, need, görev şeridi, &amp;sahip)</span><span class="l">g != OK      → bekle (nedeni ve sahibi sayılır)</span><span class="l">TX kuyruğu dolu → bekle, HİÇBİR ŞEY AYIRMA</span><span class="l">TX kabul etti   → reserve_commit: hepsi RESERVED,</span><span class="l">                  grant_gen = grant_gen + 1 (1..255)</span></pre>
+        <div class="why"><b>Neden önce gönderim, sonra ayırma:</b> kart kaynağı ayırıp GRANT'ı gönderemezse robot iznin varlığını bilmez, kaynak sahipli ama boş kalır; kimse giremez. Önce kuyruğa koymak bu "hayalet ayırmayı" önler. Kuyruk doluysa robot 100 ms sonra yeniden ister (senaryo "TX kuyruğu dolu").</div>
+        <div class="why"><b>grant_gen:</b> her GRANT'ın kuşak numarası. Robot girerken aldığı GRANT'ın kuşağını bildirir; eski bir GRANT'la giriş (örneğin bırakılmış bir izin) kural dışıdır.</div>
+        <div class="why"><b>Girilmemişi bırakma</b> (<code>reserve_drop_unentered</code>): rota değişince ya da robot geri çekilince, robota ayrılmış ama girilmemiş (RESERVED) kaynaklar boşaltılır; içinde olduğu (OCCUPIED) kaynak kalır.</div>
+      </div>
+    </div>
+    <div class="grid c2" style="margin-top:14px">
+      <div class="card">
+        <h3>Güvenlik şeridi (<code>reserve_safety_ok</code>)</h3>
+        <ul>
+          <li>Yalnız koridor araç şeridindeki robot çekilebilir (dar geçitte güvenlik şeridi yok).</li>
+          <li>YR servis koridorlarında (kenar 8–11) yalnız görevli YR'ye yol verirken.</li>
+          <li>Güvenlik şeridi boş olmalı (ya da zaten o robotun).</li>
+          <li>Sıra: izin → <code>{güvenlik şeridi}</code> GRANT'ı → robot girer (ENTER_SAFETY) → arkasındaki araç şeridini RELEASE eder. Arkadan gelen robot boşalan şeride girebilir (senaryo "Güvenlik şeridine çekilme").</li>
+          <li><b>Kullanılmamış GRANT'ın üstüne çekme yok (kartta <code>ctrl_core.c</code> <code>pull_over</code>, 06.12.2026, H-69):</b> robotun son GRANT'ında girilmemiş kaynak varsa çekme GRANT'ı verilmez, robot o GRANT'la ilerliyor olabilir (50 ms hat gecikmesinde ihlal görüldü). Engelin önünde durduğunu bildiren robot istisnadır: girilmemiş kaynakları önce bırakılır.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Zincir neden gerekir (önleme)</h3>
+        <p>Dar geçitte iki yön tek şeritten geçer. Robotlar bölgeyi parça parça alsaydı R1 Z1'e, R2 Z2'ye girer ve ikisi de B2'yi ister; ikisi de diğerinin şeridini bekler, kimse geri dönemez: <b>kilitlenme</b>. Zincirle bölgeye giren robot karşı ucun çıkışına kadar her şeyi tek GRANT'ta alır; diğeri bölgenin ağzında bekler.</p>
+        <div class="why"><b>Deney:</b> "Önleme kapalı" senaryosu aynı işi zincirsiz koşar ve 5,1 s'de kilitlenir (AT-04 deneyi için tutulur). Genel kilitlenme (döngüsel bekleme) A-10'da çözülür; dar bölgedeki önleme onu gereksiz kılmak için vardır.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band neon" id="dunya" data-name="Dünya modeli" style="--acc:var(--lime);--acc-ink:var(--lime-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">04</div>
+      <div><div class="eyebrow">A-07</div><h2>Olaylar dünyaya nasıl yazılır</h2></div>
+      <div class="goal"><strong>Kural:</strong> robot bir kaynağa girdiğini (ENTER) ve çıktığını (RELEASE) bildirir. Kart girişi yalnız konum tutarlıysa ve kaynak bu robota, doğru kuşaktaki GRANT ile ayrılmışsa uygular. Aksi kural dışıdır: dünya değişmez, ihlal sayılır.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Olay</th><th>Ne zaman kabul</th><th>Etkisi</th><th>Fonksiyon</th></tr></thead>
+      <tbody>
+        <tr><td><code>ENTER_LANE a, b</code></td><td>Robot b kutusunda; a şeridi b'den çıkıyor ve yönü tutuyor (ya da a, b'ye bağlı yuva); a bu robota doğru grant_gen ile ayrılmış</td><td>a OCCUPIED; robot şeritte; karar düğümü şeridin vardığı kutu; rota bir düğüm ilerler</td><td><code>enter_lane</code></td></tr>
+        <tr><td><code>ENTER_NODE a</code></td><td>Robot a'ya varan şeritte ya da bağlı yuvada; a ayrılmış</td><td>a OCCUPIED; robot kutuda</td><td><code>enter_node</code></td></tr>
+        <tr><td><code>ENTER_SAFETY e, d</code></td><td>Robot e kenarının d yönlü araç şeridinde; güvenlik şeridi ayrılmış</td><td>Güvenlik şeridi OCCUPIED; robot orada; arkasından araç şeridini bırakır</td><td><code>enter_safety</code></td></tr>
+        <tr><td><code>RELEASE x</code></td><td>x robotun, boş değil ve robot artık x'te değil</td><td>x FREE, sahibi yok</td><td><code>world_release</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="why"><b>"Ayrılmış" UNCERTAIN'i de kapsar (H-119, 13.12.2026):</b> girişin izinli olup olmadığını <code>world.c</code>'deki <code>granted</code> denetler. Kaynağın durumu RESERVED ya da UNCERTAIN olabilir; ama sahibi aynı robot olmalı, olaydaki kuşak robotun son GRANT'ının kuşağı (<code>grant_gen</code>) olmalı ve kaynak o GRANT'ın kümesinde (<code>need[]</code>) bulunmalı. Neden: robot 400 ms SENSOR göndermeyince inanç modülü (A-12) onun kaynaklarını UNCERTAIN yapar, sahibi değişmez. Sessizlikten sonra PC'nin bekleyen ENTER'ı robotun ilk SENSOR'ünden önce gelirse, eskiden yalnız RESERVED kabul edildiği için izinli giriş VIOLATION sayılıyor, kart SAFE'e geçip tam senkron istiyordu. Başkasının UNCERTAIN kaynağına giriş yine VIOLATION'dır. JS eşi <code>rsv.js</code> aynı kuralı izler. Test HT-WO-16 (C ve JS; eski <code>world.c</code> ile kalır). Kartta bu yolun kendisi gözlenmedi: bağımsız kod incelemesi buldu.</div>
+    <div class="grid c2" style="margin-top:14px">
+      <div class="card">
+        <h3>Sonuç kodları</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>Kod</th><th>Anlamı</th><th>Dünya</th></tr></thead>
+          <tbody>
+            <tr><td><code>APPLIED</code></td><td>Uygulandı</td><td>değişti</td></tr>
+            <tr><td><code>OLD_SEQ</code></td><td>Bu robotun bu sıra numaralı olayı zaten işlendi (PC yeniden gönderdi)</td><td>değişmez, sayılmaz</td></tr>
+            <tr><td><code>BAD_STATE</code></td><td>RELEASE: kaynak robotun değil ya da robot hâlâ içinde</td><td>değişmez</td></tr>
+            <tr><td><code>BAD_ARG</code></td><td>Numara aralık dışında</td><td>değişmez</td></tr>
+            <tr><td><code>VIOLATION</code></td><td>GRANT'sız ya da konumla uyuşmayan giriş</td><td>değişmez, <code>ev_violations++</code></td></tr>
+          </tbody>
+        </table></div>
+        <div class="why"><b>Sıra numarası (event_seq):</b> robot başına 16 bit; "yeni mi" farkın işaretli 16 bit değeriyle bulunur, 65535'ten sonra 0 yeni sayılır. Böylece tekrar gelen olay ikinci kez uygulanmaz (A-02 tekrar süzgeciyle birlikte).</div>
+      </div>
+      <div class="card">
+        <h3>Değişmezler (<code>world_invariants</code>)</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>Kod</th><th>Ne denetlenir</th></tr></thead>
+          <tbody>
+            <tr><td>I1</td><td>Durum ile sahip tutarlı: FREE ise sahipsiz, değilse sahipli</td></tr>
+            <tr><td>I2</td><td>Robotun bildirilen konumu (SENSOR) onun kaynağı</td></tr>
+            <tr><td>I3</td><td>Aynı kaynakta iki robot yok</td></tr>
+            <tr><td>I4</td><td>Robot GRANT'sız (FREE) bir kaynakta değil</td></tr>
+          </tbody>
+        </table></div>
+        <div class="why"><b>Ne zaman:</b> her uygulanan olaydan ve her SENSOR raporundan sonra. Bulunan ilk ihlal ve toplam sayı döner. <b>Üründe karşılığı:</b> ihlal → <code>invariant_viol++</code>, SAFE mod, STOP ALL, hemen ardından SYNC_REQ(RECOVERY): dünya PC'den tam senkronla yeniden kurulur, senkron bitince READY (A-07, <code>ctrl_core.c</code> <code>safe_resync</code>). 06.12.2026'ya kadar yalnız SAFE'e geçiliyordu; bağlantı politikası yalnız READY'de çalıştığı için çıkış yoktu ve robotlar kart resetlenene kadar duruyordu (H-102). <b>SAFE ve SYNC'te olay uygulanmaz:</b> kart EVENT ve RELEASE'e NACK NOT_READY verir, dünya değişmez (SAFE'te 13.12.2026'dan beri, H-118): kesintide kartın ve PC'nin dünyası ayrışabilir, SAFE'te uygulanan olay ayrışmış dünyaya göre ihlal sayılıyordu; robotlar SAFE'te zaten STOP'tadır ve dünya çıkıştaki tam senkronla yeniden kurulur. Bu sayfada senaryo "GRANT'sız giriş" bu yolu gösterir: VIOLATION ve I4.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="testler" data-name="Testler" style="--acc:var(--amber);--acc-ink:var(--amber-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">05</div>
+      <div><div class="eyebrow">Önce koşullar, sonra kod</div><h2>Test koşulları ve sonuçlar</h2></div>
+      <div class="goal"><strong>Üç katman:</strong> (1) elle kurulan dünyalarda C birim testleri, (2) bu sayfadaki on depo senaryosu Node'da koşulur ve sonuçları denetlenir; her adımda değişmezler sınanır, (3) senaryolardaki her rezervasyon ve olay çağrısı dünya anlık görüntüsüyle kaydedilir, C'de yeniden oynatılır, sonuç satır satır karşılaştırılır. Komut: <code>mingw32-make -C tests/host</code>.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>ID</th><th>Neyi doğrular</th><th>Girdi</th><th>Beklenen / ölçüt</th><th>Yöntem</th><th>Sonuç</th></tr></thead>
+      <tbody>
+        <tr><td class="id">HT-RS-01</td><td>Aynı kaynağa iki istek</td><td>R1 ve R2 aynı {A1, A1→A2}</td><td>R1 OK; R2 BUSY, sahibi R1</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-RS-02</td><td>Kavşak + çıkış birlikte</td><td>Çıkış şeridi R3'te</td><td>BUSY; kavşak da ayrılmadı, grant_gen 0</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-RS-03</td><td>Yön başına şerit</td><td>R1 A1→A2, R2 A2→A1</td><td>İkisi de OK, iki şerit iki sahip</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-RS-04..06</td><td>Dar bölge zinciri</td><td>A2'den B2 üzerinden C1'e; Z2 dolu; önleme kapalı</td><td>Küme {A2, Z1, B2, Z2, C2, C2→C1}; Z2 doluyken hiçbiri ayrılmaz; boşalınca altısı birlikte; önleme kapalıyken {A2, Z1}</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-RS-07, 08</td><td>Kapalı bölge</td><td>Bölge kapalı; robot dışarıda / içeride</td><td>Dışarıdaki CLOSED; içerideki çıkış zincirini alır</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-RS-09, 10</td><td>Engel</td><td>A1–A2'de engel; taşıyıcı / görevli YR</td><td>Taşıyıcı BLOCKED; görevli YR görev şeridini alır</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-RS-11</td><td>Güvenlik şeridi izni</td><td>Koridor; dolu şerit; servis koridoru; dar geçit</td><td>Boşsa 1, doluysa 0; servis koridorunda yalnız YR'ye yol verirken; dar geçitte 0</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-RS-12</td><td>Girilmemişi bırakma</td><td>Zincir verildi, A2 ve Z1'e girildi</td><td>B2, Z2, C2, C2→C1 bırakıldı (4); girilenler OCCUPIED kaldı</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-RS-13</td><td>Yuvadan ve istasyondan çıkış</td><td>P1; istasyon kutusu</td><td>P1'den {A1, A1→A2}; istasyondan yalnız çıkış şeridi</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-RS-14</td><td>TX dolu</td><td>Denetim geçer, commit yok</td><td>Hiçbir kaynak ayrılmaz, grant_gen 0</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-RS-15</td><td>Savunma dalı</td><td>Kümede robotun içinde olduğu kutu</td><td>Kutu OCCUPIED kalır (RESERVED'e düşmez); JS eşi aynı</td><td>C birim + JS</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-WO-01..03</td><td>Kural dışı giriş</td><td>GRANT'sız; yanlış grant_gen; başkasının kutusu</td><td>VIOLATION, dünya değişmez, ev_violations sayılır</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-WO-04..06</td><td>ENTER_LANE / ENTER_NODE</td><td>Doğru GRANT; GRANT dışı kutu</td><td>Şeritte, karar düğümü A2, rota düştü; kutuda; GRANT dışı kutu VIOLATION</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-WO-07</td><td>Güvenlik şeridi</td><td>İzinsiz; izinli</td><td>İzinsiz VIOLATION; izinliyle konum güvenlik şeridi</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-WO-08</td><td>Sıra numarası</td><td>Aynı seq; eski seq; 65535 → 0</td><td>OLD_SEQ, dünya değişmez; sarmadan sonra 0 yeni</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-WO-09, 10</td><td>RELEASE</td><td>Sahibi değil; hâlâ içinde; doğru</td><td>BAD_STATE, BAD_STATE; doğru olanda FREE</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-WO-11..13</td><td>Değişmezler</td><td>Tutarlı dünya; başkasının kutusu; iki robot; GRANT'sız; sahipli FREE</td><td>0; I2; I3 (ikisi de sayılır); I4; I1</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-WO-14, 15</td><td>Tam döngü</td><td>P1 → A1 → A2; dar bölge geçişi</td><td>Her adımda değişmez 0</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-WO-16</td><td>UNCERTAIN kaynağa izinli giriş (H-119, 13.12.2026)</td><td>R1 A1'de, GRANT {A1→A2}; şerit UNCERTAIN yapılır (sahibi R1), aynı kuşakla ENTER_LANE. İkinci dünyada şeridin sahibi R2</td><td>Kendi şeridi: APPLIED, şerit OCCUPIED, ihlal 0; başkasının şeridi: VIOLATION. Eski <code>world.c</code> ile ilk kısım kalır</td><td>C birim + JS (<code>test_rs_js.js</code>)</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-RS-01</td><td>Kavşak + çıkış</td><td>senaryo "Kavşak + çıkış birlikte"</td><td>R1 durma çizgisinde BUSY (R2) bekler, kavşakta beklenmez</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-RS-02</td><td>Karşı yönler</td><td>senaryo "Karşı yönler"</td><td>Şerit beklemesi yok, ikisi de varır</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-RS-03</td><td>Dar bölge zinciri</td><td>senaryo "Dar bölge zinciri"</td><td>Z1, B2, Z2 tek GRANT'ta; ikisi de geçer</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-RS-04</td><td>Önleme kapalı (deney)</td><td>senaryo "Önleme kapalı"</td><td>10 s içinde kilitlenme, kimse iş bitirmez (beklenen)</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-RS-05</td><td>L2</td><td>senaryo "L2: dar bölge kapanır"</td><td>İçerideki çıkar, dışarıdaki CLOSED bekler, açılınca geçer</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-RS-06</td><td>Engel</td><td>senaryo "Engel ve görevli YR"</td><td>R1 BLOCKED; YR1 engelli görev şeridini alır; engel kalkınca R1 geçer</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-RS-07</td><td>Güvenlik şeridi</td><td>senaryo "Güvenlik şeridine çekilme"</td><td>R2 çekilir, YR1 boşalan şeride girer, R2 sonra devam eder</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-RS-08</td><td>TX dolu</td><td>senaryo "TX kuyruğu dolu"</td><td>TX dolu beklemesi görülür; iş yine biter</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-RS-09</td><td>GRANT'sız giriş</td><td>senaryo "GRANT'sız giriş (hata)"</td><td>Tam 1 VIOLATION; değişmez denetimi I4 (R3)</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-RS-10</td><td>Uzun koşu</td><td>senaryo "6 robot, 90 s"</td><td>Her robot ≥ 4 iş; ihlal ve değişmez ihlali 0; sonuna kadar hareket</td><td>depo modeli</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-RS-16</td><td>Sayfa = kod</td><td>10 senaryodaki her rezervasyon ve olay çağrısı</td><td>rsv.js sonucu (dönüş, rs, ro, robot durumu, ihlal sayısı) C ile satır satır aynı</td><td>kayıt + C'de yeniden oynatma</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn"><b>Senaryolarda ayrıca:</b> SC-RS-09 dışındaki her senaryoda her 20 ms'de değişmezler denetlendi ve hiç ihlal çıkmadı; kural dışı giriş 0. <b>Sınanmayan:</b> kartta zamanlama ve ctrl_task içinde çağrı (ürün entegrasyonu); mesaj kaybı ve tekrarla birlikte davranış (A-01..A-05, A-11); kilitlenme çözümüyle birlikte davranış (A-10); UNCERTAIN durumunun geri kalanı (A-11; bu sayfada yalnız izinli giriş, HT-WO-16).</div>
+    <div class="lbl">Test çıktısı (make, bu sayfa üretilirken)</div>
+    <pre class="code">@@LOG:reserve_test@@@@LOG:rs_sc@@@@LOG:rs_js@@</pre>
+  </div>
+</section>
+
+<section class="band tint" id="kod" data-name="Kod" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">06</div>
+      <div><div class="eyebrow">Tam kaynak</div><h2>Kod</h2></div>
+      <div class="goal"><strong>Sayfa kodla birlikte üretilir:</strong> vurgu çapaları C kodunda aranır; JS'in çağırdığı her çapa tanımlı, tanımlı her çapa kullanılmış olmalı. Kod değişip sayfa yeniden üretilmezse <code>make -C tests/host</code> geçmez.</div>
+    </div>
+    <details><summary><b>reserve.h</b> · App/Inc/reserve.h</summary>@@SRC:App/Inc/reserve.h@@</details>
+    <details><summary><b>reserve.c</b> · App/Src/reserve.c (A-06)</summary>@@SRC:App/Src/reserve.c@@</details>
+    <details><summary><b>world.h</b> · App/Inc/world.h</summary>@@SRC:App/Inc/world.h@@</details>
+    <details><summary><b>world.c</b> · App/Src/world.c (A-07)</summary>@@SRC:App/Src/world.c@@</details>
+    <details><summary><b>rsv.js</b> · sayfadaki JS eşi</summary>@@SRC:tools/html/19_algo/common/rsv.js@@</details>
+    <details><summary><b>phys.js</b> · depo modeli (robot hareketi, olaylar)</summary>@@SRC:tools/html/19_algo/common/phys.js@@</details>
+    <details><summary><b>scen.js</b> · on senaryo</summary>@@SRC:tools/html/19_algo/a06_rezervasyon/scen.js@@</details>
+    <details><summary><b>reserve_test.c</b> · host testi</summary>@@SRC:tests/host/reserve_test.c@@</details>
+    <details><summary><b>test_rs_js.js</b> · senaryo denetimi ve kayıt karşılaştırması</summary>@@SRC:tests/host/test_rs_js.js@@</details>
+  </div>
+</section>
+
+<footer class="band dark" style="--acc:var(--cyan)">
+  <div class="wrap">
+    <p><a href="../algoritmalar_dizini.html">19 · Algoritmalar dizini</a> · <a href="../00_mimari/mimari_akis.html">Mimari</a> · <a href="../A08_rota/A08_rota_planlayici.html">A-08 Rota planlayıcı</a> · <a href="../A15_deprem/A15_deprem_tepkisi.html">A-15 Deprem tepkisi</a> · Tasarım kaynağı: <code>docs/07_Algoritmalar</code> A-06, A-07; <code>docs/06</code> 2.10–2.11.</p>
+    <p class="mu">Bu dosya üretilmiştir: kaynak <code>tools/html/19_algo/a06_rezervasyon/</code>. Elle düzenlemeyin.</p>
+  </div>
+</footer>
+
+<script>
+const CODE = @@CODE_JSON@@;
+@@JS:common/player.js@@
+@@JS:common/depot.js@@
+@@JS:common/rsv.js@@
+@@JS:common/phys.js@@
+@@JS:a06_rezervasyon/scen.js@@
+@@JS:a06_rezervasyon/page.js@@
+</script>
+</body>
+</html>

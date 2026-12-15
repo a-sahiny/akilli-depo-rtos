@@ -1,0 +1,400 @@
+{
+  "_aciklama": "Ekran ve harita için tek kaynak (10_Ekran 2, 6). tools/gen_display.py bundan App/Display/display_gen.h, App/Display/display_gen.c ve tools/html/15_mimari/p6_kart_gen.js üretir. Harita 15_Animasyonlu_Mimari p3_map_sm_algo.js ile aynı (MAP_VER 2). Palet PC depo sahasıyla (tools/html/pc_kart/sahne.js) aynı (06.12.2026).",
+  "map_ver": 2,
+  "screen": {
+    "w": 480,
+    "h": 272
+  },
+  "map_rect": [
+    0,
+    22,
+    340,
+    232
+  ],
+  "geom": {
+    "hb": 9,
+    "lo": 6,
+    "slot_half": 5,
+    "corr_half": 9,
+    "safe_half": 2,
+    "safe_line": 3,
+    "narrow_half": 4,
+    "spur_half": 3
+  },
+  "nodes": [
+    [
+      "A0",
+      "Y1",
+      40,
+      34,
+      "load"
+    ],
+    [
+      "A1",
+      "",
+      105,
+      34,
+      "corr"
+    ],
+    [
+      "A2",
+      "",
+      170,
+      34,
+      "corr"
+    ],
+    [
+      "A3",
+      "",
+      235,
+      34,
+      "corr"
+    ],
+    [
+      "A4",
+      "T1",
+      300,
+      34,
+      "drop"
+    ],
+    [
+      "B0",
+      "",
+      40,
+      116,
+      "corr"
+    ],
+    [
+      "B2",
+      "",
+      170,
+      116,
+      "corr"
+    ],
+    [
+      "B4",
+      "",
+      300,
+      116,
+      "corr"
+    ],
+    [
+      "C0",
+      "Y2",
+      40,
+      198,
+      "load"
+    ],
+    [
+      "C1",
+      "",
+      105,
+      198,
+      "corr"
+    ],
+    [
+      "C2",
+      "",
+      170,
+      198,
+      "corr"
+    ],
+    [
+      "C3",
+      "",
+      235,
+      198,
+      "corr"
+    ],
+    [
+      "C4",
+      "T2",
+      300,
+      198,
+      "drop"
+    ],
+    [
+      "P1",
+      "",
+      105,
+      9,
+      "park"
+    ],
+    [
+      "P2",
+      "",
+      235,
+      9,
+      "park"
+    ],
+    [
+      "P3",
+      "",
+      105,
+      223,
+      "park"
+    ],
+    [
+      "P4",
+      "",
+      235,
+      223,
+      "park"
+    ],
+    [
+      "P5",
+      "",
+      92,
+      116,
+      "park"
+    ],
+    [
+      "P6",
+      "",
+      248,
+      116,
+      "park"
+    ],
+    [
+      "BK1",
+      "",
+      13,
+      116,
+      "base"
+    ],
+    [
+      "BK2",
+      "",
+      327,
+      116,
+      "base"
+    ]
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      10,
+      11
+    ],
+    [
+      11,
+      12
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      5,
+      8
+    ],
+    [
+      4,
+      7
+    ],
+    [
+      7,
+      12
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      6,
+      10
+    ],
+    [
+      1,
+      13
+    ],
+    [
+      3,
+      14
+    ],
+    [
+      9,
+      15
+    ],
+    [
+      11,
+      16
+    ],
+    [
+      5,
+      17
+    ],
+    [
+      7,
+      18
+    ],
+    [
+      5,
+      19
+    ],
+    [
+      7,
+      20
+    ]
+  ],
+  "narrow_edges": [
+    12,
+    13
+  ],
+  "racks": [
+    [
+      "RAF1",
+      52,
+      46,
+      158,
+      104
+    ],
+    [
+      "RAF2",
+      182,
+      46,
+      288,
+      104
+    ],
+    [
+      "RAF3",
+      52,
+      128,
+      158,
+      186
+    ],
+    [
+      "RAF4",
+      182,
+      128,
+      288,
+      186
+    ]
+  ],
+  "palette": {
+    "surface": "#0B1422",
+    "plane": "#070D16",
+    "corridor": "#08101B",
+    "safe": "#2F425B",
+    "safe_line": "#3E5677",
+    "box_edge": "#1E3048",
+    "axis": "#2C4260",
+    "grid": "#22344C",
+    "rack": "#1C2D43",
+    "rack_text": "#8597AF",
+    "seis_bg": "#0E1A2B",
+    "unknown": "#6A7A8E",
+    "r1": "#6FB8CC",
+    "r2": "#D88AAE",
+    "r3": "#E2B65C",
+    "r4": "#A398DC",
+    "r5": "#74C2A4",
+    "r6": "#9DBF7E",
+    "yr": "#C9A27A",
+    "yr2": "#8FA8C9",
+    "good": "#4FD1A0",
+    "warn": "#E2B65C",
+    "serious": "#E8956A",
+    "crit": "#E07A80",
+    "text": "#D6DEEA",
+    "dim": "#8597AF",
+    "blue": "#6FB8CC",
+    "saha": "#102033",
+    "map_grid": "#16283D",
+    "arrow": "#56719A",
+    "narrow": "#10251F",
+    "haz": "#E2B65C",
+    "shelf_line": "#46607F",
+    "shelf_bar": "#5C7494",
+    "box": "#B58A57",
+    "box_top": "#D3A874",
+    "box_tape": "#7E5E3B",
+    "empty": "#15243A",
+    "zone": "#3FB8A8",
+    "zone_bg": "#152F3F",
+    "park": "#5E7697",
+    "base": "#8FA8C9",
+    "body": "#E3E9F1",
+    "yr_body": "#D6CDB8",
+    "window": "#1B2A3D",
+    "eye": "#22E4FF",
+    "crack": "#3A1E24",
+    "yr_stripe": "#6B6352"
+  },
+  "modes": [
+    "BOOT",
+    "SYNC",
+    "VALIDATE",
+    "READY",
+    "SAFE",
+    "MAINT",
+    "FAULT",
+    "DEMO"
+  ],
+  "mode_colors": [
+    "dim",
+    "blue",
+    "blue",
+    "good",
+    "warn",
+    "serious",
+    "crit",
+    "blue"
+  ],
+  "states": [
+    "PARKED",
+    "TO_PICK",
+    "LOADING",
+    "TO_DROP",
+    "UNLOAD",
+    "TO_PARK",
+    "MOVING",
+    "BASE",
+    "TO_SITE",
+    "CLEAR",
+    "INSPECT",
+    "TO_RACK",
+    "RESTOCK",
+    "TO_BASE",
+    "EXIT",
+    "IDLE",
+    "UNKNOWN",
+    "G.SERIT",
+    "WAIT",
+    "BLK_AHEAD",
+    "RESCUE",
+    "TOW",
+    "CARRIED",
+    "PASIF"
+  ],
+  "queues": [
+    "CMD_Q",
+    "SENS_Q",
+    "TX_Q"
+  ],
+  "font_extra": "ÇçĞğİıÖöŞşÜü·→←",
+  "big_chars": "0123456789.M -L"
+}

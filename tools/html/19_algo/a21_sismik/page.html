@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · A-21 Sismik dedektör ve IMU kalibrasyonu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@@STYLE@@
+.lvl{fill:#131B2C;stroke:#3A4866;stroke-width:2}
+.lvl.on{stroke-width:4}
+#lvSvg text{font:700 15px var(--mono);fill:#EEF2F8}
+#lvSvg text.r{font:500 12px var(--sans);fill:#36421C}
+#lvSvg .ar{fill:none;stroke:#5B6B88;stroke-width:2}
+#lvSvg .ar.on{stroke:var(--violet-ink);stroke-width:4}
+</style>
+</head>
+<body>
+
+<header class="band dark hero" style="--acc:var(--magenta)">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="eyebrow">Akıllı Depo · 19 Algoritmalar · A-21 · 05.12.2026</div>
+    <h1>Sismik dedektör<br><span>ve IMU kalibrasyonu.</span></h1>
+    <p class="lead">Kartı elinizde salladığınızda depoda deprem başlamalı; masaya vurduğunuzda ya da kartı eğdiğinizde başlamamalı. Bu sayfa IMU'dan gelen her ivme noktasının deprem seviyesine nasıl dönüştüğünü ve kalibrasyonun nasıl yapıldığını adım adım gösterir. Animasyonu süren JS kodu, gömülü C koduyla aynı hesabı yapar; host testi ikisini bit bit karşılaştırır.</p>
+    <div class="kpis">
+      <div class="kpi"><b><em>1 kHz</em> → 10 Hz</b><span>Her nokta süzülür, her 100 ms bir karar verilir</span></div>
+      <div class="kpi"><b>L1 <em>M 3,5</em> · L2 <em>M 5,5</em></b><span>Üst üste 3 kova (300 ms) eşiği geçmeli</span></div>
+      <div class="kpi"><b><em>@@KPI_CHECKS:seismic_test,attcal_test@@</em> kontrol</b><span>Host testlerinde geçti (C taslağı)</span></div>
+      <div class="kpi"><b><em class="cy">JS = C</em></b><span>Sayfadaki hesap C ile bit düzeyinde aynı</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Bölümler"><div class="wrap" id="navWrap"></div></nav>
+
+<section class="band" id="zincir" data-name="Zincir" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">01</div>
+      <div><div class="eyebrow">Ne yapar</div><h2>Bir ivme noktasının yolculuğu</h2></div>
+      <div class="goal"><strong>Kısaca:</strong> IMU saniyede 1000 ivme noktası verir. Her noktadan önce yer çekimi çıkarılır, sonra iki süzgeçten geçer ve büyüklüğü alınır. Her 100 ms'nin en büyük değeri (kova tepesi) bir "M" büyüklüğüne çevrilir; üst üste birkaç kova eşiği geçerse deprem seviyesi değişir.</div>
+    </div>
+    <div class="note warn"><b>Durum (05.12.2026):</b> kod kartta. <code>App/Src/seismic.c</code> ve <code>attitude.c</code> bring-up yazılımındaki <code>imu_task</code> (<code>App/Src/imu.c</code>) içinde çalışıyor; olaylar QUAKE, 50 ms özet SEIS çerçevesiyle PC'ye, deprem paneli ve CAL / A_FULL bandı LCD'ye gidiyor. Host testleri bölüm 07'de; kart testleri bölüm 07'nin sonunda.</div>
+    <div class="pipe">
+      <div class="stage" id="st0"><b>1 · Yer çekimi</b><code>att_dynamic_acc</code><p class="mu">Kart eğilse de yer çekimi sarsıntı sanılmaz: yönelim süzgecinin (H6) "yukarı" yönü ivmeden çıkarılır.</p></div>
+      <div class="stage" id="st1"><b>2 · DC engelleyici</b><code>0,3 Hz</code><p class="mu">Duruş açısındaki küçük hatadan kalan sabit ivmeyi siler.</p></div>
+      <div class="stage" id="st2"><b>3 · Alçak geçiren</b><code>20 Hz</code><p class="mu">Vuruş, tıklama gibi çok kısa tepeleri bastırır. El sallaması 2–8 Hz'dir, geçer.</p></div>
+      <div class="stage" id="st3"><b>4 · |a| ve kova</b><code>100 nokta</code><p class="mu">Üç eksen birlikte (elle sallama her yönde olur); her 100 ms'nin en büyüğü kova tepesidir.</p></div>
+      <div class="stage" id="st4"><b>5 · M ve seviye</b><code>0–7</code><p class="mu">Tepe ivme log ölçekle M'ye çevrilir. Seviye makinesi L0 / L1 / L2 kararını verir.</p></div>
+    </div>
+    <div class="box-what"><b>Ne oluyor?</b>Bu zincir kartta <code>imu_task</code> (öncelik 5) içinde çalışır. IMU her 10 ms'de 10 noktalık bir blok verir; blok önce yönelim süzgecinden (<code>att_update</code>), sonra nokta nokta <code>seismic_point</code>'ten geçer. Kartın tek girdisi IMU'dur: deprem ancak kart gerçekten sallanınca başlar. Karar yalnız bir olay (ONSET, LEVEL_UP, LEVEL_DOWN, END) çıktığında ctrl'a iletilir; ekran için 20 Hz'de bir özet (<code>seismic_mb</code>) yazılır.<br><span class="where">Kartta: imu_task · P5 · blok başına ≤ 100 µs (tahmin, PF-04 ile ölçülecek)</span></div>
+
+    <h3 style="margin-top:28px">M ölçeği: "en güçlü sallama = M 7"</h3>
+    <p>Tepe ivme P (g) log ölçekle M'ye çevrilir: <code>M = 7 × log10(1 + P / 0,01) / log10(1 + A_FULL / 0,01)</code>, 0–7 aralığında kırpılır. <code>A_FULL</code> "en güçlü sallama"dır; varsayılan 4 g bir tahmindir, kartta ölçülür (bölüm 05). Kod log'u her noktada hesaplamaz: yuvarlama sınırları ayar değişince bir kez tabloya yazılır (<code>seismic_set_full</code>), sonra tepe değer tabloyla karşılaştırılır (<code>seismic_m10</code>).</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Tepe ivme P</th><th>M (A_FULL = 4 g)</th><th>Ne hissedilir</th><th>Host testi</th></tr></thead>
+      <tbody>
+        <tr><td>0,003 g</td><td>0,3</td><td>Duran kartın gürültüsü</td><td>HT-SEIS-01</td></tr>
+        <tr><td>0,05 g</td><td>2,1</td><td>Masaya hafif vuruş, yürüme</td><td>HT-SEIS-01</td></tr>
+        <tr><td>0,19 g</td><td><b>3,5</b></td><td>L1 eşiği</td><td>HT-SEIS-01</td></tr>
+        <tr><td>0,3 g</td><td>4,0</td><td>Orta sallama</td><td>HT-SEIS-01</td></tr>
+        <tr><td>1,1 g</td><td><b>5,5</b></td><td>L2 eşiği</td><td>HT-SEIS-01</td></tr>
+        <tr><td>2 g</td><td>6,2</td><td>Güçlü sallama</td><td>HT-SEIS-01</td></tr>
+        <tr><td>4 g ve üstü</td><td>7,0</td><td>Ölçeğin tavanı (ivmeölçer 16 g'de doyar)</td><td>HT-SEIS-01</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 style="margin-top:28px">Neden yer çekimini yönelim süzgeciyle çıkarıyoruz?</h3>
+    <p>Kart sallanırken eğilirse yer çekiminin eksenlere düşen payı değişir. Yalnız yüksek geçiren süzgeç kullanılsaydı bu değişim sarsıntı sanılırdı: laboratuvardaki <b>"Eğilme (yer çekimi çıkarılmasaydı)"</b> senaryosunda kart 1 s'de 60° eğiliyor ve dedektör yanlışlıkla L1'e çıkıyor (HT-SEIS-06). H6 yönelim süzgeci güçlü harekette ivme düzeltmesini kapatır, yönelimi jiroyla sürdürür; bu yüzden sarsıntı sırasında da "yukarı" doğru kalır. Aynı eğilme quaternion ile çıkarılınca artık 0,05 g'nin altında kalır, seviye 0'da kalır (HT-ATT-DYN-01). H6 dosyasına tek ekleme şudur:</p>
+    @@SRCFN:App/Src/attitude.c#att_dynamic_acc@@
+    <div class="why"><b>Süzgeç hazır değilken:</b> açılışta yönelim süzgecinin jiro sıfırı ilk ~1 s ölçülür (<code>ATT_FLAG_BIAS_READY</code> yok). Bu sürede ham ivme doğrudan verilir; sabit 1 g'yi DC engelleyici siler. Kaynak quaternion'a geçerken ya da CAL bitince <code>seismic_rebase</code> çağrılır: 1 g'lik giriş basamağı süzgeçten sarsıntı olarak geçmez (HT-SEIS-09).</div>
+  </div>
+</section>
+
+<section class="band dark" id="lab" data-name="Laboratuvar" style="--acc:var(--lime)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">02</div>
+      <div><div class="eyebrow">Canlı, kodla eşli</div><h2>Sismik laboratuvar</h2></div>
+      <div class="goal"><strong>Nasıl kullanılır:</strong> bir senaryo seçin. <b>Oynat</b> gerçek zamanlı akıtır (1 s = 1 s); sağdaki kodda o an çalışan satırlar yanar. <b>Adım</b> bir sonraki kod satırına geçer ve o satırdaki değişkenleri gösterir. <b>Kova sonuna</b> 100 ms'lik kovanın kapandığı noktaya gider; karar satırlarını adım adım izlersiniz. <b>Sonraki olay</b> bir olay (ONSET, seviye değişimi, END) çıkana kadar ileri sarar.</div>
+    </div>
+    <div class="chips" id="scChips" role="group" aria-label="Senaryo"></div>
+    <p class="scnote" id="scNote"></p>
+    <div class="ctl">
+      <button class="btn pri" id="bPlay" type="button">Oynat</button>
+      <button class="btn" id="bStep" type="button">Adım</button>
+      <button class="btn" id="bBucket" type="button">Kova sonuna</button>
+      <button class="btn" id="bEvent" type="button">Sonraki olay</button>
+      <button class="btn" id="bReset" type="button">Sıfırla</button>
+      <span class="sep"></span>
+      <label class="mu" for="speed">Hız</label>
+      <select class="sel" id="speed"><option value="0.1">0,1×</option><option value="0.25">0,25×</option><option value="1" selected>1×</option><option value="4">4×</option></select>
+    </div>
+    <div class="lab split">
+      <div class="panel">
+        <canvas class="plot" id="cvSeis" aria-label="Giriş ivmesi, M değeri, seviye ve STA/LTA zaman grafiği"></canvas>
+        <div class="legend"><span><i style="background:#6FB8CC"></i>x</span><span><i style="background:#D88AAE"></i>y</span><span><i style="background:#E2B65C"></i>z</span><span><i style="background:#9DBF7E"></i>anlık M</span><span><i style="background:#EEF2F8"></i>kova tepesi M</span><span><i style="background:#A398DC"></i>STA/LTA</span></div>
+        <div class="readout">
+          <div class="ro"><b id="roLv" class="lv0">L0</b><span>seviye</span></div>
+          <div class="ro"><b id="roM">0,0</b><span>M (son 1 s tepe)</span></div>
+          <div class="ro"><b id="roPga">0 mg</b><span>PGA, son 1 s</span></div>
+          <div class="ro"><b id="roT">0,00 s</b><span>zaman</span></div>
+          <div class="ro"><b id="roSta">-</b><span>STA / LTA</span></div>
+          <div class="ro"><b id="roFull">4000 mg</b><span>A_FULL</span></div>
+          <div class="ro"><b id="roPts">0</b><span>kovadaki nokta</span></div>
+          <div class="ro"><b id="roEv">-</b><span>son olay</span></div>
+        </div>
+        <h3 style="margin-top:14px">Olaylar</h3>
+        <ul class="evlog" id="evLog"></ul>
+      </div>
+      <div class="panel">
+        <h3>Kod: App/Src/seismic.c</h3>
+        <div class="codev" id="cvCode"></div>
+        <div id="cvVars"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="seviye" data-name="Seviye" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">03</div>
+      <div><div class="eyebrow">Karar</div><h2>Seviye makinesi</h2></div>
+      <div class="goal"><strong>Kural:</strong> karar tek bir kovaya değil, art arda gelen kovalara bakar. Yükselmek için 300 ms, inmek için 1–2 s gerekir. Aşağıdaki çizim laboratuvardaki senaryoyla birlikte yanar.</div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <svg id="lvSvg" viewBox="0 0 520 300" role="img" aria-label="Seviye makinesi: L0, L1, L2 ve geçiş kuralları">
+          <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B6B88"/></marker></defs>
+          <path id="arUp1" class="ar" d="M110,150 C150,90 190,90 220,128" marker-end="url(#ah)"/>
+          <path id="arUp2" class="ar" d="M320,128 C350,90 390,90 420,128" marker-end="url(#ah)"/>
+          <path id="arUp02" class="ar" d="M80,118 C150,20 360,20 440,118" marker-end="url(#ah)"/>
+          <path id="arDown" class="ar" d="M420,172 C390,210 350,210 320,172" marker-end="url(#ah)"/>
+          <path id="arEnd" class="ar" d="M240,180 C200,260 120,260 90,184" marker-end="url(#ah)"/>
+          <path id="arEnd2" class="ar" d="M450,182 C400,300 140,300 80,186" marker-end="url(#ah)"/>
+          <circle id="lv0" class="lvl" cx="70" cy="150" r="40" style="stroke:#9FB0C8"/><text x="56" y="156">L0</text>
+          <circle id="lv1" class="lvl" cx="270" cy="150" r="40" style="stroke:#E2B65C"/><text x="256" y="156">L1</text>
+          <circle id="lv2" class="lvl" cx="470" cy="150" r="40" style="stroke:#E58A90"/><text x="456" y="156">L2</text>
+          <text class="r" x="130" y="88">3 kova M ≥ 3,5</text>
+          <text class="r" x="330" y="88">3 kova M ≥ 5,5</text>
+          <text class="r" x="190" y="40">3 kova M ≥ 5,5 (doğrudan)</text>
+          <text class="r" x="320" y="225">10 kova M &lt; 4,5</text>
+          <text class="r" x="120" y="236">20 kova M &lt; 2,5 · END</text>
+        </svg>
+        <p class="mu" id="lvNote">Laboratuvarda bir senaryo oynatın.</p>
+      </div>
+      <div>
+        <div class="tbl" style="margin-top:0"><table style="min-width:0">
+          <thead><tr><th>Geçiş</th><th>Koşul</th><th>Olay</th></tr></thead>
+          <tbody>
+            <tr><td>L0 → L1</td><td>Son 3 kovanın hepsinde M ≥ 3,5</td><td>LEVEL_UP</td></tr>
+            <tr><td>L0/L1 → L2</td><td>Son 3 kovanın hepsinde M ≥ 5,5</td><td>LEVEL_UP</td></tr>
+            <tr><td>L2 → L1</td><td>Son 10 kova (1 s) M &lt; 4,5</td><td>LEVEL_DOWN</td></tr>
+            <tr><td>→ L0</td><td>Olay açıkken son 20 kova (2 s) M &lt; 2,5</td><td>END</td></tr>
+            <tr><td>L0'da</td><td>STA (0,5 s) ≥ 3 × LTA (10 s) ve STA ≥ 0,03 g</td><td>ONSET (yalnız kayıt)</td></tr>
+          </tbody>
+        </table></div>
+        <div class="why"><b>Neden "üst üste 3 kova":</b> masaya vurmak tek bir kovayı yükseltir, üçünü yükseltemez (laboratuvar: "Masaya vuruş", HT-SEIS-03). Gerçek sallama 2–8 Hz olduğundan her 100 ms'de en az bir yarım dalga tepesi vardır.</div>
+        <div class="why"><b>Neden eşikler iniş ve çıkışta farklı:</b> 3,5 ile çıkıp 2,5'in altında inmek (histerezis), eşiğe yakın bir sallamada seviyenin sürekli açılıp kapanmasını önler.</div>
+        <div class="why"><b>Neden ONSET kararı değiştirmez:</b> ONSET depremin başladığı anı kaydeder (süre ölçümü ONSET'ten sayılır). Depo yalnız seviye değişince tepki verir (A-15).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band neon" id="kal" data-name="Kalibrasyon" style="--acc:var(--mint);--acc-ink:var(--mint-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">04</div>
+      <div><div class="eyebrow">IMU sıfırlama</div><h2>Kalibrasyon (CAL)</h2></div>
+      <div class="goal"><strong>Kullanıcı isteği:</strong> IMU sıfırlanabilmeli ve kalibrasyon ekranda görünmeli. CAL komutu PC uygulamasından verilir (kartta düğme yok: kartın tek girdisi IMU). Kart 1 s hareketsiz kalınca jiro sıfırı ölçülür, o anki duruş "düz" kabul edilir ve ivme ölçeği 1 g'ye ayarlanır.</div>
+    </div>
+    <div class="box-what"><b>Ne oluyor?</b>PC'de "IMU kalibrasyonu" düğmesine basılınca kart <code>att_calibrate()</code> çağırır. Yönelim süzgeci her 10 ms'lik bloğun ortalamasını 1 s'lik bir pencerede toplar. Pencere dolunca bakılır: altı kanalın (3 ivme, 3 jiro) sapması eşiğin altında mı, |a| 1 g'ye yakın mı, jiro ortalaması 25 °/s'den küçük mü. Hepsi tamamsa kalibrasyon uygulanır; değilse pencere baştan başlar. Kart 10 s içinde durmazsa vazgeçilir, eski ayar geçerli kalır. CAL sürerken ve bittiğinde LCD ile PC'de durum bandı görünür. Kalıcı belleğe bir şey yazılmaz.<br><span class="where">PC'den komut → Kartta: imu_task · att_calibrate</span></div>
+    <div class="chips" id="calChips" role="group" aria-label="Kalibrasyon senaryosu"></div>
+    <p class="scnote" id="calNote"></p>
+    <div class="ctl">
+      <button class="btn pri" id="cPlay" type="button">Oynat</button>
+      <button class="btn" id="cStep" type="button">Adım</button>
+      <button class="btn" id="cWin" type="button">Pencere sonuna</button>
+      <button class="btn" id="cReset" type="button">Sıfırla</button>
+    </div>
+    <div class="lab split">
+      <div class="panel">
+        <canvas class="plot" id="cvCal" aria-label="Kalibrasyon sırasında ivme ve jiro, pencere sınırları ve CAL durumu"></canvas>
+        <div class="legend"><span><i style="background:#6FB8CC"></i>x</span><span><i style="background:#D88AAE"></i>y</span><span><i style="background:#E2B65C"></i>z</span><span><i style="background:#74C2A4"></i>CAL sürüyor</span><span><i style="background:#9DBF7E"></i>bitti</span><span><i style="background:#E58A90"></i>vazgeçildi</span></div>
+        <h3 style="margin-top:14px">Pencere (<span id="wN">0</span> / 100 çıkış)</h3>
+        <div id="wBars"></div>
+        <h3 style="margin-top:14px">Ekranda görünecek durum bandı</h3>
+        <div class="lcd" id="calLcd"></div>
+        <h3 style="margin-top:14px">Sonuç</h3>
+        <div id="calRes" class="mu">Henüz yok.</div>
+      </div>
+      <div class="panel">
+        <h3>Kod: App/Src/attitude.c (H6)</h3>
+        <div class="codev" id="calCode"></div>
+        <div id="calVars"></div>
+      </div>
+    </div>
+    <div class="note warn"><b>Açık karar:</b> CAL sonucu kalıcı belleğe yazılmıyor; kart her açılışta montaj hizalaması olmadan (birim matris) başlar, jiro sıfırını kendisi ölçer. Kart masada düz durduğu sürece bu yeterli. Eğik monte edilecekse CAL sonucunun saklanması ayrıca kararlaştırılmalı.</div>
+  </div>
+</section>
+
+<section class="band" id="afull" data-name="A_FULL" style="--acc:var(--amber);--acc-ink:var(--amber-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">05</div>
+      <div><div class="eyebrow">Kişiye göre ölçek</div><h2>A_FULL ölçümü: en güçlü sallamanız M 7 olsun</h2></div>
+      <div class="goal"><strong>Neden:</strong> "En güçlü sallama" kişiye ve kartın tutuluşuna göre değişir. Ölçüm 5 s sürer; görülen en büyük kova tepesinin %90'ı yeni A_FULL olur (0,5–16 g arasında). Ölçüm sırasında seviye makinesi kapalıdır: güçlü sallama depoda deprem başlatmaz.</div>
+    </div>
+    <div class="steps">
+      <div class="step"><h3><span>Adım 1</span>Kartı masaya koyun</h3>
+        <div class="box-what"><b>Ne oluyor?</b>Kart hareketsizken deprem seviyesi 0 olmalı. Seviye 0 değilse ya da bir olay sürüyorsa ölçüm başlamaz (<code>seismic_full_begin</code> 0 döndürür).</div>
+        <span class="where">Kartta</span><p><b>Beklenen sonuç:</b> PC'de seviye L0, M 1'in altında. <b>Olmazsa:</b> kart titreşen bir yüzeyde olabilir; başka bir yere koyun.</p></div>
+      <div class="step"><h3><span>Adım 2</span>PC'de "A_FULL ölç" düğmesine basın</h3>
+        <div class="box-what"><b>Ne oluyor?</b>PC karta ölçüm komutu gönderir. Kart sonraki 50 kovayı (5 s) ölçer; bu sürede ONSET ve seviye değişimi üretmez.</div>
+        <span class="where">PC'de (uygulama)</span><p><b>Beklenen sonuç:</b> LCD ve PC'de "A_FULL ölçülüyor · 5 s" bandı.</p></div>
+      <div class="step"><h3><span>Adım 3</span>5 s boyunca kartı olabildiğince güçlü sallayın</h3>
+        <div class="box-what"><b>Ne oluyor?</b>Her kovanın tepesi izlenir; en büyüğü saklanır. 5 s sonunda A_FULL = 0,9 × en büyük tepe olur, M eşik tablosu yeniden kurulur ve FULL_DONE olayı PC'ye gider.</div>
+        <span class="where">Kartta</span><p><b>Beklenen sonuç:</b> 5 s sonra yeni A_FULL (ör. 2 772 mg); aynı güçte sallama artık M 7'ye yakın görünür. Laboratuvarda "A_FULL ölçümü" senaryosu bunu gösterir (HT-SEIS-07). <b>Olmazsa:</b> 0,5 g'nin altı ölçülürse alt sınır kullanılır: sallama çok zayıftı, tekrarlayın.</p></div>
+    </div>
+    <div class="ctl"><button class="btn pri" id="bGoFull" type="button">Laboratuvarda A_FULL senaryosunu aç</button></div>
+  </div>
+</section>
+
+<section class="band dark" id="ekran" data-name="Ekran" style="--acc:var(--magenta)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">06</div>
+      <div><div class="eyebrow">LCD ve PC</div><h2>Ekranda ne görünecek</h2></div>
+      <div class="goal"><strong>Tek kaynak:</strong> <code>imu_task</code> her 50 ms'de bir özet yazar (<code>seismic_mb</code>, tek öğe, üzerine yazılır). LCD bunu doğrudan çizer; PC'ye aynı özet SEIS çerçevesiyle gider. Aşağıdaki görünüm laboratuvarla birlikte canlanır.</div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>Deprem paneli (LCD sağ panel, 128×36 sismograf)</h3>
+        <canvas class="plot" id="cvLcd" aria-label="LCD deprem paneli benzetimi: sismograf şeridi ve seviye"></canvas>
+        <div class="lcd" id="lcdTxt" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h3>Özetin alanları (SeismicView, 20 Hz)</h3>
+        <div class="tbl" style="margin-top:8px"><table style="min-width:0">
+          <thead><tr><th>Alan</th><th>Kaynak</th><th>Ekranda</th></tr></thead>
+          <tbody>
+            <tr><td><code>level</code></td><td>seviye makinesi</td><td>L0 / L1 / L2 rozeti</td></tr>
+            <tr><td><code>m10_now</code>, <code>pga_mg</code></td><td>son 1 s tepe</td><td>büyük "M 4,2" ve "312 mg"</td></tr>
+            <tr><td><code>ring[128]</code></td><td>50 ms örnekleri</td><td>sismograf şeridi (6,4 s)</td></tr>
+            <tr><td><code>full_mg</code>, <code>full_left</code></td><td>A_FULL</td><td>ölçüm bandı</td></tr>
+            <tr><td><code>cal</code> (BUSY / DONE / FAIL), pencere %</td><td>att_update bayrakları</td><td>kalibrasyon bandı</td></tr>
+            <tr><td><code>imu_state</code></td><td>imu_task</td><td>"IMU YOK" uyarısı</td></tr>
+          </tbody>
+        </table></div>
+        <p class="mu">Ekran düzeni (koordinatlar) uygulama aşamasında <code>tools/layout.json</code>'a eklenecek; LCD ve PC aynı tablodan çizer (E1 sayfası).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="testler" data-name="Testler" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">07</div>
+      <div><div class="eyebrow">Önce koşullar, sonra kod</div><h2>Test koşulları ve sonuçlar</h2></div>
+      <div class="goal"><strong>Nasıl:</strong> host testleri C taslağını gcc ile derler (<code>-Wall -Wextra -Werror</code>). Senaryolar bu sayfadaki üreticiden (<code>scen.js</code>) gelir: sayfada gördüğünüz senaryo, testte koşulanla aynıdır. JS eşi aynı girdiyle koşulur ve her kova satırı C ile bit bit karşılaştırılır. Komut: <code>mingw32-make -C tests/host</code>.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>ID</th><th>Neyi doğrular</th><th>Girdi</th><th>Beklenen / ölçüt</th><th>Yöntem</th><th>Sonuç</th></tr></thead>
+      <tbody>
+        <tr><td class="id">HT-SEIS-01</td><td>M ölçeği</td><td>0 … 16 g tepe değerleri</td><td>11_IMU_Deprem tablosu: 0,19 g → 35, 1,1 g → 55, 4 g → 70; eşikler artan; A_FULL 500–16 000 mg</td><td>birim testi</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-SEIS-02</td><td>Gürültü deprem sayılmaz</td><td>sessiz: 12 s, σ 0,003 g</td><td>Olay 0, seviye 0, M ≤ 1,0</td><td>senaryo</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-SEIS-03</td><td>Tek darbe seviye değiştirmez</td><td>darbe: 30 ms, 2,5 g</td><td>LEVEL_UP yok; ONSET varsa END ile kapanır</td><td>senaryo</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-SEIS-04</td><td>Orta sallama L1</td><td>orta: 4 Hz, 0,35 g, 5 s</td><td>L1 ≤ 0,5 s içinde, L2 yok, END duruştan 2,0–2,3 s sonra</td><td>senaryo</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-SEIS-05</td><td>Güçlü sallama L2 ve iniş</td><td>guclu: 5 Hz, 2 g, 5 s</td><td>Sıra ONSET, UP(L2) ≤ 0,5 s, DOWN(L1) 1,0–1,3 s, END 2,0–2,3 s; süre ONSET'ten</td><td>senaryo</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-SEIS-11</td><td>Eşikte titreme yok (histerezis)</td><td>esik: 4 Hz, genlik 0,14 ↔ 0,26 g, 7 s</td><td>Tek LEVEL_UP (L1), sallama boyunca LEVEL_DOWN / END yok, END duruştan 2,0–2,3 s sonra</td><td>senaryo</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-SEIS-06</td><td>Gerekçe: ham eğilme sahte deprem</td><td>egim_ham: 60° / 1 s, yer çekimi çıkarılmadan</td><td>L1'e çıkar (bu yüzden quaternion gerekir)</td><td>senaryo</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-SEIS-07</td><td>A_FULL ölçümü</td><td>full: 5 s ölçüm, 3 g sallama</td><td>Yalnız FULL_DONE (7,0 s), A_FULL 2 500–2 900 mg, seviye 0</td><td>senaryo</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-SEIS-08</td><td>Sismograf</td><td>tüm senaryolar</td><td>Kova başına 2 örnek (20 Hz); sessizde ≤ 40, güçlüde ≥ 200</td><td>senaryo</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-SEIS-09</td><td>Kaynak değişimi sıçramaz</td><td>0 → 1 g basamağı</td><td>rebase sonrası çıkış &lt; 1e-6 g (rebase yoksa 1 g geçer)</td><td>birim testi</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-SEIS-10</td><td>Sayfa = kod</td><td>7 sismik senaryo</td><td>seismic.js'nin her kova satırı ve eşik tablosu seismic.c ile bit düzeyinde aynı</td><td>Node + C karşılaştırma</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-CAL-01</td><td>Düz masada CAL</td><td>kal_duz</td><td>CAL_DONE tam 1,00 s'de; duran ivmenin artığı &lt; 0,002 g</td><td>att_update ile</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-CAL-02</td><td>Eğik montaj</td><td>kal_egik: 25° / 10°, ölçek %2</td><td>1,00 s'de biter; eğik duruş "düz" olur (artık &lt; 0,002 g)</td><td>att_update ile</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-CAL-03</td><td>CAL sırasında sallama</td><td>kal_sallama: 2,5 s sallama</td><td>Pencere baştan başlar; tam 4,00 s'de biter</td><td>att_update ile</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-CAL-04</td><td>Vazgeçme</td><td>kal_vazgec: 12 s sallama</td><td>CAL_DONE yok; 10,00 s'de CAL_BUSY düşer</td><td>att_update ile</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-CAL-05</td><td>Sayfa = kod (CAL)</td><td>4 CAL senaryosu</td><td>attcal.js bayrak değişimleri ve CAL anındaki montaj/ölçek sonucu attitude.c ile bit düzeyinde aynı</td><td>Node + C karşılaştırma</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-ATT-DYN-01</td><td>Eğilme deprem sanılmaz</td><td>CAL + 1 s'de 60° eğilme (jiro ve ivme tutarlı)</td><td>|a_dyn| &lt; 0,05 g; seviye 0</td><td>tam H6 süzgeci</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="lbl">Test çıktısı (make, bu sayfa üretilirken)</div>
+    <pre class="code">@@LOG:seismic_test@@@@LOG:attcal_test@@@@LOG:seis_js@@</pre>
+    <div class="note warn"><b>Sınanmayan / sınırlar:</b> CAL eşdeğerliği eşiğin tam kenarındaki pencereyi sınamaz (senaryolar ya açıkça sakin ya açıkça hareketli). HT-ATT-DYN-01 sensörün dönme merkezinde olduğunu varsayar (merkezkaç ivmesi yok). Süreler ve CPU payı kartta ölçülmedi.</div>
+    <h3 style="margin-top:28px">Kart testleri (<code>tests/hil/imu_quake.py</code>, 05.12.2026)</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>ID</th><th>Ne yapılır</th><th>Beklenen</th><th>Durum</th></tr></thead>
+      <tbody>
+        <tr><td class="id">IMU-Q1</td><td>Kartı elde 3 s orta, sonra 3 s güçlü sallamak</td><td>LCD'de L1 sonra L2; durunca 1 s'de L1, 2 s'de L0</td><td><span class="b b-ok">GEÇTİ</span> ONSET 5,70 s, L1 5,81, L2 6,02; bırakınca L1, 1,4 s sonra END (bias düzeltmesinden önceki yazılımla; yeni yazılımla tekrar kullanıcıda)</td></tr>
+        <tr><td class="id">IMU-Q2</td><td>Kartı masaya 5 kez vurmak (aralıklı)</td><td>Seviye 0 kalır</td><td><span class="b b-red">KALDI</span> M 6,5, L1 (H-51: jiro bias ölçümü açılışta başlamıyordu, yer çekimi yalnız DC engelleyiciyle siliniyordu). Düzeltildi; yeniden koşu kullanıcıda</td></tr>
+        <tr><td class="id">IMU-T1</td><td>Kartı yavaşça 90° eğmek, geri koymak</td><td>Seviye 0 kalır (artık &lt; 0,05 g)</td><td><span class="b b-red">KALDI</span> M 5,3, L1 (aynı neden, H-51). Düzeltildi: açılışta bias 1,23 s'de hazır (IMU-S0 yeni denetimi); yeniden koşu kullanıcıda</td></tr>
+        <tr><td class="id">IMU-C1</td><td>PC'den CAL; kart masada</td><td>LCD ve PC'de CAL bandı, 1 s sonra TAMAM</td><td><span class="b b-ok">GEÇTİ</span> istekten 0,06 s sonra BUSY, 1,06 s sonra TAMAM (SEIS); LCD bandına göz kontrolü kullanıcıda</td></tr>
+        <tr><td class="id">DT-01</td><td>A_FULL ölçümü (bölüm 05)</td><td>Yeni A_FULL kaydı; en güçlü sallama ≈ M 7</td><td><span class="b b-red">ÖLÇÜLEMEDİ</span> iki koşuda pencerede sallama görülmedi (500 mg alt sınır), birinde ölçüm ONSET açıkken reddedildi (H-52, düzeltildi). Yeniden koşu kullanıcıda; IMU-Q1'deki en güçlü kova 3282 mg</td></tr>
+        <tr><td class="id">PF-04</td><td>imu_task blok süresi (DWT)</td><td>≤ 100 µs / blok, FIFO taşması 0</td><td><span class="b b-ok">GEÇTİ</span> en çok 80 µs (seismic.c -O2 ile; önce 87–101 µs, H-54), 60 s yük altında yeniden eşitleme 0</td></tr>
+        <tr><td class="id">IMU-S0</td><td>Kart masada, 5 s</td><td>SEIS 20 Hz, 100 blok/s, 1000 nokta/s, hata sayaçları artmaz, jiro bias hazır</td><td><span class="b b-ok">GEÇTİ</span> 19,99 Hz, 100,2 blok/s</td></tr>
+        <tr><td class="id">IMU-M1</td><td>Kartın M eşik tablosu (TEST 10 op 3)</td><td>Host hesabıyla aynı (kartta <code>-fsingle-precision-constant</code>, ARM libm)</td><td><span class="b b-ok">GEÇTİ</span> 70/70 eşik bit bit aynı</td></tr>
+        <tr><td class="id">IMU-Q0</td><td>Kart masada, bütün koşu</td><td>Seviye 0, LEVEL_UP yok</td><td><span class="b b-ok">GEÇTİ</span> 1565 SEIS, en büyük M 0,8</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band tint" id="kod" data-name="Kod" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">08</div>
+      <div><div class="eyebrow">Tam kaynak</div><h2>Kod</h2></div>
+      <div class="goal"><strong>Bu sayfa kodla birlikte üretilir:</strong> <code>python tools/html/build.py</code> kaynakları gömer ve her vurgu çapasını C kodunda arar; kod değişip bir çapa kaybolursa sayfa üretilmez. <code>make -C tests/host</code> sayfanın güncel olduğunu da denetler.</div>
+    </div>
+    <details><summary><b>seismic.h</b> · App/Inc/seismic.h</summary>@@SRC:App/Inc/seismic.h@@</details>
+    <details><summary><b>seismic.c</b> · App/Src/seismic.c</summary>@@SRC:App/Src/seismic.c@@</details>
+    <details><summary><b>seismic.js</b> · sayfadaki JS eşi</summary>@@SRC:tools/html/19_algo/a21_sismik/seismic.js@@</details>
+    <details><summary><b>attcal.js</b> · kalibrasyonun JS eşi</summary>@@SRC:tools/html/19_algo/a21_sismik/attcal.js@@</details>
+    <details><summary><b>seismic_test.c</b> · host testi</summary>@@SRC:tests/host/seismic_test.c@@</details>
+    <details><summary><b>attcal_test.c</b> · host testi</summary>@@SRC:tests/host/attcal_test.c@@</details>
+  </div>
+</section>
+
+<footer class="band dark" style="--acc:var(--magenta)">
+  <div class="wrap">
+    <p><a href="../algoritmalar_dizini.html">19 · Algoritmalar dizini</a> · <a href="../00_mimari/mimari_akis.html">Mimari</a> · Tasarım kaynağı: <code>docs/11_IMU_Deprem/IMU_DEPREM.md</code> (3. bölüm), <code>docs/07_Algoritmalar</code>. H6 kaynağı: <code>Odev_RTOS_Project_H6</code> ec20a73, <code>attitude.c</code> değiştirilmeden alındı (tek ekleme <code>att_dynamic_acc</code>).</p>
+    <p class="mu">Bu dosya üretilmiştir: kaynak <code>tools/html/19_algo/a21_sismik/</code>. Elle düzenlemeyin.</p>
+  </div>
+</footer>
+
+<script>
+const CODE = @@CODE_JSON@@;
+@@JS:common/player.js@@
+@@JS:a21_sismik/seismic.js@@
+@@JS:a21_sismik/attcal.js@@
+@@JS:a21_sismik/scen.js@@
+@@JS:a21_sismik/page.js@@
+</script>
+</body>
+</html>

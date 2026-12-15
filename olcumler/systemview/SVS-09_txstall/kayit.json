@@ -1,0 +1,281 @@
+{
+ "kimlik": "SVS-09",
+ "senaryo": "txstall",
+ "bolumler": [
+  {
+   "bayt": 1761142,
+   "sure_s": 26.984,
+   "bitis": "sessizlik (kart resetlendi)",
+   "gecis": 36595,
+   "api": 91645,
+   "idle": 25342,
+   "overflow_paket": 0,
+   "kayip": 0,
+   "isr": 0,
+   "bilinmeyen": 0,
+   "tasklar": [
+    "Tmr Svc",
+    "ctrl",
+    "display",
+    "imu",
+    "parser",
+    "supervisor",
+    "tx"
+   ],
+   "sysdesc": [
+    "N=Akilli Depo,D=STM32F746NG,C=Cortex-M7,O=FreeRTOS"
+   ],
+   "cpu": {
+    "IDLE": 90.09,
+    "parser": 3.14,
+    "ctrl": 1.42,
+    "imu": 1.13,
+    "display": 3.09,
+    "supervisor": 0.05,
+    "tx": 1.07
+   },
+   "okuma_araligi_max_ms": 16.0,
+   "seri_hata": {
+    "CE_RXOVER": 0,
+    "CE_OVERRUN": 0,
+    "CE_RXPARITY": 0,
+    "CE_FRAME": 0,
+    "CE_BREAK": 0
+   },
+   "dosya": "SVS-09_1.SVDat",
+   "t0_epoch": 1797286077.5720415,
+   "baslangic": "01:07:57"
+  }
+ ],
+ "sonuc": "PASS",
+ "denetimler": [
+  [
+   true,
+   "O1 SystemView: 1 dosya, ISR 0, bilinmeyen 0, OVERFLOW 0 paket"
+  ],
+  [
+   true,
+   "O2 sayfa hatası 0"
+  ],
+  [
+   true,
+   "O3 PC ihlal 0→0, PC değişmez 0→0; kart ihlal 0→0, değişmez 0→0"
+  ],
+  [
+   true,
+   "O4 sonda oturum 0x385A, mod 3 (READY 3)"
+  ],
+  [
+   true,
+   "reset yok (oturumlar ['0x385A'])"
+  ],
+  [
+   true,
+   "SAFE 0→1"
+  ]
+ ],
+ "s0": {
+  "session": 14426,
+  "mode": 3,
+  "safe": 0,
+  "syncs": 1,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 0,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 3,
+  "drops": 0,
+  "picks": 0,
+  "falls": 0,
+  "cleared": 0,
+  "lifted": 0,
+  "dropped": 0,
+  "obs": 0,
+  "wall": 1797286084.0883906
+ },
+ "s1": {
+  "session": 14426,
+  "mode": 3,
+  "safe": 1,
+  "syncs": 2,
+  "recoveries": 0,
+  "violations": 0,
+  "invariant": 0,
+  "deadlocks": 0,
+  "jobs_done": 1,
+  "viol": 0,
+  "pcInv": 0,
+  "quake": false,
+  "events": 19,
+  "drops": 1,
+  "picks": 3,
+  "falls": 0,
+  "cleared": 0,
+  "lifted": 0,
+  "dropped": 0,
+  "obs": 0,
+  "wall": 1797286104.421635
+ },
+ "olaylar": [
+  "Senaryo başladı: Sistemi kilitler: kartın gönderimi 2 s tıkanır (TX_STALL)",
+  "R3 Y2'de yükü aldı · iş 240 · K9 → T1",
+  "Yeni iş 241: K10 Y2 → T2",
+  "İş 241 R4'e verildi: Y2 → T2",
+  "Senaryonun adımları bitti: Sistemi kilitler: kartın gönderimi 2 s tıkanır (TX_STALL)",
+  "Kart oturumu açıldı · son reset: yazılım reseti · neden: açılış (not düşülmemiş reset) · ardışık reset 0",
+  "Yeni iş 242: K11 Y2 → T2 (acil)",
+  "İş 242 R1'e verildi: Y2 → T2",
+  "Yeni iş 243: K12 Y2 → T1 (acil)",
+  "İş 243 R2'ye verildi: Y2 → T1",
+  "R4 Y2'de yükü aldı · iş 241 · K10 → T2",
+  "R1 Y2'de yükü aldı · iş 242 · K11 → T2",
+  "Yeni iş 244: K13 Y2 → T1",
+  "R3 yükü T1'e bıraktı · iş 240 bitti",
+  "İş 244 R3'e verildi: Y2 → T1",
+  "Yeni iş 245: K6 Y1 → T1"
+ ],
+ "ana_bolum_cpu": {
+  "IDLE": 90.09,
+  "parser": 3.14,
+  "ctrl": 1.42,
+  "imu": 1.13,
+  "display": 3.09,
+  "supervisor": 0.05,
+  "tx": 1.07
+ },
+ "kart_sayaclari": {
+  "bas": null,
+  "son": null
+ },
+ "pc": {
+  "teknik_kayit": [
+   "7,1 s  PC: 2283 cevapsız kaldı (3 deneme)",
+   "7,3 s  PC: 2332 cevapsız kaldı (3 deneme)",
+   "7,3 s  PC: 2333 cevapsız kaldı (3 deneme, aynı kesinti)",
+   "7,3 s  PC: olay 2332 cevapsız, kart da sessiz (yeniden başlıyor olabilir): robotlar durdu, 1.2 s susup senkron bekleniyor",
+   "8,3 s  PC: 2 s doğrulanmış çerçeve yok: 1.2 s susup HELLO yenileniyor",
+   "8,3 s  PC: NACK NOT_READY (tip 4, SEQ 2508)",
+   "8,3 s  PC: NACK NOT_READY (tip 5, SEQ 2509)",
+   "9,5 s  PC: bağlantı yenilendi (aynı oturum): kaldığı yerden sürüyor",
+   "9,5 s  PC: oturum 0x385A · son reset: yazılım reseti, neden: açılış (not düşülmemiş reset), ardışık 0",
+   "9,7 s  PC: SYNC_REQ LINK (2)"
+  ],
+  "baglanti_bas": {
+   "pcTx": {
+    "ctr": 1183,
+    "ok": 1183,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 299,
+    "ok": 299,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 0,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 1,
+   "rspBad": 0,
+   "now": 3290,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 296,
+    "open": 192
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 1184,
+    "retries": 0,
+    "acks": 7,
+    "lost": 0,
+    "staleDropped": 0,
+    "nacks": {}
+   }
+  },
+  "baglanti_son": {
+   "pcTx": {
+    "ctr": 5190,
+    "ok": 7847,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "pcRx": {
+    "ctr": 1431,
+    "ok": 2193,
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "gap": 0,
+    "ready": true
+   },
+   "relinks": 1,
+   "quiet": 0,
+   "reAt": 0,
+   "hellos": 2,
+   "rspBad": 0,
+   "now": 23630,
+   "B": {
+    "authFail": 0,
+    "replay": 0,
+    "plain": 0,
+    "seal": 458,
+    "open": 198
+   },
+   "A": {
+    "crc_err": 0,
+    "tx_full": 0,
+    "cmd_full": 0,
+    "sensor_drop": 0
+   },
+   "cmd": {
+    "sent": 7838,
+    "retries": 11,
+    "acks": 131,
+    "lost": 3,
+    "staleDropped": 0,
+    "nacks": {
+     "NOT_READY": 2
+    }
+   }
+  },
+  "tik_epoch": 1797286084.1000009,
+  "deprem_epoch": null,
+  "kilit_epoch": null,
+  "oturum_epoch": [
+   [
+    1797286084.6240425,
+    14426
+   ],
+   [
+    1797286089.1991968,
+    0
+   ],
+   [
+    1797286090.7241032,
+    14426
+   ]
+  ]
+ }
+}

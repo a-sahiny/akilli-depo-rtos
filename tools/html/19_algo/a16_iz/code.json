@@ -1,0 +1,17 @@
+{
+  "scope": ["t.", "g."],
+  "blocks": [
+    {"id": "put",   "title": "trace_put() · A-16",  "file": "App/Src/trace.c", "func": "trace_put"},
+    {"id": "take",  "title": "trace_take()",        "file": "App/Src/trace.c", "func": "trace_take"},
+    {"id": "enc",   "title": "trace_encode()",      "file": "App/Src/trace.c", "func": "trace_encode"},
+    {"id": "match", "title": "lat_match() · A-17",  "file": "App/Src/lat.c",   "func": "lat_match"},
+    {"id": "lput",  "title": "lat_put()",           "file": "App/Src/lat.c",   "func": "lat_put"},
+    {"id": "ltake", "title": "lat_take()",          "file": "App/Src/lat.c",   "func": "lat_take"}
+  ],
+  "anchors": {
+    "t.lost":    ["put",   "++t->lost;"],
+    "t.take":    ["take",  "t->sent += k;"],
+    "g.match":   ["match", "return q->s[0].t_us;"],
+    "g.invalid": ["match", "return LAT_INVALID;"]
+  }
+}

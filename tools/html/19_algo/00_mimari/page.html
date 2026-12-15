@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · Mimari: görevler, nesneler ve veri yolları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@@STYLE@@
+.steplist{margin:12px 0 0;padding-left:0;list-style:none;counter-reset:s;font-size:14.5px}
+.steplist li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;min-height:44px;align-items:center}
+.steplist li::before{content:counter(s);font:700 12px var(--mono);color:var(--mu);text-align:right}
+.steplist li.on{background:rgba(226,182,92,.16);outline:1px solid rgba(226,182,92,.6)}
+.steplist li.plan{color:var(--mu)}
+.dflow .node.isr rect{stroke:var(--magenta)}
+.legend2{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mu);margin-top:8px}
+.legend2 span::before{content:"";display:inline-block;width:16px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:2px solid var(--c);background:#131B2C}
+.legend2 span.dash::before{border-style:dashed}
+</style>
+</head>
+<body>
+
+<header class="band dark hero" style="--acc:var(--cyan)">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="eyebrow">Akıllı Depo · 19 Algoritmalar · 00 Mimari · 05.12.2026</div>
+    <h1>Mimari: görevler, nesneler<br><span>ve bir baytın yolculuğu.</span></h1>
+    <p class="lead">Kartta bugün çalışan yazılım (Faz 1 + ekran modülü + IMU deprem yolu, 05.12.2026) tek şemada. Bir senaryo seçip adım adım ilerlediğinizde veri hangi task'tan hangi RTOS nesnesine geçiyorsa şemada o yol yanar; sağda o adımı yapan gerçek kod satırı vurgulanır. Kod satırları sayfa üretilirken depodaki dosyalardan alınır.</p>
+    <div class="kpis">
+      <div class="kpi"><b><em>6</em> task</b><span>hepsi kartta; imu_task 05.12.2026'da eklendi</span></div>
+      <div class="kpi"><b><em>7</em> nesne</b><span>StreamBuffer, 4 kuyruk, 2 semafor (seismic_mb ve IMU onayı dahil)</span></div>
+      <div class="kpi"><b><em>1</em> yazar</b><span>Her çevre birimi ve nesnenin tek sahibi var</span></div>
+      <div class="kpi"><b><em class="cy">6</em> senaryo</b><span>Her adım bir kod satırına bağlı</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Bölümler"><div class="wrap" id="navWrap"></div></nav>
+
+<section class="band" id="tasklar" data-name="Task'lar" style="--acc:var(--lime);--acc-ink:var(--lime-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">01</div>
+      <div><div class="eyebrow">Ne çalışıyor</div><h2>Task'lar ve RTOS nesneleri</h2></div>
+      <div class="goal"><strong>Bugünkü durum:</strong> depo dünyasını PC'deki simülasyon yürütüyor; kart sahneyi alıp LCD'ye çiziyor, testleri koşuyor, watchdog'u besliyor. IMU deprem işiyle kart ilk kez kendi girdisinden (IMU) karar üretiyor: imu_task deprem seviyesini bulur, olayları ve 20 Hz özeti PC'ye gönderir, LCD'nin deprem panelini besler.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Task</th><th>Öncelik</th><th>Stack</th><th>Uyanma</th><th>Bloklandığı yer</th><th>Tek sahibi olduğu</th><th>Durum</th></tr></thead>
+      <tbody>
+        <tr><td><code>supervisor_task</code></td><td>6</td><td>256 word / 1 KB</td><td>100 ms</td><td><code>vTaskDelayUntil</code></td><td>IWDG besleme</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>imu_task</code></td><td>5</td><td>768 word / 3 KB</td><td>DRDY (10 noktada bir, 10 ms)</td><td>bildirim bitleri: DRDY (20 ms), SPI (5 ms)</td><td>SPI2, yönelim, sismik durum, <code>seismic_mb</code> yazımı</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>link_task</code></td><td>4</td><td>1280 word / 5 KB (H-109)</td><td>RX baytı</td><td><code>rx_stream</code> (20 ms)</td><td>çerçeve ayrıştırıcı, oturum</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>tx_task</code></td><td>2</td><td>384 word / 1,5 KB</td><td>bildirim; en geç sonraki 50 ms SEIS anı</td><td>bildirim, TC (5 ms)</td><td>USART1 TX, SEQ</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>worker_task</code></td><td>1</td><td>768 word / 3 KB</td><td>iş</td><td><code>work_q</code> (1000 ms)</td><td>uzun testler (SDRAM, LTDC, IMU)</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>display_task</code></td><td>1</td><td>640 word / 2,5 KB</td><td>33 ms</td><td><code>vTaskDelayUntil</code>, DMA2D (idx1), VSYNC</td><td>LTDC, DMA2D, ekran tamponları</td><td><span class="b b-ok">KARTTA</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Nesne</th><th>Tür ve boy</th><th>Yazar → okur</th><th>Dolunca</th><th>Durum</th></tr></thead>
+      <tbody>
+        <tr><td><code>rx_stream</code></td><td>StreamBuffer 2048 B, tetik 1</td><td>ISR <code>uart_rx_drain</code> → link_task</td><td>kayıp sayılır (<code>rx_drops</code>), kayıp dönemi artar, yarım çerçeve atılır</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>tx_q</code></td><td>Queue 8 × 119 B (değerle)</td><td>link_task, worker, imu_task (QUAKE) → tx_task</td><td>0 bekleme, <code>tx_q_full</code> sayılır</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>work_q</code></td><td>Queue 1 iş</td><td>link_task → worker</td><td>BUSY cevabı</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>scene_mb</code></td><td>Queue 1 sahne, <code>xQueueOverwrite</code></td><td>link_task → display_task</td><td>üzerine yazılır (en son sahne yeter)</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>pause_ack</code></td><td>Binary semafor</td><td>display_task → worker</td><td>-</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>seismic_mb</code></td><td>Queue 1 özet, <code>xQueueOverwrite</code>, 20 Hz</td><td>imu_task → tx_task (SEIS), display_task (panel), link_task (A_FULL kararı)</td><td>üzerine yazılır (telemetri birleştirilebilir)</td><td><span class="b b-ok">KARTTA</span></td></tr>
+        <tr><td><code>pause_ack</code> (IMU)</td><td>Binary semafor</td><td>imu_task → worker</td><td>50 ms'de gelmezse test BUSY</td><td><span class="b b-ok">KARTTA</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="why"><b>Neden imu_task 5:</b> IMU FIFO'su 36 noktada (36 ms) taşar; blok 10 ms'de bir gelir ve iş kısadır (kartta en çok 80 µs, PF-04). link_task'tan önce gelmesi RX'i aç bırakmaz: iş süresi RX akışının dolma süresinin (2 KB @ 1 Mbaud ≈ 20 ms) çok altında. Supervisor yine en üstte: denetçi CPU bulamazsa karar veremez.</div>
+  </div>
+</section>
+
+<section class="band dark" id="akis" data-name="Akış" style="--acc:var(--cyan)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">02</div>
+      <div><div class="eyebrow">Animasyon, kodla eşli</div><h2>Bir baytın yolculuğu</h2></div>
+      <div class="goal"><strong>Nasıl kullanılır:</strong> senaryo seçin, <b>Adım</b> ile ilerleyin ya da <b>Oynat</b> ile izleyin. Yanan kutu o an çalışan task ya da nesne, yanan ok verinin geçtiği yol; sağda o adımın kod satırı. Kesikli çerçeve ve oklar eklenecek parçalardır (kod sütununda "imu_task (plan)" sekmesi tasarım belgesinden gelir).</div>
+    </div>
+    <div class="chips" id="scChips" role="group" aria-label="Senaryo"></div>
+    <div class="ctl">
+      <button class="btn pri" id="bPlay" type="button">Oynat</button>
+      <button class="btn" id="bPrev" type="button">Geri</button>
+      <button class="btn" id="bStep" type="button">Adım</button>
+      <button class="btn" id="bReset" type="button">Başa</button>
+    </div>
+    <div class="lab split">
+      <div class="panel">
+        <div class="flowwrap" tabindex="0" aria-label="Şema: dar ekranda yatay kaydırılır"><svg class="dflow" id="flow" viewBox="0 0 1000 530" role="img" aria-label="Task ve RTOS nesneleri arasındaki veri yolları"></svg></div>
+        <p class="mu flowhint">Dar ekranda şemayı yana kaydırın.</p>
+        <div class="legend2"><span style="--c:#6FB8CC">task</span><span style="--c:#D88AAE">kesme</span><span style="--c:#E2B65C">RTOS nesnesi</span><span style="--c:#56627A">donanım / PC</span><span class="dash" style="--c:#A6B1C4">eklenecek</span></div>
+        <div class="stepinfo" id="stepTxt" aria-live="polite"></div>
+        <ol class="steplist" id="stepList"></ol>
+      </div>
+      <div class="panel">
+        <h3>Kod (depodaki dosyalardan)</h3>
+        <div class="codev" id="cvCode"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="sahiplik" data-name="Sahiplik" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">03</div>
+      <div><div class="eyebrow">Tek yazar kuralı</div><h2>Sahiplik ve bildirimler</h2></div>
+      <div class="goal"><strong>Kural:</strong> her çevre birimi, tampon ve durum alanının tek yazarı vardır. Başka bir task'ın kullanması gerekiyorsa sahibi geçici devreder ve onaylar (ekranda <code>display_pause</code>, IMU'da <code>imu_pause</code>).</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Kaynak</th><th>Sahibi</th><th>Geçici devir</th><th>Not</th></tr></thead>
+      <tbody>
+        <tr><td>USART1 RX (DMA2 S2)</td><td>ISR + link_task</td><td>-</td><td>ISR yalnız akışa yazar, ayrıştırma link_task'ta</td></tr>
+        <tr><td>USART1 TX</td><td>tx_task</td><td>-</td><td>Başka task gönderecekse çerçeveyi <code>tx_q</code>'ya değerle koyar</td></tr>
+        <tr><td>USART6 (DMA2 S1 / S6), SystemView kaydı</td><td><code>sysview.c</code> (kesme ve izleme kancaları, PRIMASK kapalıyken)</td><td>-</td><td>Yalnız inceleme derlemesinde (<code>APP_SYSVIEW</code> 1) kullanılır; üründe kurulur, boşta kalır. Geri çağrılar USART6'yı en başta ayırır: yukarıdaki <code>HAL_UARTEx_RxEventCallback</code> kodundaki <code>#if APP_SYSVIEW</code> dalı, üründe derlenmez</td></tr>
+        <tr><td>LTDC, DMA2D, FB0/FB1</td><td>display_task</td><td>worker (HW-03/04/05) <code>display_pause()</code></td><td>Kartta sınandı (LCD-D1/D2)</td></tr>
+        <tr><td>SPI2 + IMU</td><td>imu_task</td><td>worker (HW-06/07) <code>imu_pause()</code></td><td>imu_task IMU kesmesini kapatır, SPI bildirimlerini worker'a yönlendirir, onay verir, RESUME bekler (kartta 5,2 ms)</td></tr>
+        <tr><td>Sismik durum (<code>SeisState</code>), yönelim</td><td>imu_task</td><td>-</td><td>Dışarı yalnız özet (<code>seismic_mb</code>) ve olay (QUAKE) çıkar</td></tr>
+        <tr><td>IWDG</td><td>supervisor_task</td><td>-</td><td>Tek besleyici</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Task</th><th>Bildirim (FreeRTOS 10.2: tek değer, bitler)</th><th>Anlamı</th><th>Veren</th></tr></thead>
+      <tbody>
+        <tr><td>tx_task</td><td>varsayılan (bitler)</td><td><code>BIT_TX_QUEUE</code>, <code>BIT_TX_DONE</code></td><td>gönderen task'lar, TX TC ISR</td></tr>
+        <tr><td>display_task</td><td>varsayılan (bitler)</td><td>DMA2D bitti, RESUME</td><td>DMA2D ISR, worker</td></tr>
+        <tr><td>imu_task</td><td><code>IMU_BIT_DRDY</code></td><td>10 nokta birikti (ISR 10 noktada bir)</td><td>EXTI6 ISR</td></tr>
+        <tr><td>imu_task</td><td><code>IMU_BIT_SPI_DONE</code>, <code>_ERR</code></td><td>SPI2 DMA bitti / hata</td><td>SPI2 DMA ISR</td></tr>
+        <tr><td>imu_task</td><td><code>CAL</code>, <code>FULL</code>, <code>PAUSE</code>, <code>RESUME</code></td><td>komutlar; bitler task'ın yerel birikiminde tutulur, aynı uyanışta gelen hiçbiri kaybolmaz</td><td>link_task, worker</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band neon" id="degisim" data-name="Değişecekler" style="--acc:var(--lime);--acc-ink:var(--lime-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">04</div>
+      <div><div class="eyebrow">Uygulandı · 05.12.2026</div><h2>IMU deprem işiyle neler değişti</h2></div>
+      <div class="goal"><strong>CubeMX dosyalarına dokunulmadı:</strong> SPI2, DMA1 S3/S4 ve EXTI6 (PG6) zaten yapılandırılmıştı (HW-06 bunları kullanıyor). Değişiklikler yalnız <code>App/</code>, <code>pc/</code>, <code>tests/</code> ve belgelerde.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Dosya</th><th>Değişiklik</th><th>Algoritma sayfası</th></tr></thead>
+      <tbody>
+        <tr><td><code>App/Src/attitude.c</code>, <code>App/Inc/attitude.h</code></td><td>H6'dan aynen + <code>att_dynamic_acc</code> + <code>att_cal_progress</code> (CAL bandı)</td><td>A-21</td></tr>
+        <tr><td><code>App/Src/seismic.c</code>, <code>App/Inc/seismic.h</code></td><td>Taslaktan taşındı; <code>SEIS_A0_G</code> açıkça float (kartta <code>-fsingle-precision-constant</code>), ARM'de -O2 + fp-contract kapalı</td><td>A-21</td></tr>
+        <tr><td><code>App/Src/imu.c</code>, <code>App/Inc/imu.h</code> (yeni)</td><td>imu_task + H6 FIFO sürücüsünün FreeRTOS 10.2 uyarlaması; açılışta jiro bias ölçümü (<code>att_restart</code>, H-51)</td><td>Mimari, A-21</td></tr>
+        <tr><td><code>App/Src/seis_msg.c</code>, <code>App/Inc/seis_msg.h</code> (yeni)</td><td>QUAKE ve SEIS yükleri, özet yapısı (host testli HT-SM, HT-PY-03)</td><td>A-21</td></tr>
+        <tr><td><code>App/Src/app_isr.c</code></td><td>EXTI6: HW-06 sayacı + imu_task; SPI2: sahibine (imu_task ya da duraklatmada worker)</td><td>Mimari</td></tr>
+        <tr><td><code>App/Src/bringup.c</code></td><td>TEST 10 (CAL, A_FULL, sayaçlar, eşik tablosu), TEST 11 (stack/heap); tx_task 50 ms SEIS; worker'da <code>imu_pause/resume</code></td><td>Mimari</td></tr>
+        <tr><td><code>App/Display/display.c</code></td><td>Deprem paneli (seviye, M, sismograf, sarsıntı) her zaman kartın IMU'sundan; CAL ve A_FULL bandı alt şeritte</td><td>A-18 (ekran)</td></tr>
+        <tr><td><code>pc/</code> (PC uygulaması)</td><td>SEIS ve QUAKE çözümü; "IMU kalibrasyonu" ve "A_FULL ölç" düğmeleri; depo simülasyonu kartın deprem seviyesini kullanır</td><td>A-15 (deprem tepkisi)</td></tr>
+        <tr><td><code>docs/08_Protokol</code></td><td>0x90 SEIS, QUAKE event 5, TEST 10 / 11 uygulandı olarak işlendi</td><td>-</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn"><b>Onay gerekmedi:</b> <code>stm32f7xx_it.c</code> ya da <code>main.c</code>'de USER CODE satırı eklenmedi.</div>
+  </div>
+</section>
+
+<section class="band" id="testler" data-name="Testler" style="--acc:var(--magenta);--acc-ink:var(--magenta-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">05</div>
+      <div><div class="eyebrow">Mimari düzeyi</div><h2>Test koşulları</h2></div>
+      <div class="goal"><strong>Neyi kanıtlar:</strong> yeni task eklenince mevcut yolların bozulmadığını (bölüm 02'deki senaryolar kartta aynen çalışmalı) ve IMU yolunun zaman bütçesine sığdığını.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>ID</th><th>Ne yapılır</th><th>Beklenen / ölçüt</th><th>Yöntem</th><th>Durum</th></tr></thead>
+      <tbody>
+        <tr><td class="id">HW-01 … 08</td><td>Faz 1 kart testleri (saat, link, SDRAM, LTDC, DMA2D, IMU, soak, reset)</td><td>Hepsi geçer (imu_task eklendikten sonra da)</td><td><code>tests/hil/bringup.py</code></td><td><span class="b b-ok">GEÇTİ</span> imu_task öncesi 51/51 (05.12 11:45); imu_task ile: 52/52 (05.12 16:33, imu_task ve SEIS akışı açıkken; göz ve RESET düğmesi kontrolü kullanıcıda)</td></tr>
+        <tr><td class="id">LCD-D1/D2/D3</td><td>Ekran: varsayılan sahne, canlı sahne, PC bağlantısı</td><td>LCD = host çizimi, bayt bayt</td><td><code>tests/hil/display_demo.py</code></td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">ARCH-01</td><td>imu_task çalışırken HW-02 link sayaçları, 60 s</td><td>RX kaybı 0, <code>tx_q_full</code> 0</td><td><code>tests/hil/imu_quake.py</code></td><td><span class="b b-ok">GEÇTİ</span> 27 947 / 27 947 HELLO, bütün hata sayaçları 0</td></tr>
+        <tr><td class="id">ARCH-02</td><td>imu_task çalışırken HW-06 (worker IMU testi)</td><td><code>imu_pause</code> ≤ 50 ms onay; test geçer; sonra IMU yeniden akar</td><td><code>imu_quake.py</code></td><td><span class="b b-ok">GEÇTİ</span> onay 5,2 ms; 10 005 DRDY; 2 s'de 200 blok</td></tr>
+        <tr><td class="id">ARCH-03</td><td>Stack doluluk (HWM), 5 dk</td><td>Her task'ta ≥ %25 boş</td><td>TEST 11 (TASKS)</td><td><span class="b b-ok">GEÇTİ</span> en az %67 (tx), imu %80; heap en düşük 29 912 B (bring-up, dinamik sürüm). 08.12.2026'dan beri nesneler statik: heap 0 / 0 okunur ve ARCH-03 bunu "heap kullanılmıyor" diye kabul eder; kartta 08.12 gece geçti (bring-up, statik: her task'ta en az %46 boş, link 592 / 1280 word, H-109)</td></tr>
+        <tr><td class="id">PF-04</td><td>imu_task blok süresi (DWT)</td><td>≤ 100 µs / blok; FIFO taşması 0</td><td><code>imu_quake.py</code></td><td><span class="b b-ok">GEÇTİ</span> en çok 80 µs</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<footer class="band dark" style="--acc:var(--cyan)">
+  <div class="wrap">
+    <p><a href="../algoritmalar_dizini.html">19 · Algoritmalar dizini</a> · <a href="../A21_sismik/A21_sismik_dedektor.html">A-21 Sismik dedektör ve kalibrasyon</a> · Tasarım kaynağı: <code>docs/04_Mimari</code>, <code>docs/05_RTOS_Nesneleri</code>, <code>docs/11_IMU_Deprem</code> 2.1.</p>
+    <p class="mu">Bu dosya üretilmiştir: kaynak <code>tools/html/19_algo/00_mimari/</code>. Elle düzenlemeyin.</p>
+  </div>
+</footer>
+
+<script>
+const CODE = @@CODE_JSON@@;
+@@JS:common/player.js@@
+@@JS:00_mimari/page.js@@
+</script>
+</body>
+</html>

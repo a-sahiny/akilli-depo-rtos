@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · A-01..A-05 Komut yolu: UART'tan ctrl'a</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@@STYLE@@
+.items{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px;max-height:560px;overflow:auto}
+.items li{background:var(--chip);border:1px solid var(--card-line);border-radius:8px;padding:8px 10px;min-width:0;font:13px/1.45 var(--mono)}
+.items li.done{border-left:4px solid var(--cyan)}
+.items li b{display:block;margin-bottom:4px}
+.bytes{display:flex;flex-wrap:wrap;gap:2px;margin:2px 0}
+.bytes span{padding:1px 3px;border-radius:3px;font:12px/1.3 var(--mono)}
+.bytes .sy{background:#3A2E52;color:#E3DBFF}.bytes .hd{background:#1E3A4A;color:#CDEFFA}.bytes .pl{background:#253247;color:#C8D2E2}
+.bytes .cr{background:#4A3A1E;color:#FFE7B3}.bytes .jk{background:#3A1E26;color:#FFC9D2;text-decoration:line-through}
+.res .ok b{color:var(--lime)}.res .nk b{color:#E58A90}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font:12.5px/1.4 var(--mono);color:var(--mu)}
+.lgd span i{display:inline-block;width:16px;height:12px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.ctrs{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+@media (min-width:640px){.ctrs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.ctrs div{background:var(--chip);border:1px solid var(--card-line);border-radius:8px;padding:6px 8px;font:12.5px/1.3 var(--mono)}
+.ctrs b{display:block;font-size:17px}
+.pipe{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);margin-top:18px}
+@media (min-width:860px){.pipe{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.pipe div{border:1px solid var(--card-line);border-radius:10px;padding:10px 12px;background:var(--card);min-width:0}
+.pipe b{display:block;font:700 13px/1.3 var(--mono);color:var(--acc-ink)}
+</style>
+</head>
+<body>
+
+<header class="band dark hero" style="--acc:var(--cyan)">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="eyebrow">Akıllı Depo · 19 Algoritmalar · A-01..A-05 · 05.12.2026</div>
+    <h1>Bir komutun yolu:<br><span>UART'tan ctrl'a, tekrar ve hata korumasıyla.</span></h1>
+    <p class="lead">PC'den gelen her bayt beş aşamadan geçer: DMA halkasından akışa (A-01), akıştan çerçeveye (A-02), çerçeveden doğrulanmış komuta (A-03), komuttan tekrar denetimine (A-04) ve ctrl turuna (A-05). Her aşama yalnız kendi işini yapar ve hatayı kendi sayacıyla sayar. Bu sayfa A-03 ve A-04'ü canlı gösterir: PC'nin gönderdiği çerçeveler kartın çerçeve katmanından, doğrulamadan ve tekrar algılamadan geçer; cevap (ACK / NACK) baytlarıyla görünür.</p>
+    <div class="kpis">
+      <div class="kpi"><b><em>@@KPI_CHECKS:proto_test@@</em> + <em>7</em></b><span>birim kontrolü + senaryo geçti</span></div>
+      <div class="kpi"><b><em class="cy">@@NUM:pr_js:çerçeve@@</em> çerçeve</b><span>rastgele akışta JS ve C aynı sonuç</span></div>
+      <div class="kpi"><b><em>32</em> kayıt</b><span>tekrar penceresi ≥ 1 s &gt; 450 ms</span></div>
+      <div class="kpi"><b><em>0</em> ikinci yan etki</b><span>aynı SEQ + aynı yük tekrar uygulanmaz</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Bölümler"><div class="wrap" id="navWrap"></div></nav>
+
+<section class="band" id="yol" data-name="Yol" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">01</div>
+      <div><div class="eyebrow">Beş aşama</div><h2>Baytlardan karara</h2></div>
+      <div class="goal"><strong>Kural:</strong> her aşamanın tek sahibi var, aşamalar arasında veri değerle kopyalanır (StreamBuffer, kuyruk). Tam ve doğrulanmış komuttan önce hiçbir yan etki olmaz; her ret yolunun kendi sayacı vardır.</div>
+    </div>
+    <div class="pipe">
+      <div><b>A-01 · UART ISR</b>DMA dairesel 1024 B → <code>rx_stream</code>. Konum her olayda canlı DMA sayacından (NDTR); taşma sayılır, kayıp dönemi artar. <span class="mu">Kartta (Faz 1), H-24.</span></div>
+      <div><b>A-02 · Çerçeve</b>A5 5A arama, başlık, LEN ≤ 117 (kopyalamadan önce; şifreli sürüm 2'de ≤ 101), artımlı CRC, yeniden senkron, 20 ms sessizlik. Maskeli hatta (A1) başlık ya da CRC tutmazsa önce aynı konumda sıradaki aday (H-110). <span class="mu">Kartta, <a href="../../17_Yazilim/01_crc16_frame/crc16_frame.html">17/01 sayfası</a>.</span></div>
+      <div><b>A-03 · Doğrulama</b>VER → TYPE → LEN tablosu → oturum → ayrıştırma; SENSOR → <code>sensor_q</code>, komut → <code>cmd_q</code>, hata → NACK. <span class="mu">Bu sayfa.</span></div>
+      <div><b>A-04 · Tekrar</b>Son 32 güvenilir komut: aynı SEQ + aynı parmak izi → önceki cevap; farklı içerik → SEQ_CONFLICT. <span class="mu">Bu sayfa.</span></div>
+      <div><b>A-05 · Ctrl turu</b>Bildirim ya da 10 ms tik: komutların tamamı, SENSOR'ler sınırlı, periyodik işler, 100 ms'de A-09 / A-10. <span class="mu">Tasarım (bölüm 05).</span></div>
+    </div>
+    <div class="tbl" style="margin-top:16px"><table>
+      <thead><tr><th>Sınır</th><th>Boy / süre</th><th>Dolunca</th><th>Sayaç</th></tr></thead>
+      <tbody>
+        <tr><td>DMA halkası</td><td>1024 B; 1 Mbaud'da 10,24 ms'de dolar, yarı dolu kesmesi 5,12 ms'de bir boşaltır</td><td>-</td><td>-</td></tr>
+        <tr><td><code>rx_stream</code></td><td>ISR → parser bayt akışı</td><td>yazılamayan bayt atılır, kayıp dönemi artar (parser yarım çerçeveyi atar)</td><td><code>rx_drops</code>, <code>rx_loss_epoch</code></td></tr>
+        <tr><td>Yarım çerçeve</td><td>20 ms sessizlik</td><td>atılır; geç gelen bayt eski çerçeveye eklenmez</td><td><code>frame_timeouts</code></td></tr>
+        <tr><td>Yeniden besleme tamponu (<code>rep</code>, A-02)</td><td>128 B (H-110'dan önce 127 B): hatadan sonra yeniden beslenecek baytlar, en çok bir çerçeve</td><td>dolmaz: içine en çok bir çerçevenin baytları girer; LEN, yük kopyalanmadan denetlenir</td><td><code>resyncs</code>, <code>mask_miss</code></td></tr>
+        <tr><td><code>sensor_q</code></td><td>SENSOR (güvenilir değil)</td><td>en yenisi atılır</td><td><code>sensor_q_drop</code></td></tr>
+        <tr><td><code>cmd_q</code></td><td>güvenilir komut</td><td>NACK BUSY (PC tekrar dener)</td><td><code>cmd_q_full</code></td></tr>
+        <tr><td><code>tx_ctrl_q</code></td><td>ACK / NACK / GRANT / ROUTE</td><td>gönderilmez, sayılır (GRANT'ta rezervasyon da yapılmaz: A-06)</td><td><code>tx_ctrl_full</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="why"><b>A-02 maskeli hatta yeniden senkron (H-110, 11.12.2026):</b> ürün firmware'inde çerçevenin ilk 16 baytı anahtardan türeyen bir blokla XOR'lanır (hat maskesi A1, <a href="../A22_sifreli/A22_sifreli_baglanti.html">A-22 sayfası</a>): hatta sabit <code>A5 5A</code> yoktur. Alıcı 72 olası bloğun (<b>aday</b>: 8 el sıkışma + 64 oturum sayacı sınıfı, <code>CTR &amp; 63</code>) maskeli senkronunu arar. İki adayın maskeli senkronu aynı çıkabilir (oturum başına yaklaşık %3,8, her yön ayrı). Eskiden alıcı tutan ilk adayı seçip başlık uymayınca bir bayt ilerliyordu; öteki adayın sınıfındaki her çerçeve oturum boyunca kayboluyordu (kartta HIL-04, FI-07, AT-01, ST-02-t1). Şimdi bir yorum başlıkta (VER, LEN, <code>CTR</code> ya da <code>SEQ</code> uyumu) ya da CRC'de kalırsa <b>aynı konumda</b> senkronu tutan sıradaki yorum denenir: dizin sırasıyla sonraki aday, en sonda maskesiz <code>A5 5A</code>; yalnız hiçbiri tutmazsa bir bayt ilerlenir. Bu yüzden <code>rep</code> 128 B oldu (aynı konumdaki çerçevenin bütün baytları baştan beslenir). CRC'de kalan aday yüzünden sıradaki denenirken CRC hatası bekletilir: zincir sağlam çerçeveyle biterse silinir, bitmezse bir kez sayılır. Uymayan her aday denemesi <code>mask_miss</code>'i bir artırır. Döngü yine sınırlı: her hata ya en az bir bayt ilerletir ya da aynı konumda daha büyük dizinli adaya geçer (en çok 72 aday + maskesiz yorum). C (<code>frame.c</code>), bu sayfanın JS eşi (<code>fr_core.js</code>) ve Python (<code>pc/protocol.py</code>) aynı sırayla dener; testler HT-CR-10 / 11 / 12 (A-22 sayfası), anlatım <a href="../../17_Yazilim/01_crc16_frame/crc16_frame.html">17/01 sayfası</a> 5. sekme. Bu sayfanın laboratuvarı şifresiz sürüm 1 çerçevelerle çalışır; orada maske adayı yoktur.</div>
+  </div>
+</section>
+
+<section class="band dark" id="lab" data-name="Laboratuvar" style="--acc:var(--lime)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">02</div>
+      <div><div class="eyebrow">Canlı, kodla eşli</div><h2>Komut laboratuvarı</h2></div>
+      <div class="goal"><strong>Nasıl kullanılır:</strong> bir senaryo seçin. <b>Sonraki gönderim</b> PC'nin bir sonraki gönderimini kartın çerçeve katmanından geçirir; kararların kod satırları sağda yanar. <b>Adım</b> o gönderimin karar satırlarını değişkenleriyle tek tek gösterir. Her gönderimin altında kartın cevabı (baytlarıyla) ya da neden cevap olmadığı yazar. Kart oturumu 0x4242; ctrl yerine sabit karar: JOB önceliği 1'den büyükse NACK BAD_ARG, diğerleri uygulanır.</div>
+    </div>
+    <div class="chips" id="scChips" role="group" aria-label="Senaryo"></div>
+    <p class="scnote" id="scNote"></p>
+    <div class="ctl">
+      <button class="btn pri" id="bNext" type="button">Sonraki gönderim</button>
+      <button class="btn" id="bStep" type="button">Adım</button>
+      <button class="btn" id="bAll" type="button">Hepsini gönder</button>
+      <button class="btn" id="bReset" type="button">Sıfırla</button>
+    </div>
+    <div class="lab split">
+      <div class="panel">
+        <div class="lgd">
+          <span><i style="background:#3A2E52"></i>SYNC A5 5A</span><span><i style="background:#1E3A4A"></i>VER TYPE LEN SESSION SEQ</span>
+          <span><i style="background:#253247"></i>yük</span><span><i style="background:#4A3A1E"></i>CRC</span><span><i style="background:#3A1E26"></i>gürültü / eksik</span>
+        </div>
+        <ul class="items" id="items"></ul>
+        <div class="ctrs">
+          <div><b id="cOk">0</b>sağlam çerçeve</div><div><b id="cCrc">0</b>CRC / LEN hatası</div><div><b id="cJunk">0</b>gürültü bayt</div>
+          <div><b id="cTmo">0</b>zaman aşımı</div><div><b id="cSen">0</b>sensor_q</div><div><b id="cCmd">0</b>cmd_q</div>
+          <div><b id="cRep">0</b>tekrar</div><div><b id="cCon">0</b>çakışma</div><div><b id="cAck">0</b>ACK</div><div><b id="cNack">0</b>NACK</div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Kod: App/Src/protocol.c, dedup.c</h3>
+        <div class="codev" id="cvCode"></div>
+        <div id="cvVars"></div>
+      </div>
+    </div>
+    <div class="note warn"><b>Sadeleştirme:</b> ctrl'un komut işleme mantığı (olay uygulama, iş ekleme, STOP) bu sayfada sabit bir kararla temsil edilir; gerçek kararlar A-06..A-15 sayfalarında. Çerçeve katmanı ve doğrulama sadeleştirilmedi: <code>fr_core.js</code> = <code>frame.c</code>, <code>proto.js</code> = <code>protocol.c</code> + <code>dedup.c</code>.</div>
+  </div>
+</section>
+
+<section class="band tint" id="dogrulama" data-name="Doğrulama" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">03</div>
+      <div><div class="eyebrow">A-03 · protocol_route</div><h2>Doğrulama sırası ve nedeni</h2></div>
+      <div class="goal"><strong>Sıra:</strong> her adım bir öncekinin güvenilir olmasına dayanır. Sürüm yanlışsa tip alanına da güvenilmez; tip bilinmiyorsa uzunluk tablosu yoktur; uzunluk tutmuyorsa yük okunmaz.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Adım</th><th>Koşul</th><th>Sonuç</th><th>Neden</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>VER ≠ 1</td><td>at, cevap yok (<code>frame_err_ver</code>)</td><td>Başlık biçimi bilinmiyor; NACK'in SEQ ve TYPE alanları da yanlış olabilir</td></tr>
+        <tr><td>2</td><td>TYPE 0x01..0x0B değil</td><td>NACK UNKNOWN_TYPE</td><td>Bring-up tipleri (TEST_REQ, DEMO_*) ürün derlemesinde yok</td></tr>
+        <tr><td>3</td><td>LEN, tipin aralığında değil</td><td>NACK BAD_LEN</td><td>Sabit tablo (08_Protokol bölüm 6); WORLD_SYNC 7..117, diğerleri sabit</td></tr>
+        <tr><td>4a</td><td>HELLO</td><td>oturumdan bağımsız kabul, parser HELLO_RSP ile cevaplar</td><td>PC oturumu HELLO ile öğrenir (oturum 0 olabilir)</td></tr>
+        <tr><td>4b</td><td>SENSOR ve oturum ≠ kartınki</td><td>sessizce at (<code>sensor_stale</code>)</td><td>10 Hz × 8 robot NACK hattı doldururdu</td></tr>
+        <tr><td>4c</td><td>diğerleri ve oturum ≠ kartınki</td><td>NACK STALE_SESSION</td><td>Reset öncesi izinler ve işler uygulanmaz</td></tr>
+        <tr><td>5</td><td>SENSOR</td><td>ayrıştır (büyük endian) → <code>sensor_q</code></td><td>Güvenilir değil, en yenisi geçerli</td></tr>
+        <tr><td>6</td><td>komut</td><td>değerle kopyala, parmak izi = CRC16(TYPE + yük) → <code>cmd_q</code>, sonra ctrl'a bildirim</td><td>Parser'ın çerçeve tamponu bir sonraki çerçevede değişir; alan aralıkları (robot, düğüm) ctrl'da, dünya durumuna göre</td></tr>
+      </tbody>
+    </table></div>
+    <div class="why"><b>Kullanıcı girdisi cevaba yansıtılmaz:</b> NACK yalnız SEQ, TYPE ve sabit neden kodu taşır; yükten bir şey geri gönderilmez.</div>
+  </div>
+</section>
+
+<section class="band neon" id="tekrar" data-name="Tekrar" style="--acc:var(--lime);--acc-ink:var(--lime-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">04</div>
+      <div><div class="eyebrow">A-04 · dedup</div><h2>Aynı komut iki kez uygulanmaz</h2></div>
+      <div class="goal"><strong>Kabul ile uygulama ayrı:</strong> ACK "uygulandı" demektir. PC cevap alamazsa aynı SEQ ve aynı yükle en çok 3 kez tekrar gönderir (150 ms arayla). Kart tekrarı parmak iziyle tanır ve ilk cevabı yeniden gönderir.</div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>Kayıt ve arama</h3>
+        <pre class="code"><span class="l">kayıt = { seq, type, fp = CRC16(TYPE+yük), nack, code, info }   // 32 kayıtlık halka</span><span class="l">dedup_check: en yeniden en eskiye, ilk SEQ eşleşmesi:</span><span class="l">    type ve fp aynı → REPLAY (ACK ise ACK DUPLICATE, NACK ise aynı NACK)</span><span class="l">    farklı         → CONFLICT (NACK SEQ_CONFLICT)</span><span class="l">    yok            → NEW (ctrl uygular, cevap dedup_store ile yazılır)</span><span class="l">yeni oturum → dedup_init (halka boşalır)</span></pre>
+      </div>
+      <div class="card">
+        <h3>Pencere hesabı</h3>
+        <ul>
+          <li>PC tekrar penceresi: 3 × 150 ms = 450 ms.</li>
+          <li>En kötü güvenilir komut hızı ~30/s (deprem sonrası olay patlaması): 32 kayıt ≥ 1 s.</li>
+          <li>1 s &gt; 450 ms: tekrar her zaman pencerenin içinde kalır. "Tekrar penceresi" senaryosu pencerenin dışını bilerek gösterir (33 komut sonra en eskisinin tekrarı yeni sayılır).</li>
+          <li>NACK cevapları da yazılır: ctrl'un reddettiği komutun tekrarı aynı reddi alır (yeniden değerlendirilmez).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="ctrl" data-name="A-01, A-05" style="--acc:var(--amber);--acc-ink:var(--amber-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">05</div>
+      <div><div class="eyebrow">Uçlardaki iki aşama</div><h2>UART kesmesi ve ctrl turu</h2></div>
+      <div class="goal"><strong>Durum:</strong> A-01 kartta çalışıyor (Faz 1 bring-up, HW-02/07 testleri, hata raporu H-24). A-05 tasarım; ctrl_task ürün entegrasyonunda yazılacak ve bu sayfadaki modülleri çağıracak.</div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>A-01 · <code>uart_rx_drain</code> (ISR)</h3>
+        <pre class="code"><span class="l">pos = (NDTR ≥ 1024) ? 0 : 1024 − NDTR        // canlı yer; HT/TC'nin sabit size'ı kullanılmaz (H-24)</span><span class="l">pos == last: dön</span><span class="l">n1 = pos > last ? pos − last : 1024 − last  ; sarma varsa ikinci parça [0, pos)</span><span class="l">gönderilemeyen → rx_drops += ; rx_loss_epoch++</span><span class="l">rx_ts_q ← {rx_total, timer_us}               // gecikme ölçümü (A-17)</span><span class="l">last = pos ; portYIELD_FROM_ISR(woken)</span></pre>
+        <div class="why"><b>Neden canlı sayaç:</b> USART ve DMA kesmeleri aynı öncelikte; ikisi birlikte beklerse IDLE önce işlenir, ardından gelen yarı dolu kesmesinin sabit değeri geri gitmiş görünür, sarma sanılır ve bir tur önceki baytlar yeniden verilirdi (kartta bulundu).</div>
+      </div>
+      <div class="card">
+        <h3>A-05 · ctrl turu</h3>
+        <pre class="code"><span class="l">bekle: bildirim (BIT_INPUT, BIT_QUAKE) ya da 10 ms tik (BIT_TICK, tick kancası)</span><span class="l">cmd_q: hepsi (≤ 16)   → dedup_check → uygula → ACK/NACK → dedup_store</span><span class="l">sensor_q: en çok 32   → world_apply_sensor</span><span class="l">tik: GRANT denemeleri (A-06), STOP tekrar, bağlantı (A-14)</span><span class="l">100 ms: dispatch_step (A-09), deadlock_step (A-10)</span><span class="l">dünya değiştiyse ekran görünümü ; health_pulse</span></pre>
+        <div class="why"><b>Bütçe (216 MHz, tahmin):</b> 16 komut × ~5 µs + 32 SENSOR × ~2 µs + periyodik ~50 µs → normal ≤ 0,3 ms, deprem sonrası en kötü ≤ 1 ms. Kartta ölçüldü (HIL-01..14, tick kancalı firmware, TASKS): ortalama tur en çok 79 µs, en uzun tur 1045 µs (HIL-03).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="testler" data-name="Testler" style="--acc:var(--cyan);--acc-ink:var(--cyan-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">06</div>
+      <div><div class="eyebrow">Önce koşullar, sonra kod</div><h2>Test koşulları ve sonuçlar</h2></div>
+      <div class="goal"><strong>Üç katman:</strong> (1) C birim testleri, (2) yedi senaryonun beklenen cevap dizisi Node'da denetlenir, (3) sabit tohumlu rastgele bayt akışı (her tür çerçeve, tekrar, çakışma, eski oturum, yanlış uzunluk, bilinmeyen tip, yanlış sürüm, bozuk CRC, gürültü, rastgele parçalama ve 25 ms boşluklar) JS ve C zincirinden geçirilip sonuçlar satır satır karşılaştırılır. Komut: <code>mingw32-make -C tests/host</code>.</div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>ID</th><th>Neyi doğrular</th><th>Girdi</th><th>Beklenen / ölçüt</th><th>Yöntem</th><th>Sonuç</th></tr></thead>
+      <tbody>
+        <tr><td class="id">HT-PR-01</td><td>Sürüm</td><td>VER 2 / 3 (iç protokol 1)</td><td>at, NACK yok</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PR-02</td><td>Bilinmeyen tip</td><td>0x00, 0x0C, 0x55, 0x81</td><td>NACK UNKNOWN_TYPE</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PR-03</td><td>Uzunluk tablosu</td><td>her tipte min−1, min, max, max+1</td><td>sınırlar geçer, dışı BAD_LEN</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PR-04</td><td>HELLO</td><td>oturum 0 ve başka oturum</td><td>ikisi de PR_HELLO</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PR-05, 06</td><td>Oturum</td><td>eski oturumlu SENSOR, EVENT; kısa HELLO</td><td>SENSOR sessiz; EVENT STALE_SESSION; LEN oturumdan önce</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PR-07</td><td>SENSOR çözme</td><td>12 B, robot_seq 0x1234</td><td>bütün alanlar doğru (büyük endian)</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PR-08</td><td>Komut kopyası, parmak izi</td><td>JOB; "123456789"</td><td>alanlar kopyalandı; 0x29B1; tek bayt farkı izi değiştirir</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PR-09</td><td>ACK / NACK yükü</td><td>SEQ 0xBEEF, 0x0102</td><td>6 B / 4 B, büyük endian</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PR-10</td><td>Zincir</td><td>HELLO, JOB, tekrar, çakışma, bozuk CRC, eski oturum</td><td>HELLO; ACK; DUPLICATE; CONFLICT; çerçeve hatası; STALE_SESSION</td><td>C birim (frame + protocol + dedup)</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-DD-01..08</td><td>Tekrar algılama</td><td>boş; tekrar; çakışma (yük, tip); 33 kayıt; SEQ sarması; yeniden yazılan SEQ; yeni oturum; sayaçlar</td><td>NEW; REPLAY; CONFLICT; en eski düşer; ayrı kayıtlar; yenisi bulunur, NACK da tekrarlanır; NEW; 1/1</td><td>C birim</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">SC-PR-01..07</td><td>Senaryolar</td><td>bölüm 02'deki yedi senaryo</td><td>her gönderimin cevabı senaryo notundaki gibi</td><td>Node</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+        <tr><td class="id">HT-PR-12</td><td>Sayfa = kod</td><td>1500 gönderimlik sabit tohumlu akış</td><td>her çerçeve sonucu ve sayaçlar JS ve C'de aynı</td><td>akış + C'de yeniden oynatma</td><td><span class="b b-ok">GEÇTİ</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn"><b>Sınanmayan:</b> kartta parser_task ve ctrl_task içinde çağrı, kuyruk doluluğu (BUSY) ve zamanlama (ürün entegrasyonu, IT testleri); A-01'in kart testleri Faz 1 raporunda.</div>
+    <div class="lbl">Test çıktısı (make, bu sayfa üretilirken)</div>
+    <pre class="code">@@LOG:proto_test@@@@LOG:pr_sc@@@@LOG:pr_js@@</pre>
+  </div>
+</section>
+
+<section class="band" id="kod" data-name="Kod" style="--acc:var(--violet);--acc-ink:var(--violet-ink)">
+  <div class="wrap reveal">
+    <div class="phase-head">
+      <div class="num">07</div>
+      <div><div class="eyebrow">Tam kaynak</div><h2>Kod</h2></div>
+      <div class="goal"><strong>Sayfa kodla birlikte üretilir:</strong> vurgu çapaları C kodunda aranır; kod değişip sayfa yeniden üretilmezse <code>make -C tests/host</code> geçmez.</div>
+    </div>
+    <details><summary><b>protocol.h</b> · App/Inc/protocol.h</summary>@@SRC:App/Inc/protocol.h@@</details>
+    <details><summary><b>protocol.c</b> · App/Src/protocol.c (A-03)</summary>@@SRC:App/Src/protocol.c@@</details>
+    <details><summary><b>dedup.h</b>, <b>dedup.c</b> · A-04</summary>@@SRC:App/Inc/dedup.h@@@@SRC:App/Src/dedup.c@@</details>
+    <details><summary><b>proto.js</b> · sayfadaki JS eşi</summary>@@SRC:tools/html/19_algo/common/proto.js@@</details>
+    <details><summary><b>scen.js</b> · yedi senaryo ve kart modeli</summary>@@SRC:tools/html/19_algo/a03_komut/scen.js@@</details>
+    <details><summary><b>proto_test.c</b> · host testi</summary>@@SRC:tests/host/proto_test.c@@</details>
+    <details><summary><b>test_pr_js.js</b> · senaryo denetimi ve akış karşılaştırması</summary>@@SRC:tests/host/test_pr_js.js@@</details>
+  </div>
+</section>
+
+<footer class="band dark" style="--acc:var(--cyan)">
+  <div class="wrap">
+    <p><a href="../algoritmalar_dizini.html">19 · Algoritmalar dizini</a> · <a href="../00_mimari/mimari_akis.html">Mimari</a> · <a href="../../17_Yazilim/01_crc16_frame/crc16_frame.html">17/01 CRC ve çerçeve (A-02, A-20)</a> · <a href="../A06_rezervasyon/A06_rezervasyon_dunya.html">A-06/A-07</a> · Tasarım kaynağı: <code>docs/07_Algoritmalar</code> A-01..A-05, <code>docs/08_Protokol</code> 2–6.</p>
+    <p class="mu">Bu dosya üretilmiştir: kaynak <code>tools/html/19_algo/a03_komut/</code>. Elle düzenlemeyin.</p>
+  </div>
+</footer>
+
+<script>
+const CODE = @@CODE_JSON@@;
+@@JS:common/player.js@@
+@@JS:../17_01_crc16_frame/fr_core.js@@
+@@JS:common/proto.js@@
+@@JS:a03_komut/scen.js@@
+@@JS:a03_komut/page.js@@
+</script>
+</body>
+</html>
